@@ -1,0 +1,62 @@
+/* ---------- ana ekran ---------- */
+const wheelFree = () => sv.wd != today(),
+  dayN = () => today() - sv.day0 + 1,
+  calOpen = () => {
+    const d = dayN();
+    return d <= 30 && !sv.cl.includes(d) && (d < 30 || sv.cl.length >= 29);
+  };
+const left = () => Math.max(0, sv.tr0 + 1728e5 - Date.now()),
+  hm = (ms) => Math.floor(ms / 36e5) + ' sa ' + Math.floor((ms % 36e5) / 6e4) + ' dk';
+function lab() {
+  const c = CH[sv.who],
+    own = can(),
+    go = $('go');
+  $('bar').innerHTML =
+    `<button data-s="shop:0" aria-label="Kronos Çipi">${I('bolt', 20)}${nf(sv.chip)}</button><button data-s="shop:0" aria-label="Kredi">${I('coin', 20)}${sv.cr >= 1e6 ? (sv.cr / 1e6).toFixed(1).replace('.', ',') + ' Mn' : nf(sv.cr)}</button><button data-s="shop:1" aria-label="Kalkan">${I('shield', 20)}${sv.sh}</button><span class="sp"></span><button data-s="task" class="mx" aria-label="Kredi çarpanı">x${mul()}</button><button data-s="set" aria-label="Ayarlar">${I('gear', 24)}</button>`;
+  $('mL').innerHTML =
+    `<button data-s="lig">${I('cup', 26)}Rekor<small>${nf(sv.best)} m</small></button><button data-s="cal" class="${calOpen() ? 'dot' : ''}">${I('cal', 26)}30 Gün<small>${sv.cl.length}/30</small></button><button data-s="wheel" class="${wheelFree() ? 'dot' : ''}">${I('wheel', 26)}Çark<small>${wheelFree() ? 'Ücretsiz' : 'Reklamla'}</small></button>`;
+  $('mR').innerHTML =
+    `<button id="adR">${I('film', 26)}Ödül al<small>${sv.ads % 3 == 2 ? '+1 Çip' : '+500 kredi'}</small></button><button data-s="iz" class="${left() && sv.trs < 10 && sv.trs != 3 ? 'dot' : ''}">${I('glass', 26)}Zaman İzi<small>${left() ? hm(left()).replace(/ \d+ dk/, ' kaldı') : 'Bitti'}</small></button><button id="cpB">${I('caps', 26)}+15 sn<small>${sv.use} / ${Math.min(3, sv.cap)} seçili</small></button>`;
+  $('nav').innerHTML = [
+    ['task', 'list', 'Görev'],
+    ['me', 'man', 'Ben'],
+    ['shop:0', 'cart', 'Mağaza'],
+    ['lig', 'cup', 'Lig'],
+  ]
+    .map((a) => `<button data-s="${a[0]}">${I(a[1], 26)}${a[2]}</button>`)
+    .join('');
+  $('adR').onclick = () =>
+    ad(() => {
+      const o = sv.ads % 3 == 2 ? { chip: 1 } : { cr: 500 };
+      sv.ads++;
+      give(o);
+    });
+  $('cpB').onclick = () => {
+    const m = Math.min(3, sv.cap);
+    if (!m) return toast('Kapsülün yok. Mağaza, Takviyeler bölümünde var.');
+    sv.use = (sv.use + 1) % (m + 1);
+    save();
+    lab();
+  };
+  $('who').innerHTML =
+    c.n +
+    `<span>${own ? (c.iap ? 'Özel, +%10 kredi' : 'Hazır') : c.iap ? 'Özel karakter, +%10 kredi' : c.p < 0 ? '30 gün girişle açılır' : nf(c.p) + ' kredi'}</span>`;
+  go.textContent = own
+    ? 'Koş'
+    : c.iap
+      ? 'Reklam izle, bu koşuda dene'
+      : c.p < 0
+        ? 'Takvimde ' + sv.cl.length + ' / 30 gün'
+        : sv.cr >= c.p
+          ? nf(c.p) + ' krediye aç'
+          : nf(c.p - sv.cr) + ' kredi daha gerek';
+  go.className = 'go' + (own ? '' : c.iap ? ' ad' : ' buy');
+  go.disabled = !own && !c.iap && (c.p < 0 || sv.cr < c.p);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-s]');
+  if (b) {
+    const [a, t] = b.dataset.s.split(':');
+    open(a, +t || 0);
+  }
+});

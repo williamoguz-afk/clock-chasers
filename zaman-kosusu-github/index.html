@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Zaman Koşusu prototipi</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <canvas id="c" aria-label="Oyun alanı"></canvas>
+    <div id="menu" class="col">
+      <div id="bar"></div>
+      <h1>Zaman<br />Koşusu</h1>
+      <p id="slo">Paran yok, saniyelerin var. Topla, hatanı ömründen öde, sıfıra vurmadan kaç.</p>
+      <div id="mid">
+        <div id="mL"></div>
+        <div id="mR"></div>
+      </div>
+      <div id="pick">
+        <button id="pL" aria-label="Önceki karakter">
+          <svg
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M14 3l-8 8 8 8" />
+          </svg>
+        </button>
+        <div class="num" id="who"></div>
+        <button id="pR" aria-label="Sonraki karakter">
+          <svg
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 3l8 8-8 8" />
+          </svg>
+        </button>
+      </div>
+      <button class="go" id="go" style="margin-top: 8px">Koş</button>
+      <div id="nav"></div>
+    </div>
+    <div id="vig"></div>
+    <div id="flash"></div>
+    <div id="hud" class="col" hidden>
+      <div class="top">
+        <div class="side num">
+          <span id="dist">0</span> m<i><span id="cr">0</span> kredi</i>
+        </div>
+        <div id="clock" class="num">60<small>.00</small></div>
+        <button id="pause" aria-label="Duraklat">
+          <svg width="20" height="20" fill="currentColor">
+            <rect x="3" y="2" width="5" height="16" rx="1" />
+            <rect x="12" y="2" width="5" height="16" rx="1" />
+          </svg>
+        </button>
+      </div>
+      <div id="fv"><div></div></div>
+      <div id="rate"></div>
+      <div id="hint" class="num" hidden></div>
+      <div id="pw"><button id="bS"></button><button id="bF"></button><button id="bM"></button></div>
+    </div>
+    <div id="over" class="col panel" hidden>
+      <div>
+        <h2 id="oT">Süre bitti</h2>
+        <p id="oP"></p>
+        <div id="stats"></div>
+        <button class="go ad" id="rev">Reklam izle, +30 sn</button>
+        <button class="sec" id="revC"></button>
+        <button class="sec v" id="dbl"></button>
+        <div class="two">
+          <button class="sec" id="home">Ana ekran</button
+          ><button class="sec" id="again" style="background: var(--plus); color: #04241a">Tekrar koş</button>
+        </div>
+      </div>
+    </div>
+    <div id="pau" class="col panel" hidden>
+      <div>
+        <h2>Durdu</h2>
+        <p>
+          Kaydır: şerit, zıpla, eğil. Çift dokun: kalkan. Klavyede ok tuşları; 1 kalkan, 2 dondurucu, 3
+          mıknatıs, P duraklat.
+        </p>
+        <button class="go" id="res">Devam et</button><button class="sec" id="quit">Koşuyu bitir</button>
+      </div>
+    </div>
+    <div id="sheet" class="col" hidden>
+      <header>
+        <h2 id="sT"></h2>
+        <button id="sX" aria-label="Kapat">
+          <svg width="22" height="22" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+            <path d="M4 4l14 14M18 4L4 18" />
+          </svg>
+        </button>
+      </header>
+      <div id="wal"></div>
+      <div id="tabs"></div>
+      <div id="sb"></div>
+    </div>
+    <div id="dlg" class="col panel" hidden>
+      <div>
+        <h2 id="dT" style="font-size: 32px"></h2>
+        <p id="dP"></p>
+        <button class="go" id="dY"></button><button class="sec" id="dN">Vazgeç</button>
+      </div>
+    </div>
+    <div id="ad" class="panel col" hidden>
+      <div>
+        <h2>Reklam yeri</h2>
+        <p>Asıl oyunda burada reklam oynar. Prototipte sadece kısa bir bekleme var.</p>
+        <div class="num" id="adN" style="font-size: 72px; line-height: 1">2</div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+
+    <script src="js/araclar.js"></script>
+    <script src="js/ayarlar.js"></script>
+    <script src="js/veri.js"></script>
+    <script src="js/durum.js"></script>
+    <script src="js/parkur.js"></script>
+    <script src="js/gorevler.js"></script>
+    <script src="js/oynanis.js"></script>
+    <script src="js/akis.js"></script>
+    <script src="js/kontroller.js"></script>
+    <script src="js/ses.js"></script>
+    <script src="js/izdusum.js"></script>
+    <script src="js/cevre.js"></script>
+    <script src="js/nesneler.js"></script>
+    <script src="js/karakterler.js"></script>
+    <script src="js/avci.js"></script>
+    <script src="js/simgeler.js"></script>
+    <script src="js/oduller.js"></script>
+    <script src="js/ana-ekran.js"></script>
+    <script src="js/ekranlar.js"></script>
+    <script src="js/dongu.js"></script>
+  </body>
+</html>
