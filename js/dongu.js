@@ -1,4 +1,5 @@
 /* ---------- kare ---------- */
+let ucKirli = true;
 /* havada beliren yazılar */
 function yazilar(u) {
   for (const f of floats) {
@@ -39,21 +40,10 @@ function yazilar(u) {
 function draw() {
   if (uc.ok) {
     ucCiz();
-    g.clearRect(0, 0, W, H);
-    if (mode == 'menu') {
-      const t = g.createLinearGradient(0, 0, 0, H * 0.36);
-      t.addColorStop(0, 'rgba(4,6,22,.78)');
-      t.addColorStop(0.6, 'rgba(4,6,22,.4)');
-      t.addColorStop(1, 'rgba(4,6,22,0)');
-      g.fillStyle = t;
-      g.fillRect(0, 0, W, H * 0.36);
-      const q = g.createLinearGradient(0, H * 0.66, 0, H);
-      q.addColorStop(0, 'rgba(4,6,22,0)');
-      q.addColorStop(1, 'rgba(4,6,22,.88)');
-      g.fillStyle = q;
-      g.fillRect(0, H * 0.66, W, H * 0.34);
-    }
-    yazilar(Math.min(W, H * 0.62));
+    const kirli = floats.length > 0 || mode == 'dead';
+    if (kirli || ucKirli) g.clearRect(0, 0, W, H);
+    ucKirli = kirli;
+    if (floats.length) yazilar(Math.min(W, H * 0.62));
     if (mode == 'dead') {
       g.fillStyle = `rgba(20,2,8,${cl(S.catch * 0.5, 0, 0.55)})`;
       g.fillRect(0, 0, W, H);
@@ -183,9 +173,14 @@ const put = (k, v, f) => {
     f(v);
   }
 };
+let hudN = 0;
 function hud() {
   const s = S.t.toFixed(2).split('.');
-  put('t', S.t.toFixed(2), () => ($('clock').innerHTML = s[0] + '<small>.' + s[1] + '</small>'));
+  /* saniye yazısı her karede değil, üç karede bir yazılır */
+  if (hudN++ % 3 == 0 || mode != 'run') {
+    put('ts', s[0], (v) => ($('ckS').textContent = v));
+    put('tk', s[1], (v) => ($('ckK').textContent = '.' + v));
+  }
   put('lo', S.t < 10, (v) => {
     $('clock').classList.toggle('low', v);
   });
@@ -267,7 +262,7 @@ function tick(dt) {
 let ps = 1,
   slow = 0;
 function size() {
-  const r = Math.min(devicePixelRatio || 1, 2) * ps;
+  const r = Math.min(devicePixelRatio || 1, uc.ok ? 1.5 : 2) * ps;
   W = innerWidth;
   H = innerHeight;
   cv.width = W * r;
@@ -284,14 +279,18 @@ document.fonts && document.fonts.ready.then(place);
 for (let i = 0; i < 70; i++) rain.push([Math.random(), Math.random(), Math.random()]);
 /* sv.gfx: 2 yüksek, 1 orta, 0 eski 2B çizim */
 if (sv.gfx !== 0) {
-  uc.kal = sv.gfx || 2;
+  /* 1 orta: hızlı basamaktan başlar; 2 yüksek: telefonda 1, bilgisayarda 0 */
+  uc.kad = Math.max(sv.kad || 0, sv.gfx == 1 ? 3 : matchMedia('(pointer:coarse)').matches ? 1 : 0);
   ucKur();
 }
 $('c3').hidden = !uc.ok;
+if (!uc.ok) $('yuk').remove();
 size();
 home();
 let tp = 0;
 function loop(t) {
+  /* 120 Hz ekranda 60 kare yeter: telefon ısınmaz, akış düzgün kalır */
+  if (uc.ok && t - tp < 10) return requestAnimationFrame(loop);
   const raw = (t - tp) / 1000;
   tp = t;
   if (!window.__stop && $('sheet').hidden) {
@@ -299,12 +298,9 @@ function loop(t) {
     draw();
     if (raw > 0.024 && raw < 0.2) slow++;
     else slow = Math.max(0, slow - 1);
-    if (slow > 50 && (ps > 0.5 || (uc.ok && uc.kal > 1))) {
-      /* yavaş telefonda önce çözünürlük, sonra ışıma ve yansıma kalitesi düşer */
-      if (uc.ok && uc.kal > 1 && ps < 0.7) {
-        uc.kal = 1;
-        ps = 0.9;
-      } else ps *= 0.8;
+    if (uc.ok) ucOlc(raw * 1000);
+    else if (slow > 50 && ps > 0.5) {
+      ps *= 0.8;
       slow = 0;
       size();
     }

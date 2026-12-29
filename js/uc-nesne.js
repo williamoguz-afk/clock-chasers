@@ -364,11 +364,29 @@ function ucNesneKur() {
   UCH.o = new T.Vector3();
 }
 
+/* aynı geometriyi paylaşan kopya: koşu sırasında yeni model üretilmez */
+function ucKopya(g) {
+  const u = new Map();
+  g.traverse((m) => (u.set(m, m.userData), (m.userData = {})));
+  const k = g.clone(true),
+    es = new Map(),
+    esle = (a, b) => (es.set(a, b), a.children.forEach((c, i) => esle(c, b.children[i])));
+  esle(g, k);
+  const cev = (v) => (Array.isArray(v) ? v.map(cev) : es.get(v) || v);
+  for (const [m, d] of u) {
+    m.userData = d;
+    const y = es.get(m);
+    for (const a in d) y.userData[a] = cev(d[a]);
+  }
+  if (k.userData.y) k.userData.y.material = k.userData.y.material.clone();
+  if (k.userData.y) k.userData.y.material.uniforms.t = uc.gok.material.uniforms.t;
+  return k;
+}
 /* havuzdan model al */
 function ucAl(k) {
   const h = UCH[k] || (UCH[k] = { l: [], n: 0 });
   if (!h.l[h.n]) {
-    const g = UCH.yap[k]();
+    const g = h.l.length ? ucKopya(h.l[0]) : UCH.yap[k]();
     uc.S.add(g);
     h.l.push(g);
   }
@@ -527,8 +545,7 @@ function ucCiz() {
   s.z.value = calm || menu ? 0 : cl((S.v - 14) / 14) * 0.6 + (tunel ? 2 : 0);
   s.t.value = uc.t % 10;
   s.buz.value += ((!menu && S.fz > 0 ? 1 : 0) - s.buz.value) * 0.1;
-  if (uc.kal > 1) uc.C.render();
-  else uc.R.render(uc.S, cam);
+  ucCizdir();
 }
 /* 3B noktayı ekran pikseline çevirir */
 function ucP(x, y, z) {

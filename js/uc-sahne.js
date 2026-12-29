@@ -165,25 +165,26 @@ function ucKur() {
   ucKarakterKur();
   ucNesneKur();
 
-  /* son işlem: ışıma ve renk ayarı */
-  const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+  /* son işlem: yarım çözünürlükte ışıma, sonra tek geçişte ton ve renk ayarı */
+  const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 2 });
   uc.C = new T.EffectComposer(R, rt);
   uc.C.addPass(new T.RenderPass(sc, uc.cam));
-  uc.bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), 0.34, 0.5, 1);
+  uc.bloom = new T.UnrealBloomPass(new T.Vector2(128, 128), 0.36, 0.5, 1);
+  const bb = uc.bloom.setSize.bind(uc.bloom);
+  uc.bloom.setSize = (w, h) => bb(w / 2, h / 2);
   uc.C.addPass(uc.bloom);
-  uc.C.addPass(new T.OutputPass());
   uc.son = new T.ShaderPass({
     name: 'renk',
     uniforms: { tDiffuse: { value: null }, neon: { value: uc.renk[5] }, h: { value: 0 }, z: { value: 0 }, t: { value: 0 }, buz: { value: 0 } },
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform vec3 neon;uniform float h,z,t,buz;${ucGurultu}
+    fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform vec3 neon;uniform float h,z,t,buz;
     void main(){vec2 k=u-.5;float r=dot(k,k);vec2 o=k*r*(.006+h*.05+z*.016);
-      vec3 c=vec3(texture2D(tDiffuse,u+o).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-o).b);
-      float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.14);
-      c=mix(c,c*c*(3.-2.*c),.42);
-      c+=mix(vec3(.012,.0,.045),neon*.05,.5)*(1.-l);
-      c=mix(c,vec3(l*.8,l*1.02,l*1.25)+vec3(0.,.03,.07),buz*.55);
-      c*=1.-r*.72;c+=(uh(u*913.+t)-.5)*.016;gl_FragColor=vec4(c,1.);}`,
+      vec4 m=texture2D(tDiffuse,u);gl_FragColor=vec4(texture2D(tDiffuse,u+o).r,m.g,texture2D(tDiffuse,u-o).b,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.14);
+      c=mix(c,c*c*(3.-2.*c),.42);c+=mix(vec3(.012,.0,.045),neon*.05,.5)*(1.-l);
+      c=mix(c,vec3(l*.8,l*1.02,l*1.25)+vec3(0.,.03,.07),buz*.55);c*=1.-r*.72;gl_FragColor=vec4(c,1.);}`,
   });
   uc.C.addPass(uc.son);
   uc.ok = true;
@@ -201,10 +202,65 @@ function ucKur() {
     });
 }
 
-/* ilk koşuda takılma olmasın: bütün modeller ana ekrandayken hazırlanır */
+/* kalite basamakları: 0 en güzel, 4 en hızlı. Oyun yavaşlarsa kendisi bir basamak iner */
+const UCK = [
+  { r: 2, isima: 1, yan: [512, 1024], her: 1 },
+  { r: 1.5, isima: 1, yan: [384, 768], her: 1 },
+  { r: 1.25, isima: 1, yan: [256, 512], her: 2 },
+  { r: 1.1, isima: 0, yan: [256, 512], her: 2 },
+  { r: 0.9, isima: 0, yan: null, her: 0 },
+];
+/* kare süresini izler, akıcılık düşerse kaliteyi azaltır ve öğrendiğini saklar */
+const ucOl = { n: 0, t: 0, bek: 0 };
+function ucOlc(ms) {
+  if (!uc.ok || !uc.hazir || ms > 250) return;
+  if (ucOl.bek > 0) return void ucOl.bek--;
+  ucOl.t += ms;
+  if (++ucOl.n < 50) return;
+  const o = ucOl.t / ucOl.n;
+  ucOl.n = ucOl.t = 0;
+  if (o > 19.5 && uc.kad < UCK.length - 1) {
+    uc.kad += o > 30 ? 2 : 1;
+    uc.kad = Math.min(uc.kad, UCK.length - 1);
+    sv.kad = uc.kad;
+    save();
+    ucBoyut();
+    ucOl.bek = 40;
+  }
+}
+
+/* ilk koşuda takılma olmasın: bütün modeller açılışta bir kez çizilip hazırlanır */
+const UCS = { low: 9, high: 9, red: 9, green: 3, tax: 3, q: 3, dis: 4, sar: 4, mag: 2 };
 function ucIsit() {
-  for (const k in UCH.yap) ucAl(k).visible = false;
-  uc.R.compile(uc.S, uc.cam);
+  uc.hazir = false;
+  const bitir = () => {
+    const g = [uc.avci, uc.tun, uc.kalkan, uc.aura, uc.manyet, uc.rek, uc.iz, uc.hc, uc.toz, uc.yagmur, ...uc.hed];
+    g.forEach((m) => (m.visible = true));
+    for (const k in UCH.yap) UCH[k].l.forEach((m) => ((m.visible = true), m.position.set(0, 0, -20)));
+    const ay = [];
+    uc.S.traverse((m) => {
+      if (m.frustumCulled || !m.visible) ay.push([m, m.visible, m.frustumCulled]);
+      m.frustumCulled = false;
+      if (!m.isLight) m.visible = true;
+    });
+    ucCizdir();
+    ay.forEach(([m, v, f]) => ((m.visible = v), (m.frustumCulled = f)));
+    g.forEach((m) => (m.visible = false));
+    uc.hazir = true;
+    const y = $('yuk');
+    if (y) y.remove();
+  };
+  for (const k in UCH.yap) for (let i = 0; i < (UCS[k] || 1); i++) ucAl(k).visible = false;
+  const R = uc.R,
+    h = R.getRenderTarget();
+  R.setRenderTarget(UCK[uc.kad].isima ? uc.C.readBuffer : null);
+  const s = R.compileAsync ? R.compileAsync(uc.S, uc.cam) : Promise.resolve();
+  R.setRenderTarget(h);
+  Promise.race([s, new Promise((f) => setTimeout(f, 6000))]).then(bitir, bitir);
+}
+function ucCizdir() {
+  if (UCK[uc.kad].isima) uc.C.render();
+  else uc.R.render(uc.S, uc.cam);
 }
 
 /* ıslak yol: düzlemsel yansıma, su birikintisi, asfalt dokusu */
@@ -234,16 +290,15 @@ function ucYol() {
       void main(){
         vec2 q=vec2(w.x,w.z-z);
         float bir=un(q*vec2(.5,.16)+3.)*.65+un(q*vec2(1.3,.5))*.35;float su=smoothstep(.47,.62,bir);
-        float ince=un(q*47.)*.6+un(q*23.)*.4,orta=un(q*6.);float yakin=1.-smoothstep(5.,17.,d);
+        float ince=un(q*37.),orta=un(q*6.);float yakin=1.-smoothstep(5.,17.,d);
         vec2 eg=(vec2(un(q*13.),un(q*13.+7.))-.5)*(1.-smoothstep(12.,45.,d));
         vec2 k=eg*mix(.013,.003,su)+(vec2(un(q*1.7),un(q*1.7+5.))-.5)*.006;
         vec2 b=u.xy/u.w+k;float yay=mix(.02,.003,su)*(1.+orta*.6);
-        vec3 r=texture2D(tDiffuse,b).rgb*.28;
-        r+=texture2D(tDiffuse,b+vec2(.0015,yay)).rgb*.22;r+=texture2D(tDiffuse,b+vec2(-.002,yay*2.1)).rgb*.19;
-        r+=texture2D(tDiffuse,b+vec2(.001,yay*3.4)).rgb*.17;r+=texture2D(tDiffuse,b+vec2(-.001,yay*5.)).rgb*.14;
+        vec3 r=vec3(0.);
+        if(ya>.5){r=texture2D(tDiffuse,b).rgb*.4+texture2D(tDiffuse,b+vec2(.0015,yay*1.6)).rgb*.34+texture2D(tDiffuse,b+vec2(-.0015,yay*3.8)).rgb*.26;}else r=ufuk*.5+neon*.06;
         vec3 bak=normalize(cameraPosition-w);float fr=pow(1.-max(bak.y,0.),3.);
         vec3 as=vec3(.036,.038,.052)*(.62+orta*.45+(ince-.5)*.6*yakin*(1.-su));as*=mix(1.,.45,su);
-        vec3 c=as+ufuk*.035*fr+r*mix(.16,.62,su)*(.3+fr*.8)*ya;
+        vec3 c=as+ufuk*.035*fr+r*mix(.16,.62,su)*(.3+fr*.8);
         vec3 yan=normalize(vec3(eg.x*.22,1.,eg.y*.22));vec3 yr=normalize(bak+normalize(vec3(0.,.2,-1.)));c+=gu*pow(max(dot(yan,yr),0.),mix(26.,220.,su))*mix(.05,.5,su);
         float as1=.65+.35*step(.22,un(q*vec2(9.,5.)));
         float ser=abs(abs(w.x)-1.025);float cz=smoothstep(.06,.045,ser)*step(.42,fract(q.y/6.))*as1;c=mix(c,vec3(.62,.66,.78)*(.5+fr*.4)+neon*.22,cz*.85);
@@ -263,8 +318,12 @@ function ucYol() {
   uc.yol.rotation.x = -Math.PI / 2;
   uc.yol.position.z = -200;
   uc.S.add(uc.yol);
-  /* yansıma kapalıyken kullanılan sade yol */
-  uc.yolK = uc.yol.onBeforeRender;
+  const yk = uc.yol.onBeforeRender;
+  let ks = 0;
+  uc.yol.onBeforeRender = (...a) => {
+    const k = UCK[uc.kad];
+    if (k.her && ks++ % k.her == 0) yk.apply(uc.yol, a);
+  };
 }
 
 /* yordamsal ve parçalı şehir */
@@ -364,7 +423,7 @@ function ucSehir(rn) {
   uc.nr = neon.map((b) => b[7]);
   uc.neon = seri(kutu, neonM, neon, L, () => new T.Color(1, 1, 1));
   const metal = (uc.metal = new T.MeshStandardMaterial({ color: 0x34365c, roughness: 0.32, metalness: 0.85 }));
-  seri(kutu, metal, cati, L);
+  seri(kutu, metal, cati, L, null, 1);
   uc.uyari = new T.MeshBasicMaterial({ color: 0xff2030 });
   seri(new T.SphereGeometry(0.16, 8, 6), uc.uyari, cati.filter((b) => b[3] < 0.2).map((b) => [b[0], b[1] + b[4], b[2], 1, 1, 1]), L, null, 1);
 
@@ -381,6 +440,7 @@ function ucSehir(rn) {
   for (const s of [-1, 1]) {
     const m = new T.Mesh(new T.BoxGeometry(4.6, 0.3, 460), kal);
     m.position.set(s * 5.75, 0.02, -200);
+    m.layers.set(1);
     sc.add(m);
   }
 
@@ -450,10 +510,10 @@ function ucSehir(rn) {
       y.push([s * 5.5, 0.55, z, b, b, b, rn() * 6]);
       sk.push([s * 5.5, 0.1, z, 1, 1, 1]);
     }
-    seri(ucBir(p), sal(new T.MeshStandardMaterial({ color: 0x6b4a3c, roughness: 0.85 })), y, 234);
+    seri(ucBir(p), sal(new T.MeshStandardMaterial({ color: 0x6b4a3c, roughness: 0.85 })), y, 234, null, 1);
     seri(ucBir(yap), sal(new T.MeshStandardMaterial({ color: 0x1f9e6c, emissive: 0x06402c, roughness: 0.5, side: T.DoubleSide })), y, 234);
-    seri(new T.CylinderGeometry(0.62, 0.48, 0.7, 6), new T.MeshStandardMaterial({ color: 0x3a3c66, roughness: 0.3, metalness: 0.7 }), sk, 234);
-    seri(new T.TorusGeometry(0.6, 0.035, 6, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6), neonM, sk.map((b) => [b[0], 0.46, b[2], 1, 1, 1]), 234);
+    seri(new T.CylinderGeometry(0.62, 0.48, 0.7, 6), new T.MeshStandardMaterial({ color: 0x3a3c66, roughness: 0.3, metalness: 0.7 }), sk, 234, null, 1);
+    seri(new T.TorusGeometry(0.6, 0.035, 6, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6), neonM, sk.map((b) => [b[0], 0.46, b[2], 1, 1, 1]), 234, null, 1);
   }
 
   /* kemerler */
@@ -590,13 +650,14 @@ function ucBir(l) {
 
 function ucBoyut() {
   if (!uc.ok) return;
-  const r = Math.min(devicePixelRatio || 1, uc.kal > 1 ? 2 : 1.5) * ps;
+  const k = UCK[uc.kad],
+    r = Math.min(devicePixelRatio || 1, k.r);
   uc.R.setPixelRatio(r);
   uc.R.setSize(W, H, false);
   uc.C.setPixelRatio(r);
   uc.C.setSize(W, H);
-  const y = uc.kal > 1 ? 1 : 0.5;
-  uc.yol.getRenderTarget().setSize(Math.round(512 * y), Math.round(1024 * y));
+  if (k.yan) uc.yol.getRenderTarget().setSize(k.yan[0], k.yan[1]);
+  uc.yol.material.uniforms.ya.value = k.yan ? 1 : 0;
 }
 
 /* şehrin ve havanın her karesi */

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Clock Chasers</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css?v=8" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="ikon/192.png" />
     <link rel="apple-touch-icon" href="ikon/180.png" />
@@ -14,24 +14,13 @@
   <body>
     <canvas id="c3" aria-hidden="true"></canvas>
     <canvas id="c" aria-label="Oyun alanı"></canvas>
+    <svg id="renkler" width="0" height="0" aria-hidden="true"><defs><linearGradient id="iM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff5"/><stop offset="0.45" stop-color="#4dffa0"/><stop offset="1" stop-color="#0a9a63"/></linearGradient><linearGradient id="iG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset="0.45" stop-color="#ffcf52"/><stop offset="1" stop-color="#d9780f"/></linearGradient><linearGradient id="iB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafcff"/><stop offset="0.45" stop-color="#4fd4ff"/><stop offset="1" stop-color="#1467d8"/></linearGradient><linearGradient id="iP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5eaff"/><stop offset="0.45" stop-color="#b98bff"/><stop offset="1" stop-color="#6a35dd"/></linearGradient><linearGradient id="iR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3e6"/><stop offset="0.45" stop-color="#ff6275"/><stop offset="1" stop-color="#c3143a"/></linearGradient><linearGradient id="iW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d3e2ff"/><stop offset="1" stop-color="#7f95cf"/></linearGradient><linearGradient id="iK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34498f"/><stop offset="1" stop-color="#0a1236"/></linearGradient></defs></svg>
     <div id="menu" class="col">
       <div id="bar"></div>
       <h1 id="logo" aria-label="Clock Chasers">
-        <svg viewBox="0 0 400 226" aria-hidden="true">
-          <defs>
-            <linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff" /><stop offset=".55" stop-color="#d9fff0" /><stop offset=".56" stop-color="#7dffc0" /><stop offset="1" stop-color="#35e08d" /></linearGradient>
-            <linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff3c4" /><stop offset=".52" stop-color="#ffd566" /><stop offset=".53" stop-color="#ffb23e" /><stop offset="1" stop-color="#ff7a3c" /></linearGradient>
-          </defs>
-          <g transform="skewX(-9) translate(22 0)">
-            <g stroke-linecap="round" fill="none"><path class="hz" d="M-6 44h52M-22 68h62M0 92h42" stroke="#050918" stroke-width="17" /><path class="hz" d="M-6 44h52M-22 68h62M0 92h42" stroke="#4dffa0" stroke-width="7" /></g>
-            <text x="72" y="104" textLength="88" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">CL</text><text x="72" y="104" textLength="88" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">CL</text><text x="72" y="104" textLength="88" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgA)">CL</text>
-            <text x="254" y="104" textLength="106" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">CK</text><text x="254" y="104" textLength="106" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">CK</text><text x="254" y="104" textLength="106" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgA)">CK</text>
-            <text x="22" y="206" textLength="350" lengthAdjust="spacingAndGlyphs" font-size="122" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">CHASERS</text><text x="22" y="206" textLength="350" lengthAdjust="spacingAndGlyphs" font-size="122" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">CHASERS</text><text x="22" y="206" textLength="350" lengthAdjust="spacingAndGlyphs" font-size="122" fill="url(#lgB)">CHASERS</text>
-            <g transform="skewX(9)"><g transform="translate(196 66) scale(0.93)"><circle r="49" cy="4" fill="#050918"/><circle r="47" fill="#050918"/><path d="M-26 -38L-38 -26M26 -38L38 -26" stroke="#ffb23e" stroke-width="11" stroke-linecap="round"/><circle r="39" fill="#ffb23e"/><circle r="39" cy="-2" fill="#ffd566"/><circle r="32" fill="#fff8e2"/><g stroke="#0d1531" stroke-width="4" stroke-linecap="round"><path d="M0 -29v8" transform="rotate(0)"/><path d="M0 -29v4" transform="rotate(30)"/><path d="M0 -29v4" transform="rotate(60)"/><path d="M0 -29v8" transform="rotate(90)"/><path d="M0 -29v4" transform="rotate(120)"/><path d="M0 -29v4" transform="rotate(150)"/><path d="M0 -29v8" transform="rotate(180)"/><path d="M0 -29v4" transform="rotate(210)"/><path d="M0 -29v4" transform="rotate(240)"/><path d="M0 -29v8" transform="rotate(270)"/><path d="M0 -29v4" transform="rotate(300)"/><path d="M0 -29v4" transform="rotate(330)"/></g><path d="M0 0V-20M0 0L13 9" stroke="#ff4a5c" stroke-width="7" stroke-linecap="round"/><circle r="5.500" fill="#0d1531"/></g></g>
-          </g>
-        </svg>
+        <svg viewBox="0 0 400 214" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0.18" stop-color="#ffffff"/><stop offset="0.5" stop-color="#c9ecff"/><stop offset="0.52" stop-color="#4aa9f0"/><stop offset="0.72" stop-color="#9fe6ff"/><stop offset="0.92" stop-color="#f2fdff"/></linearGradient><linearGradient id="lgAk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color="#ffffff"/><stop offset="1" stop-color="#7fe9ff"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0.18" stop-color="#fffbe6"/><stop offset="0.5" stop-color="#ffd76a"/><stop offset="0.52" stop-color="#f08a16"/><stop offset="0.72" stop-color="#ffc24a"/><stop offset="0.92" stop-color="#fff0b8"/></linearGradient><linearGradient id="lgBk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color="#ffffff"/><stop offset="1" stop-color="#ffdf8a"/></linearGradient><linearGradient id="lgO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#7fd9ff"/><stop offset="0.52" stop-color="#2f8fe0"/><stop offset="1" stop-color="#bdf3ff"/></linearGradient></defs><g transform="skewX(-7) translate(13 0)"><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#030716" stroke="#030716" stroke-width="15" stroke-linejoin="round" transform="translate(0 9)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 9)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 8)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 7)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 6)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 5)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 4)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 3)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#1c7fd0" stroke="#1c7fd0" stroke-width="3" stroke-linejoin="round" transform="translate(0 2)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#1c7fd0" stroke="#1c7fd0" stroke-width="3" stroke-linejoin="round" transform="translate(0 1)">CL</text><text x="63" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="url(#lgA)" stroke="url(#lgAk)" stroke-width="2.4" stroke-linejoin="round">CL</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#030716" stroke="#030716" stroke-width="15" stroke-linejoin="round" transform="translate(0 9)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 9)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 8)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 7)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 6)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 5)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 4)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#0d3f7d" stroke="#0d3f7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 3)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#1c7fd0" stroke="#1c7fd0" stroke-width="3" stroke-linejoin="round" transform="translate(0 2)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="#1c7fd0" stroke="#1c7fd0" stroke-width="3" stroke-linejoin="round" transform="translate(0 1)">CK</text><text x="247" y="98" textLength="92" lengthAdjust="spacingAndGlyphs" font-size="96" fill="url(#lgA)" stroke="url(#lgAk)" stroke-width="2.4" stroke-linejoin="round">CK</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#030716" stroke="#030716" stroke-width="15" stroke-linejoin="round" transform="translate(0 9)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 9)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 8)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 7)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 6)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 5)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 4)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#6e2a08" stroke="#6e2a08" stroke-width="3" stroke-linejoin="round" transform="translate(0 3)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#c65f12" stroke="#c65f12" stroke-width="3" stroke-linejoin="round" transform="translate(0 2)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#c65f12" stroke="#c65f12" stroke-width="3" stroke-linejoin="round" transform="translate(0 1)">CHASERS</text><text x="20" y="184" textLength="362" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgB)" stroke="url(#lgBk)" stroke-width="2.4" stroke-linejoin="round">CHASERS</text></g><g transform="translate(200 63)"><circle r="44" cy="9" fill="#030716"/><circle r="38" cy="8" fill="#0d3f7d"/><circle r="38" fill="url(#lgO)"/><circle r="38" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.600"/><circle r="30" fill="#06102e"/><circle r="30" fill="none" stroke="#3df2ff" stroke-width="2.200"/><path d="M0 -25.500v7" transform="rotate(0)" stroke="#dffbff" stroke-width="3.4" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(30)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(60)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v7" transform="rotate(90)" stroke="#dffbff" stroke-width="3.4" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(120)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(150)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v7" transform="rotate(180)" stroke="#dffbff" stroke-width="3.4" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(210)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(240)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v7" transform="rotate(270)" stroke="#dffbff" stroke-width="3.4" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(300)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 -25.500v3.5" transform="rotate(330)" stroke="#dffbff" stroke-width="2" stroke-linecap="round"/><path d="M0 0L0 -19" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="ibre" d="M0 5L0 -23" stroke="#4dffa0" stroke-width="3.200" stroke-linecap="round"/><circle r="4.500" fill="#fff"/></g><path class="isin" d="M34 204H366" stroke="#4dffa0" stroke-width="3" stroke-linecap="round"/></svg>
       </h1>
-      <p id="slo">Paran yok, saniyelerin var. Topla, hatanı ömründen öde, sıfıra vurmadan kaç.</p>
+      <p id="slo">Zamanı topla, avcıdan kaç</p>
       <div id="mid">
         <div id="mL"></div>
         <div id="mR"></div>
@@ -76,7 +65,7 @@
         <div class="side num">
           <span id="dist">0</span> m<i><span id="cr">0</span> kredi</i>
         </div>
-        <div id="clock" class="num">60<small>.00</small></div>
+        <div id="clock" class="num"><span id="ckS">60</span><small id="ckK">.00</small></div>
         <button id="pause" aria-label="Duraklat">
           <svg width="20" height="20" fill="currentColor">
             <rect x="3" y="2" width="5" height="16" rx="1" />
@@ -163,33 +152,34 @@
       </div>
     </div>
     <div id="toast" role="status"></div>
+    <div id="yuk"><b class="num">Hazırlanıyor</b><i></i></div>
 
-    <script src="js/araclar.js"></script>
-    <script src="js/ayarlar.js"></script>
-    <script src="js/veri.js"></script>
-    <script src="js/durum.js"></script>
-    <script src="js/parkur.js"></script>
-    <script src="js/gorevler.js"></script>
-    <script src="js/oynanis.js"></script>
-    <script src="js/akis.js"></script>
-    <script src="js/kontroller.js"></script>
-    <script src="js/ses.js"></script>
-    <script src="js/izdusum.js"></script>
-    <script src="js/cevre.js"></script>
-    <script src="js/nesneler.js"></script>
-    <script src="js/karakterler.js"></script>
-    <script src="js/avci.js"></script>
-    <script src="js/simgeler.js"></script>
-    <script src="js/oduller.js"></script>
-    <script src="js/ana-ekran.js"></script>
-    <script src="js/ekranlar.js"></script>
-    <script src="js/three-paket.js"></script>
-    <script src="js/uc-sahne.js"></script>
-    <script src="js/uc-karakter.js"></script>
-    <script src="js/uc-nesne.js"></script>
-    <script src="js/uygulama.js"></script>
-    <script src="js/sunucu-ayar.js"></script>
-    <script src="js/sunucu.js"></script>
-    <script src="js/dongu.js"></script>
+    <script src="js/araclar.js?v=8"></script>
+    <script src="js/ayarlar.js?v=8"></script>
+    <script src="js/veri.js?v=8"></script>
+    <script src="js/durum.js?v=8"></script>
+    <script src="js/parkur.js?v=8"></script>
+    <script src="js/gorevler.js?v=8"></script>
+    <script src="js/oynanis.js?v=8"></script>
+    <script src="js/akis.js?v=8"></script>
+    <script src="js/kontroller.js?v=8"></script>
+    <script src="js/ses.js?v=8"></script>
+    <script src="js/izdusum.js?v=8"></script>
+    <script src="js/cevre.js?v=8"></script>
+    <script src="js/nesneler.js?v=8"></script>
+    <script src="js/karakterler.js?v=8"></script>
+    <script src="js/avci.js?v=8"></script>
+    <script src="js/simgeler.js?v=8"></script>
+    <script src="js/oduller.js?v=8"></script>
+    <script src="js/ana-ekran.js?v=8"></script>
+    <script src="js/ekranlar.js?v=8"></script>
+    <script src="js/three-paket.js?v=8"></script>
+    <script src="js/uc-sahne.js?v=8"></script>
+    <script src="js/uc-karakter.js?v=8"></script>
+    <script src="js/uc-nesne.js?v=8"></script>
+    <script src="js/uygulama.js?v=8"></script>
+    <script src="js/sunucu-ayar.js?v=8"></script>
+    <script src="js/sunucu.js?v=8"></script>
+    <script src="js/dongu.js?v=8"></script>
   </body>
 </html>

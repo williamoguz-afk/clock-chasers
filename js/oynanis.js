@@ -166,8 +166,8 @@ function wormOut() {
     pop('Zor dalga!', R, 1.2);
     sfx('hit');
     const v = vel();
-    for (let i = 0; i < 4; i++) rowOf(S.nz + i * v, 1);
-    S.nz += 5 * v;
+    for (let i = 0; i < 4; i++) rowOf(S.nz + i * v * ARA.sira, 1);
+    S.nz += 5 * v * ARA.sira;
   }
 }
 

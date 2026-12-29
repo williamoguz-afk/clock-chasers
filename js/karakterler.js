@@ -768,9 +768,9 @@ function runner() {
 let vit = { x: 0, y: 0, h: 0 };
 function place() {
   if ($('menu').hidden) return;
-  const a = $('slo').getBoundingClientRect().bottom,
+  const a = Math.max($('slo').getBoundingClientRect().bottom, $('logo').getBoundingClientRect().bottom),
     b = $('pick').getBoundingClientRect().top;
-  vit = { x: W / 2, y: b - 14, h: Math.min(H * 0.44, b - a - 34) };
+  vit = { x: W / 2, y: b - 14, h: Math.min(H * 0.44, b - a - 42) };
 }
 function stage() {
   const c = CH[sv.who],

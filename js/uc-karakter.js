@@ -609,9 +609,6 @@ function ucAvciKur() {
   a.userData.i1 = ib(0.022, 0.2, 0xd0142c);
   a.userData.i2 = ib(0.026, 0.13, 0x1c0b14);
   a.add(st);
-  a.userData.l = new T.PointLight(0xff2438, 0.5, 4, 1.8);
-  a.userData.l.position.set(0, 1.5, 1.3);
-  a.add(a.userData.l);
   a.scale.setScalar(0.94);
   uc.S.add(a);
 }

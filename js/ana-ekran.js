@@ -15,18 +15,18 @@ function lab() {
     own = can(),
     go = $('go');
   $('bar').innerHTML =
-    `<button data-s="shop:0" aria-label="Kronos Çipi">${I('bolt', 20)}${nf(sv.chip)}</button><button data-s="shop:0" aria-label="Kredi">${I('coin', 20)}${sv.cr >= 1e6 ? (sv.cr / 1e6).toFixed(1).replace('.', ',') + ' Mn' : nf(sv.cr)}</button><button data-s="shop:1" aria-label="Kalkan">${I('shield', 20)}${sv.sh}</button><span class="sp"></span><button data-s="task" class="mx" aria-label="Kredi çarpanı">${mulY()}</button><button data-s="set" aria-label="Ayarlar">${I('gear', 24)}</button>`;
+    `<button data-s="shop:0" aria-label="Kronos Çipi">${I('bolt', 21)}${nf(sv.chip)}</button><button data-s="shop:0" aria-label="Kredi">${I('coin', 21)}${sv.cr >= 1e6 ? (sv.cr / 1e6).toFixed(1).replace('.', ',') + ' Mn' : nf(sv.cr)}</button><button data-s="shop:1" aria-label="Kalkan">${I('shield', 21)}${sv.sh}</button><span class="sp"></span><button data-s="task" class="mx" aria-label="Kredi çarpanı">${mulY()}</button><button data-s="set" aria-label="Ayarlar">${I('gear', 24)}</button>`;
   $('mL').innerHTML =
-    `<button data-s="lig">${I('cup', 26)}Rekor<small>${nf(sv.best)} m</small></button><button data-s="cal" class="${calOpen() ? 'dot' : ''}">${I('cal', 26)}30 Gün<small>${sv.cl.length}/30</small></button><button data-s="wheel" class="${wheelFree() ? 'dot' : ''}">${I('wheel', 26)}Çark<small>${wheelFree() ? 'Ücretsiz' : 'Reklamla'}</small></button>`;
+    `<button data-s="lig">${I('cup', 34)}Rekor<small>${nf(sv.best)} m</small></button><button data-s="cal" class="${calOpen() ? 'dot' : ''}">${I('cal', 34)}30 Gün<small>${sv.cl.length}/30</small></button><button data-s="wheel" class="${wheelFree() ? 'dot' : ''}">${I('wheel', 34)}Çark<small>${wheelFree() ? 'Ücretsiz' : 'Reklamla'}</small></button>`;
   $('mR').innerHTML =
-    `<button id="adR">${I('film', 26)}Ödül al<small>${sv.ads % 3 == 2 ? '+1 Çip' : '+500 kredi'}</small></button><button data-s="iz" class="${left() && sv.trs < 10 && sv.trs != 3 ? 'dot' : ''}">${I('glass', 26)}Zaman İzi<small>${left() ? hm(left()).replace(/ \d+ dk/, ' kaldı') : 'Bitti'}</small></button><button id="cpB">${I('caps', 26)}+15 sn<small>${sv.use} / ${Math.min(3, sv.cap)} seçili</small></button>`;
+    `<button id="adR">${I('film', 34)}Ödül al<small>${sv.ads % 3 == 2 ? '+1 Çip' : '+500 kredi'}</small></button><button data-s="iz" class="${left() && sv.trs < 10 && sv.trs != 3 ? 'dot' : ''}">${I('glass', 34)}Zaman İzi<small>${left() ? hm(left()).replace(/ \d+ dk/, ' kaldı') : 'Bitti'}</small></button><button id="cpB">${I('caps', 34)}+15 sn<small>${sv.use} / ${Math.min(3, sv.cap)} seçili</small></button>`;
   $('nav').innerHTML = [
     ['task', 'list', 'Görev'],
     ['me', 'man', 'Ben'],
     ['shop:2', 'cart', 'Mağaza'],
     ['lig', 'cup', 'Lig'],
   ]
-    .map((a) => `<button data-s="${a[0]}">${I(a[1], 26)}${a[2]}</button>`)
+    .map((a) => `<button data-s="${a[0]}">${I(a[1], 30)}${a[2]}</button>`)
     .join('');
   $('adR').onclick = () =>
     ad(() => {

@@ -361,6 +361,7 @@ const SC = {
     hesapBagla();
     on('oGfx', () => {
       sv.gfx = [2, 0, 1][sv.gfx ?? 2];
+      sv.kad = 0;
       save();
       location.reload();
     });

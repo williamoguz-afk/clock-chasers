@@ -13,12 +13,14 @@ function rowOf(z, hard) {
     .slice(0, n)
     .forEach((l, i) => add(i == 0 && Math.random() < 0.45 ? 'red' : ob(), l, z));
 }
+/* engel araları, saniye: ard arda sıralar, iki bölüm arası (başta, uzakta) */
+const ARA = { sira: 1.15, bas: 1.55, son: 1.2 };
 function gen() {
   while (S.nz < S.d + 150) {
     const z = S.nz,
       v = vel(),
       h = cl(S.d / 2200),
-      st = v * 0.8;
+      st = v * ARA.sira;
     let k,
       len = 0;
     S.since++;
@@ -44,12 +46,12 @@ function gen() {
       if (h > 0.4) add('red', L[2], z);
     }
     if (k == 'shards') {
-      const n = 4,
-        s = v * 0.15;
-      add(ob(), L[1], z + s * 2);
-      if (Math.random() < 0.4 + h * 0.5) add(ob(), L[0], z + n * s + v * 0.35);
-      if (h > 0.3) add('red', L[2], z + s * 3);
-      len = n * s + v * 0.35;
+      add(ob(), L[1], z);
+      if (h > 0.3) add('red', L[2], z);
+      if (Math.random() < 0.4 + h * 0.5) {
+        add(ob(), L[0], z + st);
+        len = st;
+      }
     }
     if (k == 'rows') {
       const n = 1 + ri(2 + Math.round(h));
@@ -57,11 +59,12 @@ function gen() {
       len = (n - 1) * st;
     }
     if (k == 'gates') {
-      add('green', L[0], z + v * 0.6);
-      add('red', L[1], z + v * 0.6);
-      add(Math.random() < 0.4 ? 'q' : 'red', L[2], z + v * 0.6);
-      if (Math.random() < 0.35 + h * 0.4) add('low', L[0], z);
-      len = v * 0.6;
+      const on = Math.random() < 0.35 + h * 0.4 ? st : 0;
+      if (on) add('low', L[0], z);
+      add('green', L[0], z + on);
+      add('red', L[1], z + on);
+      add(Math.random() < 0.4 ? 'q' : 'red', L[2], z + on);
+      len = on;
     }
     if (k == 'gamble') {
       add('q', L[0], z);
@@ -70,11 +73,11 @@ function gen() {
     }
     if (k == 'tax') {
       const n = 3,
-        l = (n - 1) * st * 0.8 + v * 0.5;
+        l = (n - 1) * st + v * 0.5;
       add('tax', L[0], z, { len: l });
       for (let i = 0; i < n; i++) {
-        add(i % 2 ? 'low' : 'high', L[1], z + v * 0.3 + i * st * 0.8);
-        add(i == 1 ? 'red' : 'low', L[2], z + v * 0.3 + i * st * 0.8);
+        add(i % 2 ? 'low' : 'high', L[1], z + v * 0.3 + i * st);
+        add(i == 1 ? 'red' : 'low', L[2], z + v * 0.3 + i * st);
       }
       len = l;
     }
@@ -87,12 +90,12 @@ function gen() {
       for (let i = 0; i < n; i++) {
         const q = shuf([0, 1, 2]),
           a = (k == 'disli') == (i % 2 == 0) ? 'dis' : 'sar',
-          zz = z + v * 0.3 + i * st * 1.15;
+          zz = z + v * 0.3 + i * st * 1.1;
         add(a, q[0], zz, { yon: Math.random() < 0.5 ? -1 : 1, hiz: 0.1 + 0.08 * h });
         add(a == 'dis' ? 'high' : 'low', q[1], zz);
         if (Math.random() < 0.35 + h) add(Math.random() < 0.6 ? 'red' : ob(), q[2], zz);
       }
-      len = v * 0.3 + (n - 1) * st * 1.15;
+      len = v * 0.3 + (n - 1) * st * 1.1;
     }
     if (k == 'arc') {
       const zz = z + v * 0.36;
@@ -101,7 +104,7 @@ function gen() {
       if (h > 0.4) add('red', L[2], zz);
       len = v * 0.72;
     }
-    S.nz += len + v * (1.2 - 0.35 * h);
+    S.nz += len + v * lerp(ARA.bas, ARA.son, h);
     if (S.nz > S.nc) {
       add('chip', ri(3), S.nz - v * 0.5);
       S.nc = S.nz + rnd(2700, 3300);
