@@ -397,7 +397,7 @@ const by = n % 10 == 0;
     hesapBagla();
     on('oGfx', () => {
       sv.gfx = [2, 0, 1][sv.gfx ?? 2];
-      sv.kad = 0;
+      sv.kd = 0;
       save();
       location.reload();
     });

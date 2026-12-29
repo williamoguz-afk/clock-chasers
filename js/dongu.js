@@ -300,7 +300,7 @@ for (let i = 0; i < 70; i++) rain.push([Math.random(), Math.random(), Math.rando
 /* sv.gfx: 2 yüksek, 1 orta, 0 eski 2B çizim */
 if (sv.gfx !== 0) {
   /* 1 orta: hızlı basamaktan başlar; 2 yüksek: telefonda 1, bilgisayarda 0 */
-  uc.kad = Math.max(sv.kad || 0, sv.gfx == 1 ? 3 : matchMedia('(pointer:coarse)').matches ? 1 : 0);
+  uc.kad = Math.max(sv.kd || 0, ucTaban());
   ucKur();
 }
 $('c3').hidden = !uc.ok;

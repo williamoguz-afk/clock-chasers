@@ -7,6 +7,7 @@ function start() {
   sv.use = Math.min(sv.use, sv.cap);
   S.t += 15 * n;
   save();
+  ucYukselt();
   mode = 'run';
   hint('');
   show('hud');

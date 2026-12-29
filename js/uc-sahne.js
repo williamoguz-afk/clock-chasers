@@ -210,24 +210,48 @@ const UCK = [
   { r: 1.1, isima: 0, yan: [256, 512], her: 2 },
   { r: 0.9, isima: 0, yan: null, her: 0 },
 ];
-/* kare süresini izler, akıcılık düşerse kaliteyi azaltır ve öğrendiğini saklar */
-const ucOl = { n: 0, t: 0, bek: 0 };
+/* kare süresini izler. Uzun süre yavaşsa kaliteyi bir basamak indirir, akıcı giderse sonraki koşuda geri çıkarır.
+   Anlık takılmalar, arka plandaki sekme ve menü geçişleri sayılmaz */
+const ucOl = { l: [], kotu: 0, iyi: 0, bek: 90, tavan: 0 };
 function ucOlc(ms) {
-  if (!uc.ok || !uc.hazir || ms > 250) return;
+  if (!uc.ok || !uc.hazir || mode != 'run' || ms > 120 || document.hidden || !document.hasFocus()) {
+    ucOl.l.length = 0;
+    ucOl.bek = Math.max(ucOl.bek, 30);
+    return;
+  }
   if (ucOl.bek > 0) return void ucOl.bek--;
-  ucOl.t += ms;
-  if (++ucOl.n < 50) return;
-  const o = ucOl.t / ucOl.n;
-  ucOl.n = ucOl.t = 0;
-  if (o > 19.5 && uc.kad < UCK.length - 1) {
-    uc.kad += o > 30 ? 2 : 1;
-    uc.kad = Math.min(uc.kad, UCK.length - 1);
-    sv.kad = uc.kad;
-    save();
-    ucBoyut();
-    ucOl.bek = 40;
+  ucOl.l.push(ms);
+  if (ucOl.l.length < 60) return;
+  const o = ucOl.l.sort((a, b) => a - b)[36];
+  ucOl.l.length = 0;
+  if (o > 20) {
+    ucOl.iyi = 0;
+    if (++ucOl.kotu < 2 || uc.kad >= UCK.length - 1) return;
+    ucOl.kotu = 0;
+    /* bu basamak bu cihaza ağır: bu oturumda tekrar denenmez */
+    ucOl.tavan = Math.max(ucOl.tavan, uc.kad + 1);
+    ucKad(Math.min(UCK.length - 1, uc.kad + (o > 32 ? 2 : 1)));
+  } else {
+    ucOl.kotu = 0;
+    ucOl.iyi++;
   }
 }
+function ucKad(k) {
+  uc.kad = sv.kd = k;
+  save();
+  ucBoyut();
+  ucOl.bek = 60;
+}
+/* koşu başında: son koşu akıcıydıysa bir basamak daha güzelini dene */
+function ucYukselt() {
+  if (!uc.ok) return;
+  const en = Math.max(ucOl.tavan, ucTaban());
+  if (ucOl.iyi >= 8 && uc.kad > en) {
+    ucOl.iyi = 0;
+    ucKad(uc.kad - 1);
+  }
+}
+const ucTaban = () => (sv.gfx == 1 ? 3 : matchMedia('(pointer:coarse)').matches ? 1 : 0);
 
 /* ilk koşuda takılma olmasın: bütün modeller açılışta bir kez çizilip hazırlanır */
 const UCS = { low: 9, high: 9, red: 9, green: 3, tax: 3, q: 3, dis: 4, sar: 4, mag: 2 };

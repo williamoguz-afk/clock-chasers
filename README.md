@@ -110,7 +110,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 
 ## Akıcılık, aralık ve sürüm notu
 
-- Grafik kalitesi 5 basamaktır (`UCK`, js/uc-sahne.js). Oyun yavaşlarsa kendisi bir basamak iner ve bunu kaydeder; Ayarlar > Grafik düğmesi sıfırlar.
+- Grafik kalitesi 5 basamaktır (`UCK`, js/uc-sahne.js). Oyun uzun süre yavaşlarsa kendisi bir basamak iner, akıcı giderse sonraki koşuda geri çıkar; Ayarlar > Grafik düğmesi sıfırlar.
 - Bütün 3B modeller açılışta bir kez hazırlanır (`ucIsit`). Yeni nesne eklersen `UCS` listesine kaç kopya gerektiğini yaz.
 - Engel araları saniye cinsindendir (`ARA`, js/parkur.js). Hız arttıkça mesafe kendiliğinden açılır.
 - Her yayında index.html içindeki `?v=` sayısını bir artır; telefonlar böylece eski dosyayı kullanmaz.
