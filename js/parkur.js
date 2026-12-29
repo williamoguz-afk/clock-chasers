@@ -15,7 +15,9 @@ function rowOf(z, hard) {
 }
 /* engel araları, saniye: ard arda sıralar, iki bölüm arası (başta, uzakta) */
 const ARA = { sira: 1.15, bas: 1.15, son: 0.85, siraSon: 0.82 },
-  araS = () => lerp(ARA.sira, ARA.siraSon, zor());
+  /* her 10 hız kademesinde sıralar %10 sıklaşır */
+  sik = () => 1 + 0.1 * Math.floor(kademe() / 10),
+  araS = () => lerp(ARA.sira, ARA.siraSon, zor()) / sik();
 /* ara sıralardaki yeşil panel payı ve uzaklaştıkça azalması */
 const PANEL = { yesil: 0.24, azal: 0.12 };
 function gen() {
@@ -126,7 +128,7 @@ function gen() {
       else if (q < 0.8) add('red', p[1], y);
       len += st;
     }
-    S.nz += len + v * lerp(ARA.bas, ARA.son, zor());
+    S.nz += len + (v * lerp(ARA.bas, ARA.son, zor())) / sik();
     if (S.nz > S.nc) {
       add('chip', ri(3), S.nz - v * 0.65);
       S.nc = S.nz + rnd(2700, 3300);
