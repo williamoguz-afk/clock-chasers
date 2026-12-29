@@ -211,7 +211,7 @@ function hud() {
   put('c', S.tot + val(), (v) => ($('cr').textContent = nf(v)));
   put(
     'f',
-    Math.round((S.fv > 0 ? S.fv / 5 : Math.max(S.sk / PAR.asiri, S.gk / 5)) * 100),
+    Math.round((S.fv > 0 ? S.fv / 5 : Math.min(1, S.sk / PAR.asiri)) * 100),
     (v) => ($('fv').firstElementChild.style.width = v + '%'),
   );
   put('ic', S.fz > 0, (v) => $('clock').classList.toggle('ice', v));
@@ -220,7 +220,7 @@ function hud() {
     S.fz > 0
       ? 'Süre donduruldu: ' + Math.ceil(S.fz) + ' sn'
       : S.fv > 0
-        ? 'Turbo: her şeyi kır!'
+        ? 'Her şeyi kır!'
         : '',
     (v) => ($('rate').lastElementChild.textContent = v),
   );

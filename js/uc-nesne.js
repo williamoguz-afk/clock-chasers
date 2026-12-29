@@ -171,25 +171,21 @@ function ucNesneKur() {
     g.add(m, new T.Mesh(new T.TorusGeometry(r * 1.04, 0.085, 12, 56), koyu));
     return g;
   };
+  /* şans kapısı: öbür paneller gibi dik kapı; yuvarlak girdap yalnız Solucan Deliği'nindir */
   yap.q = () => {
-    const g = new T.Group(),
-      v = girdap([70, 18, 140], [200, 140, 255], 1.05);
-    v.scale.set(0.88, 1.28, 1);
-    v.position.y = 1.5;
-    const l = ucLev(ucYazi('?', [200, 150, 255], 256, 256, 220), 1.6, 1.6);
-    l.position.set(0, 1.5, 0.15);
-    l.renderOrder = 3;
-    g.add(v, l);
+    const g = kapi([178, 96, 255], '?')(),
+      l = g.children[g.children.length - 1];
+    l.scale.set(1.5, 1.5, 1);
     g.userData.l = l;
     return g;
   };
   yap.worm = () => {
     const g = new T.Group(),
-      v = girdap([24, 6, 74], [120, 225, 255], 1.35);
-    v.position.y = 1.62;
+      v = girdap([24, 6, 74], [120, 225, 255], 1.0);
+    v.position.y = 1.3;
     const h = [0, 1, 2].map((i) => {
-      const m = new T.Mesh(new T.TorusGeometry(1.52 + i * 0.17, 0.018, 6, 60, 4.3), ucIsi(i % 2 ? [255, 255, 255] : V, 1.8));
-      m.position.y = 1.62;
+      const m = new T.Mesh(new T.TorusGeometry(1.1 + i * 0.05, 0.018, 6, 60, 4.3), ucIsi(i % 2 ? [255, 255, 255] : V, 1.8));
+      m.position.y = 1.3;
       g.add(m);
       return m;
     });
@@ -394,7 +390,7 @@ function ucKopya(g) {
   return k;
 }
 /* şeride sığacak genişlik: yan yana kapıların ayakları birbirine girmez */
-const UCG = { low: 0.92, high: 0.88, red: 0.88, green: 0.88, tax: 0.88, q: 0.9, worm: 0.74 };
+const UCG = { low: 0.92, high: 0.88, red: 0.88, green: 0.88, tax: 0.88, q: 0.88 };
 /* havuzdan model al */
 function ucAl(k) {
   const h = UCH[k] || (UCH[k] = { l: [], n: 0 });
@@ -450,8 +446,7 @@ function ucNesneKare(tunel) {
         /* kapının üstünden aşarken +10 yazısı kapının yazısı sanılmasın */
         u.y2.visible = o.y < 2;
       } else if (o.k == 'q') {
-        u.l.scale.setScalar(1 + Math.sin(t * 4) * 0.07);
-        u.l.rotation.y = Math.sin(t * 2) * 0.35;
+        u.l.scale.setScalar(1.5 + Math.sin(t * 4) * 0.08);
       } else if (o.k == 'worm') u.h.forEach((m, i) => (m.rotation.z = t * (i % 2 ? -2.2 : 1.7) + i * 2));
       else if (o.k == 'tax') {
         u.y.scale.z = o.len;

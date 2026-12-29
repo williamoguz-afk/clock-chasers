@@ -44,12 +44,34 @@ function end() {
     $('oP').textContent += rakip();
     $('dav').hidden = sunVar() && !ben;
     /* deneme koşusundan sonra karakterin paketi önerilir */
-    $('ozp').hidden = trial < 0 || sv.own.includes(trial);
-    if (trial >= 0) $('ozp').textContent = CH[trial].n + ' senin olsun';
+    teklif();
     overUI();
     show('over');
     girSor();
   }, 1300);
+}
+/* oyun sonu kartı: deneme koşusundan sonra o karakter, yoksa krediyle açılacak sıradaki karakter */
+function teklif() {
+  const e = $('ozp'),
+    dn = trial >= 0 && !sv.own.includes(trial);
+  let i = trial;
+  if (!dn) {
+    i = SIRA.find((q) => CH[q].p > 0 && !sv.own.includes(q));
+    if (i == null) return (e.hidden = true);
+  }
+  const c = CH[i],
+    ck = Math.round(S.tot - S.tot / OZEL),
+    ac = !dn && sv.cr >= c.p;
+  e.hidden = false;
+  e.dataset.i = i;
+  e.dataset.t = dn ? 'dene' : 'kredi';
+  e.style.setProperty('--k', rgb(c.acc));
+  e.innerHTML = `<canvas></canvas><span><b>${dn ? c.n + ' senin olsun' : ac ? c.n + ' açılabilir' : 'Sıradaki: ' + c.n}</b>${
+    dn
+      ? `<i>Bu koşuda sana ${nf(ck)} fazladan kredi kazandırdı</i>`
+      : `<i>${nf(Math.min(sv.cr, c.p))} / ${nf(c.p)} kredi</i><u><s style="width:${Math.min(100, (sv.cr / c.p) * 100)}%"></s></u>`
+  }</span><em>${dn ? '₺' + OZP.find((p) => p[2].ch.length == 1 && p[2].ch[0] == i)[1] : ac ? 'Aç' : 'Gör'}</em>`;
+  portrait(e.firstChild, i);
 }
 function overUI() {
   const m = Math.floor(S.d),
@@ -192,7 +214,21 @@ $('again').onclick = () =>
     start();
   });
 $('home').onclick = $('quit').onclick = () => finish(home);
-$('ozp').onclick = () => finish(() => open('shop', 2));
+$('ozp').onclick = () => {
+  const i = +$('ozp').dataset.i,
+    d = $('ozp').dataset.t == 'dene';
+  finish(() => {
+    if (d) {
+      const p = OZP.find((q) => q[2].ch.length == 1 && q[2].ch[0] == i);
+      open('shop', 2);
+      pay(p[0], p[1], p[2]);
+    } else {
+      sv.who = i;
+      save();
+      home();
+    }
+  });
+};
 $('dav').onclick = () => davetEt();
 $('pause').onclick = () => pause(1);
 $('res').onclick = () => pause(0);

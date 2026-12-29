@@ -60,8 +60,24 @@ function lab() {
   if (!pb.hidden) pb.textContent = 'Paketi gör, ₺' + OZP.find((p) => p[2].ch.length == 1 && p[2].ch[0] == sv.who)[1];
   go.className = 'go' + (own ? '' : c.iap ? ' ad' : ' buy');
   go.disabled = !own && (c.iap ? denedi(sv.who) : c.p < 0 || sv.cr < c.p);
+  /* günün denemesi: üçüncü koşudan sonra, günde bir kez; çarpıyla o gün kapanır */
+  const g = gunKar(),
+    gv = sv.n >= 3 && own && ucHak() && sv.ucx != today();
+  $('gun').hidden = !gv;
+  if (gv && $('gun').dataset.i != g) {
+    $('gun').dataset.i = g;
+    $('gunT').innerHTML = `Bugün <b>${CH[g].n}</b> ile ücretsiz koş`;
+    $('gun').style.setProperty('--k', rgb(CH[g].acc));
+    portrait($('gunK'), g);
+  }
   place();
 }
+$('gunD').onclick = () => ucDene();
+$('gunX').onclick = () => {
+  sv.ucx = today();
+  save();
+  lab();
+};
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-s]');
   if (b) {

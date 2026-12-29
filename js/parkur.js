@@ -99,9 +99,10 @@ function gen() {
           a = (k == 'disli') == (i % 2 == 0) ? 'dis' : 'sar',
           sr = a == 'sar',
           zz = z + v * 0.55 + i * st * 1.35;
-        add(a, sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: (2.9 + 1.3 * zor()) / v });
+        /* sarkaç yolun üç şeridinde birden ve daha hızlı sallanır, yanına sabit engel konmaz */
+        add(a, sr ? ri(3) : sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: ((sr ? 4 : 2.9) + 1.3 * zor()) / v });
         /* kaçış payı: üçüncü şerit çoğu zaman boş; sarkacın yanına kırmızı kapı konmaz */
-        if (Math.random() < 0.3 + 0.25 * zor()) add(!sr && Math.random() < 0.3 + 0.3 * h ? 'red' : sr ? 'low' : 'high', sol ? 0 : 2, zz);
+        if (!sr && Math.random() < 0.3 + 0.25 * zor()) add(Math.random() < 0.3 + 0.3 * h ? 'red' : 'high', sol ? 0 : 2, zz);
       }
       len = v * 0.7 + (n - 1) * st * 1.35;
     }
@@ -167,8 +168,9 @@ function dizi() {
     S.cn--;
   }
 }
-/* dişli ve sarkaç iki komşu şerit arasında gezer (sol: soldaki şerit), oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
+/* sarkaç üç şeridi birden, dişli iki komşu şeridi gezer (sol: soldaki şerit), oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
 const enine = (o) => {
+  if (o.k == 'sar') return LW * Math.sin(Math.asin(o.l - 1) + o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.2));
   const s = o.sol ?? Math.min(o.l, 1);
   return LW * (s - 0.5 + (o.l == s ? -0.5 : 0.5) * Math.cos(o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.12)));
 };

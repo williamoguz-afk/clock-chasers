@@ -85,7 +85,7 @@ function hurt(o) {
   S.hits++;
   S.clean = 0;
   S.seri = 0;
-  S.sk = S.gk = 0;
+  S.sk = 0;
   S.hurt = 0.9;
   S.inv = 1.1;
   S.near = 2.6;
@@ -107,30 +107,30 @@ function flash(c, a) {
     e.style.opacity = 0;
   });
 }
+/* 90 zaman parçası toplayınca açılan güç. Panellerle karışmasın: yanında bir panel varken bekler, yeşil panel bunu açmaz */
 function combo() {
-  if (S.fv <= 0 && (S.sk >= PAR.asiri || S.gk >= 5)) {
-    S.fv = 5;
-    S.sk = S.gk = 0;
-    pop('TURBO', Y, 1.2);
-    flash('#ffd566', 0.5);
-    sfx('fever');
-    buzz(60);
-  }
+  if (S.fv > 0 || S.sk < PAR.asiri || S.d - S.pan < S.v) return;
+  if (S.o.some((o) => ['green', 'red', 'q', 'tax', 'worm'].includes(o.k) && Math.abs(o.z - S.d) < S.v * 0.9)) return;
+  S.fv = 5;
+  S.sk = 0;
+  pop('AŞIRI YÜKLENME', Y, 1.2);
+  flash('#ffd566', 0.5);
+  sfx('fever');
+  buzz(60);
 }
 function touch(o) {
   /* yarım şeritten uzaksa değmez: iki panele aynı anda girilmez */
   if (Math.abs(S.x - o.x) >= LW * (o.k == 'sar' || o.k == 'dis' ? 0.36 : 0.5)) return;
   if ((o.k == 'low' || o.k == 'dis') && S.y < 0.5) hurt(o);
   if ((o.k == 'high' || o.k == 'sar') && !(S.sl > 0 && S.y < 0.4)) hurt(o);
+  if (['green', 'red', 'q', 'tax', 'worm'].includes(o.k)) S.pan = S.d;
   if (o.k == 'red') hurt(o);
   if (o.k == 'green') {
     gain(10);
     ev('gate');
-    S.gk++;
     o.dead = 1;
     burst(o.x, 1.5, o.z, G, 22);
     sfx('gate');
-    combo();
   }
   if (o.k == 'q') {
     o.dead = 1;
@@ -317,6 +317,7 @@ function step(dt) {
       if (S.wt > 0) return;
     }
   }
+  combo();
   S.o = S.o.filter((o) => !o.dead && o.z + (o.len || 0) > S.d - 7);
   gen();
   if (S.rec && !S.rd && S.d > S.rec) {

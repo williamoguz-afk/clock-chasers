@@ -118,3 +118,6 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - Kod içinde `tax` adını taşıyan turuncu panel turbodur: süre vermez, 5 sn hız ve engel kırma verir.
 - Sunucu yokken davet, `?meydan=metre` linkiyle çalışır; linkte sadece rekor vardır.
 - Arkadaş listesi sunucusuzdur (js/sunucu.js): link `#m=metre&k=kimlik&a=ad` taşır, arkadaşlar telefondaki kayıtta (`sv.ark`) durur. `havai()` arkadaş geçilince çalışır.
+- Satış yerleri: ana ekrandaki "Bugün ... ile ücretsiz koş" şeridi (`#gun`, 3. koşudan sonra, günde bir), oyun sonu kartı (`teklif()`), mağaza vitrini. Açılır pencere yok.
+- Turbo yalnız turuncu panelden gelir. 90 zaman parçasının açtığı güç "Aşırı yüklenme"dir ve panellerin yanında açılmaz (`combo()`).
+- Yuvarlak girdap yalnız Solucan Deliği'dir; mor ? öbür paneller gibi dik kapıdır.

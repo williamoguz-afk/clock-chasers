@@ -23,7 +23,7 @@ const on = (id, f) => {
 };
 const geceye = () => 864e5 - ((Date.now() - new Date().getTimezoneOffset() * 6e4) % 864e5);
 const PK = [
-  ['Hoş Geldin paketi', '119,90', { ch: [2], cr: 25000, chip: 25, sh: 10, noads: 1 }, 'cart'],
+  ['Hoş Geldin paketi', '39,90', { ch: [2], cr: 25000, chip: 25, sh: 10 }, 'cart'],
   ['Reklamları Kaldır', '59,90', { noads: 1, chip: 15, sh: 20 }, 'film'],
   ['Acil Kurtarma', '29,90', { chip: 10, sh: 5 }, 'shield'],
   ['Orta Çip Paketi', '79,90', { chip: 50 }, 'bolt'],
@@ -108,16 +108,42 @@ const WH = [
 let wa = 0;
 /* görev türüne göre simge */
 const GSI = { sh: 'glass', gate: 'kapi', kosu: 'kos', mag: 'mag', jump: 'zip', slide: 'egil', q: 'kumar', yol: 'yol', worm: 'solucan', shield: 'shield', freeze: 'ice', panic: 'alarm', clean: 'shield' };
+/* günün karakteri: henüz alınmamış özel karakterlerden her gün başka biri, önce yeniler */
+function gunKar() {
+  const hv = CH.map((_, i) => i).filter((i) => CH[i].iap),
+    hep = hv.filter((i) => !sv.own.includes(i)),
+    yni = hep.filter((i) => CH[i].yeni),
+    l = yni.length ? yni : hep.length ? hep : hv;
+  return l[(today() * 7) % l.length];
+}
+/* günde bir kez reklamsız, ücretsiz deneme koşusu */
+const ucHak = () => sv.ucd != today() && !sv.own.includes(gunKar());
+function ucDene() {
+  if (!ucHak()) return;
+  sv.ucd = today();
+  save();
+  cur = '';
+  trial = gunKar();
+  start();
+}
 const SC = {
   shop() {
     const b = $('sb');
     if (tab == 0) {
       b.innerHTML =
-        PK.map(
-          (p, i) =>
-            `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Başlangıç'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
+        PK.map((p, i) =>
+            i == 0 && sv.pk.includes('hg') ? '' : `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Bir kez alınır'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
         ).join('') + '<p>Fiyatlar deneme amaçlı. Bu sürümde gerçek ödeme yok.</p>';
-      PK.forEach((p, i) => on('p' + i, () => pay(p[0], p[1], p[2])));
+      PK.forEach((p, i) =>
+        on('p' + i, () =>
+          pay(p[0], p[1], p[2], () => {
+            if (i) return;
+            sv.pk.push('hg');
+            save();
+            redraw();
+          }),
+        ),
+      );
     } else if (tab == 2) {
       const tl = (t) => +t.replace(',', '.'),
         tek = (i) => tl(OZP.find((p) => p[2].ch.length == 1 && p[2].ch[0] == i)[1]);
@@ -129,15 +155,12 @@ const SC = {
             c = CH[p[2].ch[0]];
           return `<div class="oz${y.length ? '' : ' var'}${en ? ' en' : ''}" style="--k:${en ? '#ff5fb4' : rgb(c.acc)}"><span class="rz">${kar ? '%' + kar + ' ucuz' : !y.length ? 'Sende' : c.yeni ? 'Yeni' : 'Özel'}</span><div class="ozr">${p[2].ch.map((c) => `<canvas data-p="${c}"></canvas>`).join('')}</div><b>${p[2].ch.length == 1 ? c.n : p[0]}</b>${kar ? `<em>Ayrı ayrı almaktan %${kar} ucuz</em>` : ''}<i>${p[3]}</i><div class="cp">${cip(p[2])}</div>${p[2].ch.includes(SOV) && p[2].ch.length == 1 && y.length ? `<i>Bedava yolu: ${SOVG} görev üçlüsü (${Math.min(SOVG, sv.ts.g)} / ${SOVG})</i>` : ''}<button class="go buy" id="oz${i}" ${y.length ? '' : 'disabled'}>${y.length ? '₺' + p[1] : 'Sende var'}</button></div>`;
         },
-        /* günün karakteri: henüz alınmamış özel karakterlerden her gün başka biri, önce yeniler */
-        hv = CH.map((_, i) => i).filter((i) => CH[i].iap),
-        hep = hv.filter((i) => !sv.own.includes(i)),
-        yni = hep.filter((i) => CH[i].yeni),
-        yok = yni.length ? yni : hep,
-        gk = (yok.length ? yok : hv)[(today() * 7) % (yok.length || hv.length)],
+        gk = gunKar(),
+        yok = CH.map((_, i) => i).filter((i) => CH[i].iap && !sv.own.includes(i)),
+        uc1 = ucHak(),
         gp = OZP.findIndex((p) => p[2].ch.length == 1 && p[2].ch[0] == gk);
       b.innerHTML =
-        `<div class="vit" style="--k:${rgb(CH[gk].acc)}"><canvas id="vit" width="560" height="600"></canvas><span class="rz">Günün karakteri</span><div class="vy"><b class="num">${CH[gk].n}</b><i>${OZP[gp][3]}</i><div class="cp">${cip(OZP[gp][2])}</div><div class="two"><button class="sec" id="vD">Dene</button><button class="go buy" id="vA" ${yok.length ? '' : 'disabled'}>${yok.length ? '₺' + OZP[gp][1] : 'Sende var'}</button></div></div></div>` +
+        `<div class="vit" style="--k:${rgb(CH[gk].acc)}"><canvas id="vit" width="560" height="600"></canvas><span class="rz">Günün karakteri</span><div class="vy"><b class="num">${CH[gk].n}</b><i>${OZP[gp][3]}</i><div class="cp">${cip(OZP[gp][2])}</div><div class="two"><button class="sec${uc1 ? ' bd' : ''}" id="vD">${uc1 ? 'Ücretsiz dene' : 'Dene'}</button><button class="go buy" id="vA" ${yok.length ? '' : 'disabled'}>${yok.length ? '₺' + OZP[gp][1] : 'Sende var'}</button></div></div></div>` +
         `<p>Özel karakterler her koşuda %25 fazla kredi kazandırır. Fiyatlar deneme amaçlı, gerçek ödeme yok.</p>` +
         kart(12, 1) +
         `<h3>${I('tac', 24)}Yeni özel karakterler</h3><div class="ozg">${[7, 8, 9, 10, 11].map((i) => kart(i)).join('')}</div>` +
@@ -154,7 +177,7 @@ const SC = {
         home();
       };
       document.querySelectorAll('[data-w]').forEach((e) => (e.onclick = () => git(+e.dataset.w)));
-      on('vD', () => git(gk));
+      on('vD', () => (uc1 ? ucDene() : git(gk)));
       on('vA', () => pay(OZP[gp][0], OZP[gp][1], OZP[gp][2]));
       if (uc.ok) ucVitrin($('vit'), gk);
       else portrait($('vit'), gk);

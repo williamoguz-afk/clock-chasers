@@ -42,6 +42,9 @@ const NEW = () => ({
   ad: '',
   kim: '',
   ark: [],
+  /* günün ücretsiz denemesi: kullanıldığı ve kapatıldığı gün */
+  ucd: 0,
+  ucx: 0,
   dn: { d: 0, l: [] },
   gn: { d: 0, p: [0, 0, 0], b: 0 },
 });
