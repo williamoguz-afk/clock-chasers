@@ -168,11 +168,16 @@ function dizi() {
     S.cn--;
   }
 }
-/* panel yazısı yalnız en öndeki sırada görünür: arkadaki sıranın yazısı yakındaki kapının üstünden taşıp karışmasın */
-const yaziSinir = () => {
-  let z = 1e9;
-  for (const o of S.o) if (o.z > S.d && o.z < z && ['red', 'green', 'q', 'tax', 'high'].includes(o.k)) z = o.z;
-  return z + 2;
+/* panel yazısı uzaktan görünür; yalnız ekranda önüne yakındaki bir kapı geliyorsa bekler, geçilen panelde kalkar.
+   Böylece iki sıranın yazısı üst üste binmez. kx: kameranın yeri, kz: koşucuya uzaklığı */
+const yaziGor = (o, kx, kz) => {
+  if (o.z <= S.d) return false;
+  const a = o.z - S.d + kz;
+  return !S.o.some((q) => {
+    if (q.z <= S.d || q.z > o.z - 2 || !['red', 'green', 'q', 'tax', 'high'].includes(q.k)) return false;
+    const b = q.z - S.d + kz;
+    return Math.abs((o.x - kx) / a - (q.x - kx) / b) < 0.9 / a + 1 / b;
+  });
 };
 /* sarkaç üç şeridi birden, dişli iki komşu şeridi gezer (sol: soldaki şerit), oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
 const enine = (o) => {

@@ -61,6 +61,19 @@ const save = () => {
     localStorage.setItem(KEY, JSON.stringify(sv));
   } catch (e) {}
 };
+/* oyun iki sekmede açıksa: geride kalan sekme, yenisinin kaydının üstüne yazmadan önce son kaydı alır */
+const kayitAl = () => {
+  try {
+    const y = localStorage.getItem(KEY);
+    if (!y || y == JSON.stringify(sv)) return;
+    const o = JSON.parse(y);
+    sv = { ...NEW(), ...o, cfg: { ...DEF, ...o.cfg } };
+    if (mode == 'menu') $('sheet').hidden ? lab() : redraw();
+  } catch (e) {}
+};
+addEventListener('storage', (e) => e.key == KEY && kayitAl());
+addEventListener('pageshow', (e) => e.persisted && kayitAl());
+document.addEventListener('visibilitychange', () => document.hidden || kayitAl());
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + sv.off;
 if (!sv.day0) sv.day0 = today();
 if (!sv.tr0) sv.tr0 = Date.now();

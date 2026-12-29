@@ -39,7 +39,7 @@ function yaziResmi(f) {
   return c;
 }
 function yazilar(u) {
-  /* yeniden eskiye: her yeni yazı eskileri bir satır yukarı iter, üst üste binmezler */
+  /* yeniden eskiye: her yeni yazı eskileri bir satır yukarı iter, üst üste binmezler; panellerin üstünde kalıp onları kapatmazlar */
   let ust = 1e9;
   for (let i = floats.length - 1; i >= 0; i--) {
     const f = floats[i],
@@ -50,7 +50,7 @@ function yazilar(u) {
     if (px < 1) continue;
     const hw = (r.w * px) / 2 + 8,
       x = cl(p[0], hw, W - hw),
-      y = f.sh ? p[1] + H * 0.045 : Math.min(p[1], ust),
+      y = f.sh ? p[1] + H * 0.045 : Math.min(p[1], ust, H * 0.29),
       o = px / 64;
     if (!f.sh) ust = y - px * 1.15;
     g.globalAlpha = cl((1.1 - f.a) * 3);

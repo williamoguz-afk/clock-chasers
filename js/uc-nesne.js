@@ -108,6 +108,7 @@ function ucNesneKur() {
     const e = new T.Mesh(new T.PlaneGeometry(1.76, 2.95), ucEnerji(c, tip));
     e.position.y = 1.52;
     g.add(e);
+    g.userData.en = e;
     const yz = (g.userData.yz = []);
     if (y) {
       const l = ucLev(ucYazi(y, c), 2.05, 1.02);
@@ -150,6 +151,7 @@ function ucNesneKur() {
     g.add(k, y);
     g.userData.y = y;
     g.userData.yz = k.userData.yz;
+    g.userData.en = k.userData.en;
     return g;
   };
   /* şans kapısı ve Solucan Deliği: girdap */
@@ -423,7 +425,8 @@ function ucNesneKare(tunel) {
   let n = 0,
     hn = 0,
     gn = 0;
-  const ys = yaziSinir();
+  const kx = uc.cam.position.x,
+    kz = uc.cam.position.z;
   if (!tunel)
     for (const o of S.o) {
       const z = S.d - o.z;
@@ -441,7 +444,12 @@ function ucNesneKare(tunel) {
       const g = ucAl(o.k),
         u = g.userData;
       g.position.set(o.x, 0, z);
-      if (u.yz) for (const m of u.yz) m.visible = o.z < ys;
+      if (u.yz) {
+        const y = yaziGor(o, kx, kz);
+        for (const m of u.yz) m.visible = y;
+        /* geçilen kapının ışıklı yüzü söner, arkadaki sırayı kapatmaz */
+        u.en.visible = o.z > S.d;
+      }
       if (o.k == 'chip' || o.k == 'mag') {
         g.position.y = o.y + 0.2 + Math.sin(t * 3.4) * 0.09;
         g.rotation.y = o.k == 'chip' ? t * 2.6 : Math.sin(t * 2.4) * 0.6;

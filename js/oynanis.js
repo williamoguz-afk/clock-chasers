@@ -146,7 +146,6 @@ function touch(o) {
     /* turbo: süre vermez; 5 sn boyunca hızlanır, engelleri kırar, kredi iki katı */
     S.fv = 5;
     S.itme = 1;
-    pop('TURBO', Y, 1.35);
     burst(o.x, 1.5, o.z, Y, 34);
     flash('#ffcf52', 0.35);
     sfx('fever');
