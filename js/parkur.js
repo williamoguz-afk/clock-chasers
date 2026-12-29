@@ -100,7 +100,7 @@ function gen() {
           sr = a == 'sar',
           zz = z + v * 0.55 + i * st * 1.35;
         /* sarkaç yolun üç şeridinde birden ve daha hızlı sallanır, yanına sabit engel konmaz */
-        add(a, sr ? ri(3) : sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: ((sr ? 4 : 2.9) + 1.3 * zor()) / v });
+        add(a, sr ? ri(3) : sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: ((sr ? 4.8 : 2.9) + (sr ? 1.55 : 1.3) * zor()) / v });
         /* kaçış payı: üçüncü şerit çoğu zaman boş; sarkacın yanına kırmızı kapı konmaz */
         if (!sr && Math.random() < 0.3 + 0.25 * zor()) add(Math.random() < 0.3 + 0.3 * h ? 'red' : 'high', sol ? 0 : 2, zz);
       }
