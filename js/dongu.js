@@ -220,11 +220,10 @@ function hud() {
       ? 'Süre donduruldu: ' + Math.ceil(S.fz) + ' sn'
       : S.fv > 0
         ? 'Aşırı yüklenme: her şeyi kır!'
-        : drain() > 1.09
-          ? 'Süre ' + drain().toFixed(1).replace('.', ',') + ' kat hızlı akıyor'
-          : '',
-    (v) => ($('rate').textContent = v),
+        : '',
+    (v) => ($('rate').lastElementChild.textContent = v),
   );
+  put('hk', S.hk, (v) => ($('rate').firstElementChild.textContent = 'HIZ ' + v));
   const q = S.wt <= 0;
   put('bs', (!S.tut && q && sv.sh > 0) || S.sh > 0, (v) => ($('bS').disabled = !v));
   put('bf', (!S.tut && q && sv.fz > 0) || S.fz > 0, (v) => ($('bF').disabled = !v));

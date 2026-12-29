@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Clock Chasers</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-    <link rel="stylesheet" href="css/style.css?v=10" />
+    <link rel="stylesheet" href="css/style.css?v=12" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="ikon/192.png" />
     <link rel="apple-touch-icon" href="ikon/180.png" />
@@ -23,6 +23,7 @@
       <p id="slo">Zamanı topla, avcıdan kaç</p>
       <div id="mid">
         <div id="mL"></div>
+        <div id="cvr"><svg viewBox="0 0 60 26" width="58" height="26"><path d="M8 9c-8 6 6 13 22 13s30-7 22-13M52 9l1 8M52 9l-8 2M8 9l-1 8M8 9l8 2" /></svg>Kaydır, çevir</div>
         <div id="mR"></div>
       </div>
       <div id="pick">
@@ -74,14 +75,13 @@
         </button>
       </div>
       <div id="fv"><div></div></div>
-      <div id="rate"></div>
+      <div id="rate"><b class="num"></b><span></span></div>
       <div id="hint" class="num" hidden></div>
       <div id="pw"><button id="bS"></button><button id="bF"></button><button id="bM"></button></div>
     </div>
     <div id="over" class="col panel" hidden>
       <div>
-        <h2 id="oT">Süre bitti</h2>
-        <p id="oP"></p>
+        <div class="ob"><canvas id="oK"></canvas><div><h2 id="oT">Süre bitti</h2><p id="oP"></p></div></div>
         <div id="stats"></div>
         <button class="go ad" id="rev">Reklam izle, +30 sn</button>
         <button class="sec" id="revC"></button>
@@ -97,10 +97,13 @@
     <div id="pau" class="col panel" hidden>
       <div>
         <h2>Durdu</h2>
-        <p>
-          Kaydır: şerit, zıpla, eğil. Çift dokun: kalkan. Klavyede ok tuşları; 1 kalkan, 2 dondurucu, 3
-          mıknatıs, P duraklat.
-        </p>
+        <div class="hrk">
+          <div><svg viewBox="0 0 40 40"><path d="M13 12l-8 8 8 8M5 20h30M27 12l8 8-8 8" /></svg>Şerit</div>
+          <div><svg viewBox="0 0 40 40"><path d="M20 35V6M10 15L20 5l10 10" /></svg>Zıpla</div>
+          <div><svg viewBox="0 0 40 40"><path d="M20 5v29M10 25l10 10 10-10" /></svg>Eğil</div>
+          <div><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="6" /><circle cx="20" cy="20" r="14" /></svg>Çift dokun: kalkan</div>
+        </div>
+        <p>Klavyede ok tuşları; 1 kalkan, 2 dondurucu, 3 mıknatıs, P duraklat.</p>
         <button class="go" id="res">Devam et</button><button class="sec" id="quit">Koşuyu bitir</button>
       </div>
     </div>
@@ -154,33 +157,33 @@
     <div id="toast" role="status"></div>
     <div id="yuk"><b class="num">Hazırlanıyor</b><i></i></div>
 
-    <script src="js/araclar.js?v=10"></script>
-    <script src="js/ayarlar.js?v=10"></script>
-    <script src="js/veri.js?v=10"></script>
-    <script src="js/durum.js?v=10"></script>
-    <script src="js/parkur.js?v=10"></script>
-    <script src="js/gorevler.js?v=10"></script>
-    <script src="js/oynanis.js?v=10"></script>
-    <script src="js/akis.js?v=10"></script>
-    <script src="js/kontroller.js?v=10"></script>
-    <script src="js/ses.js?v=10"></script>
-    <script src="js/izdusum.js?v=10"></script>
-    <script src="js/cevre.js?v=10"></script>
-    <script src="js/nesneler.js?v=10"></script>
-    <script src="js/karakterler.js?v=10"></script>
-    <script src="js/avci.js?v=10"></script>
-    <script src="js/simgeler.js?v=10"></script>
-    <script src="js/oduller.js?v=10"></script>
-    <script src="js/ana-ekran.js?v=10"></script>
-    <script src="js/ekranlar.js?v=10"></script>
-    <script src="js/three-paket.js?v=10"></script>
-    <script src="js/uc-sahne.js?v=10"></script>
-    <script src="js/uc-karakter.js?v=10"></script>
-    <script src="js/uc-kadin.js?v=10"></script>
-    <script src="js/uc-nesne.js?v=10"></script>
-    <script src="js/uygulama.js?v=10"></script>
-    <script src="js/sunucu-ayar.js?v=10"></script>
-    <script src="js/sunucu.js?v=10"></script>
-    <script src="js/dongu.js?v=10"></script>
+    <script src="js/araclar.js?v=12"></script>
+    <script src="js/ayarlar.js?v=12"></script>
+    <script src="js/veri.js?v=12"></script>
+    <script src="js/durum.js?v=12"></script>
+    <script src="js/parkur.js?v=12"></script>
+    <script src="js/gorevler.js?v=12"></script>
+    <script src="js/oynanis.js?v=12"></script>
+    <script src="js/akis.js?v=12"></script>
+    <script src="js/kontroller.js?v=12"></script>
+    <script src="js/ses.js?v=12"></script>
+    <script src="js/izdusum.js?v=12"></script>
+    <script src="js/cevre.js?v=12"></script>
+    <script src="js/nesneler.js?v=12"></script>
+    <script src="js/karakterler.js?v=12"></script>
+    <script src="js/avci.js?v=12"></script>
+    <script src="js/simgeler.js?v=12"></script>
+    <script src="js/oduller.js?v=12"></script>
+    <script src="js/ana-ekran.js?v=12"></script>
+    <script src="js/ekranlar.js?v=12"></script>
+    <script src="js/three-paket.js?v=12"></script>
+    <script src="js/uc-sahne.js?v=12"></script>
+    <script src="js/uc-karakter.js?v=12"></script>
+    <script src="js/uc-kadin.js?v=12"></script>
+    <script src="js/uc-nesne.js?v=12"></script>
+    <script src="js/uygulama.js?v=12"></script>
+    <script src="js/sunucu-ayar.js?v=12"></script>
+    <script src="js/sunucu.js?v=12"></script>
+    <script src="js/dongu.js?v=12"></script>
   </body>
 </html>

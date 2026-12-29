@@ -119,10 +119,10 @@ function ucNesneKur() {
     g.userData.hit = sv.cfg.hit;
     return g;
   };
-  /* vergi yolu */
+  /* altın yol */
   yap.tax = () => {
     const g = new T.Group(),
-      k = kapi([255, 176, 46], '−5', 'boş yol')(),
+      k = kapi([255, 190, 50], '+15', 'altın yol')(),
       y = new T.Mesh(
         new T.PlaneGeometry(1.86, 1).rotateX(-Math.PI / 2).translate(0, 0.02, -0.5),
         new T.ShaderMaterial({
@@ -533,7 +533,7 @@ function ucCiz() {
   } else {
     if (cam.view) cam.clearViewOffset();
     const hz2 = cl((S.v - 12) / 18),
-      f = (dik ? 63 : 50) + (calm ? 0 : hz2 * 9 + (S.fv > 0 ? 7 : 0) + (tunel ? 22 : 0));
+      f = (dik ? 63 : 50) + (calm ? 0 : hz2 * 9 + (S.fv > 0 ? 7 : 0) + S.itme * 9 + (tunel ? 22 : 0));
     uc.fov = uc.fov ? lerp(uc.fov, f, Math.min(1, dt * 4)) : f;
     cam.fov = uc.fov;
     cam.aspect = W / H;

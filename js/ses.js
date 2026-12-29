@@ -74,7 +74,10 @@ function sfx(k) {
     tone(80, t, 1.6, 'sawtooth', 0.25, 900);
     hiss(t, 1.5, 0.4, 700);
   }
-  if (k == 'tax') tone(440, t, 0.2, 'square', 0.12, 330);
+  if (k == 'hiz') {
+    tone(180, t, 0.45, 'sawtooth', 0.16, 900);
+    hiss(t, 0.5, 0.3, 1800);
+  }
   if (k == 'fever')
     [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.3, 'sawtooth', 0.12));
   if (k == 'dead') {

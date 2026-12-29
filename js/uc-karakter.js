@@ -21,16 +21,128 @@ const ucUz = (r0, rm, r1, l) =>
     [-l - r1 * 0.9, 0], [-l - r1 * 0.7, r1 * 0.7], [-l, r1], [-l * 0.72, (rm + r1) / 2], [-l * 0.38, rm], [0, r0], [r0 * 0.7, r0 * 0.72], [r0, 0],
   ], 1, 1, 14);
 
+/* kumaş: ince dokuma, hafif kırışık ve dikiş yönünde ton farkı */
+const ucKum = (c, o = {}) => {
+  const m = new T3.MeshStandardMaterial({ color: ucR(c), roughness: 0.62, metalness: 0.06, ...o });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.ke = { value: uc.renk[5] };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vK;uniform vec3 ke;${ucGurultu}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{float g=atan(vK.x,vK.z);float kr=un(vec2(g*2.6+vK.y*5.,vK.y*17.))*.6+un(vec2(g*7.,vK.y*36.+g*3.))*.4;diffuseColor.rgb*=.87+.23*kr;float dk=.5+.5*sin((vK.y+g*.02)*620.);diffuseColor.rgb*=.965+.05*dk;}')
+      .replace('#include <opaque_fragment>', '{float f=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.2);outgoingLight+=ke*f*.5*(.55+.45*normal.y);}\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'kumas';
+  return m;
+};
+/* saç: tel tel ışık, uca doğru ikinci renk */
+function ucSacMat(c, uc2, dip = -0.45) {
+  const m = new T3.MeshStandardMaterial({ color: ucR(c), roughness: 0.4, metalness: 0.1 }),
+    a = ucR(uc2 || c);
+  m.onBeforeCompile = (s) => {
+    s.uniforms.ke = { value: uc.renk[5] };
+    s.uniforms.ucr = { value: a };
+    s.uniforms.dip = { value: dip };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vK;uniform vec3 ke,ucr;uniform float dip;${ucGurultu}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{float g=atan(vK.x,vK.z);float q=.5+.5*sin(g*46.+un(vK.xy*14.)*6.);diffuseColor.rgb=mix(ucr,diffuseColor.rgb,smoothstep(dip,.06,vK.y));diffuseColor.rgb*=.72+.46*q;}')
+      .replace('#include <opaque_fragment>', '{vec3 nn=normalize(vViewPosition);float f=pow(1.-max(dot(nn,normal),0.),3.);outgoingLight+=ke*f*.4+diffuseColor.rgb*pow(max(0.,1.-abs(normal.y-.45)*3.2),2.)*.5;}\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'sac';
+  return m;
+}
+/* kafa: tek parça yontulmuş yüz (çene, yanak, göz çukuru) */
+function ucKafa(kad) {
+  const g = new T3.SphereGeometry(1, 40, 30).rotateY(-Math.PI / 2),
+    p = g.attributes.position,
+    gs = (d, s) => Math.exp(-(d * d) / s);
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const as = cl((0.12 - y) / 1.1),
+      on = cl(z * 2.2);
+    x *= 1 - as * as * (kad ? 0.42 : 0.24);
+    z *= 1 - as * as * 0.16;
+    z += on * (0.17 * gs(y + 0.86, 0.06) * gs(x, 0.09) + 0.035 * gs(Math.abs(x) - 0.42, 0.05) * gs(y + 0.3, 0.07) - 0.055 * gs(Math.abs(x) - 0.37, 0.035) * gs(y - 0.02, 0.05) + (kad ? 0.01 : 0.03) * gs(y - 0.34, 0.02));
+    p.setXYZ(i, x * (kad ? 0.144 : 0.15), y * 0.172, z * 0.15);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+/* tek saç tutamı: kökten uca incelir, uca doğru dışa kıvrılır */
+function ucTutam(w, l, kiv = 0.35, yas = 0.42) {
+  const g = new T3.CylinderGeometry(1, 1, 1, 6, 4, true).translate(0, -0.5, 0),
+    p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const s = -p.getY(i),
+      r = w * Math.pow(Math.sin(Math.PI * (0.22 + 0.78 * s)), 0.8) + 0.0006;
+    p.setXYZ(i, p.getX(i) * r, -s * l, p.getZ(i) * r * yas + kiv * l * s * s);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+/* tutamı kafa üstüne yerleştirir: az yön (0 ön), f tepeden açı, yat saçın yana yatması */
+function ucSacKoy(ko, bas, m, az, f, w, l, kiv, yat = 0, r = 0.166) {
+  const g = ucTutam(w, l, kiv);
+  g.rotateZ(yat);
+  g.rotateX(f - Math.PI / 2);
+  g.rotateY(az);
+  ko(bas, m, g, Math.sin(f) * Math.sin(az) * r * 0.95, 0.108 + Math.cos(f) * r * 1.04, Math.sin(f) * Math.cos(az) * r - 0.006);
+}
+/* bütün saç: üst üste binen sıralar; ust 0 tepe, şapkalılarda aşağıdan başlar */
+function ucSacla(ko, bas, m, o) {
+  const { boy = 0.1, kiv = 0.25, dag = 0.2, ust = 0, alt = 2.05, w = 0.034 } = o;
+  let n = 0;
+  for (let f = Math.max(0.12, ust); f < alt; f += 0.27) {
+    const k = Math.max(5, Math.round(Math.sin(Math.min(f, 1.75)) * 19));
+    for (let i = 0; i < k; i++) {
+      const q = hsh(n++),
+        az = ((i + (Math.round(f / 0.27) % 2) * 0.5) / k) * 6.2832 + (q - 0.5) * dag;
+      /* yüz açık kalır */
+      const on = Math.abs(((az + Math.PI) % 6.2832) - Math.PI);
+      if (on < 1.18 && f > 0.62) continue;
+      if (on < 1.6 && f > 1.5) continue;
+      ucSacKoy(ko, bas, m, az, f, w * (0.85 + q * 0.4), boy * (0.8 + hsh(n + 50) * 0.5), kiv * (0.5 + hsh(n + 90)), (hsh(n + 20) - 0.5) * dag * 2.4);
+    }
+  }
+}
+/* el: avuç, hafif kıvrık dört parmak ve başparmak */
+function ucEl(ko, e, m, s, k = 1) {
+  const kp = (r, l) => new T3.CapsuleGeometry(r * k, l * k, 4, 8);
+  ko(e, m, new T3.SphereGeometry(0.036 * k, 14, 10).scale(0.78, 1.15, 1.02), 0, -0.272, 0.004);
+  for (let i = 0; i < 4; i++) {
+    const z = (0.026 - i * 0.0165) * k,
+      l = [0.021, 0.026, 0.024, 0.017][i];
+    ko(e, m, kp(0.0095, l), s * 0.003, -0.313 - l * 0.35, z + 0.002, -0.12, 0, s * 0.18);
+    ko(e, m, kp(0.0088, l * 0.75), -s * 0.0095, -0.341 - l * 0.7, z + 0.006, -0.2, 0, -s * 0.85);
+  }
+  ko(e, m, kp(0.0105, 0.026), -s * 0.02, -0.288, 0.037, -0.5, 0, -s * 0.35);
+}
+/* spor ayakkabı: taban, burun, dil, bağcık, ışıklı şerit */
+function ucAyakkabi(ko, a, ana, koyu, isi, k = 1) {
+  const T = T3,
+    kup = (w, h, d, r) => new T.RoundedBoxGeometry(w * k, h * k, d * k, 3, r * k),
+    beyaz = koyu;
+  ko(a, ana, new T.SphereGeometry(0.05 * k, 18, 12).scale(1, 0.82, 1.5), 0, -0.012, 0.1);
+  ko(a, ana, kup(0.092, 0.072, 0.17, 0.034), 0, -0.006, 0.02);
+  ko(a, ana, new T.CylinderGeometry(0.05 * k, 0.05 * k, 0.07 * k, 18), 0, 0.034, -0.016);
+  ko(a, koyu, new T.TorusGeometry(0.05 * k, 0.011 * k, 8, 20).rotateX(Math.PI / 2), 0, 0.066, -0.016);
+  for (let i = 0; i < 3; i++) ko(a, beyaz, kup(0.056, 0.009, 0.011, 0.004), 0, 0.034 - i * 0.008, 0.052 + i * 0.022, 0.4);
+  ko(a, ucMat([244, 246, 252], { roughness: 0.4 }), kup(0.104, 0.028, 0.256, 0.013), 0, -0.047, 0.042);
+  ko(a, isi, kup(0.107, 0.009, 0.2, 0.004), 0, -0.046, 0.03);
+}
 function ucInsan(c) {
   if (c.kad) return ucKadin(c);
   const T = T3,
     kok = new T.Group(),
     sk = c.sk || [236, 190, 156],
-    top = ucMat(c.top, { roughness: 0.5 }),
-    kol = ucMat(c.bare ? sk : c.slv || c.top, { roughness: 0.55 }),
-    pan = ucMat(c.leg, { roughness: 0.7 }),
+    top = ucKum(c.top, { roughness: 0.55 }),
+    kol = c.bare ? ucMat(sk, { roughness: 0.55 }) : ucKum(c.slv || c.top, { roughness: 0.58 }),
+    pan = ucKum(c.leg, { roughness: 0.72 }),
     ten = ucMat(sk, { roughness: 0.58 }),
-    sac = ucMat(c.h, { roughness: 0.42, metalness: 0.15 }),
+    sac = ucSacMat(c.h, mix(c.h, [255, 255, 255], 0.22), -0.1),
     isi = ucIsi(c.acc),
     koyu = ucMat([26, 28, 42], { roughness: 0.4, metalness: 0.4 }),
     altin = ucMet([255, 196, 92]);
@@ -57,24 +169,40 @@ function ucInsan(c) {
     hal = (r, k, sx = 1, sz = 1, n = 28, ar) => new T.TorusGeometry(r, k, 8, n, ar).rotateX(Math.PI / 2).scale(sx, 1, sz);
 
   /* kalça ve gövde */
-  ko(kal, pan, ucTor([[-0.13, 0], [-0.12, 0.11], [-0.03, 0.182], [0.06, 0.176], [0.1, 0.165]], 1, 0.76));
+  ko(kal, pan, ucTor([[-0.085, 0], [-0.08, 0.1], [-0.03, 0.176], [0.06, 0.176], [0.1, 0.165]], 1, 0.76));
   ko(kal, koyu, hal(0.172, 0.021, 1, 0.76), 0, 0.07, 0);
   ko(kal, isi, kup(0.05, 0.036, 0.02), 0, 0.07, 0.137);
-  const gvM = c.bare ? ten : top;
-  ko(gv, gvM, ucTor([[0.0, 0.17], [0.05, 0.182], [0.16, 0.176], [0.28, 0.205], [0.4, 0.224], [0.48, 0.205], [0.535, 0.14], [0.565, 0.075], [0.6, 0.066]], 1, 0.7, 28));
+  const gvM = c.bare ? ten : top,
+    PR = [[0.0, 0.17], [0.05, 0.182], [0.16, 0.18], [0.28, 0.205], [0.38, 0.22], [0.46, 0.206], [0.52, 0.146], [0.56, 0.078], [0.6, 0.066]],
+    ry = (y) => {
+      for (let i = 1; i < PR.length; i++) if (y <= PR[i][0]) return lerp(PR[i - 1][1], PR[i][1], (y - PR[i - 1][0]) / (PR[i][0] - PR[i - 1][0]));
+      return 0.066;
+    },
+    serit = (y0, y1, f, w, o = 0.004) =>
+      new T.LatheGeometry(Array.from({ length: 10 }, (_, i) => new T.Vector2(ry(lerp(y0, y1, i / 9)) + o, lerp(y0, y1, i / 9))), Math.max(2, Math.ceil(w * 7)), f - w / 2, w).scale(1, 1, 0.7);
+  ko(gv, gvM, ucTor(PR, 1, 0.7, 30));
   for (const s of [-1, 1]) ko(gv, c.bare ? ten : kol, top3(0.088, 1, 0.95, 0.95), s * 0.225, 0.455, 0);
   ko(gv, ten, new T.CylinderGeometry(0.058, 0.068, 0.12, 14), 0, 0.6, 0.005);
   if (c.bare) {
-    for (const s of [-1, 1]) ko(gv, ten, top3(0.09, 1.05, 0.72, 0.5), s * 0.085, 0.4, 0.125);
+    for (const s of [-1, 1]) ko(gv, ten, top3(0.1, 1.0, 0.66, 0.42, 22), s * 0.078, 0.392, 0.108);
     ko(kal, ucMat(c.leg, { roughness: 0.35 }), ucTor([[-0.2, 0.2], [0.1, 0.18]], 1, 0.8));
   } else if (!c.coat) {
     ko(gv, koyu, hal(0.181, 0.017, 1, 0.71), 0, 0.03, 0);
-    ko(gv, isi, kup(0.014, 0.44, 0.012, 0.004), 0, 0.27, 0.158, -0.09);
+    ko(gv, isi, serit(0.05, 0.445, 0, 0.075));
+    if (!c.brass && !c.core && !c.strap) {
+      /* cepler, omuz dikişi, kapüşon ipleri */
+      for (const s of [-1, 1]) {
+        ko(gv, koyu, serit(0.1, 0.19, s * 0.66, 0.05, 0.006));
+        ko(gv, gvM, serit(0.075, 0.2, s * 0.42, 0.42, 0.007));
+        ko(gv, isi, new T.CapsuleGeometry(0.0055, 0.075, 3, 6), s * 0.042, 0.462, 0.128, -0.32);
+      }
+    }
+    ko(gv, gvM, ucTor([[-0.045, 0.176], [-0.035, 0.193], [0.02, 0.193], [0.035, 0.178]], 1, 0.75, 28));
     ko(gv, gvM, hal(0.088, 0.034, 1.05, 0.95), 0, 0.555, -0.005, 0.18);
     /* sırtta yansıtıcı şerit */
     if (!c.pack && !c.cape && !c.eq && !c.lines) {
-      ko(gv, isi, kup(0.21, 0.019, 0.012, 0.005), 0, 0.41, -0.156, 0.02);
-      ko(gv, isi, kup(0.15, 0.019, 0.012, 0.005), 0, 0.355, -0.151, 0.05);
+      ko(gv, isi, serit(0.4, 0.42, Math.PI, 1.25));
+      ko(gv, isi, serit(0.355, 0.369, Math.PI, 0.85));
     }
   }
   /* kollar */
@@ -90,9 +218,7 @@ function ucInsan(c) {
         ko(d, m, top3(0.092, 1, 1.12, 1.12), 0, -0.3, 0.012);
         ko(d, m, top3(0.042), -s * 0.075, -0.27, 0.035);
       } else {
-        ko(d, m, kup(0.058, 0.088, 0.078, 0.027), 0, -0.285, 0.006);
-        ko(d, m, kup(0.052, 0.052, 0.06, 0.024), 0, -0.325, 0.028);
-        ko(d, m, new T.CapsuleGeometry(0.014, 0.036, 4, 8), -s * 0.036, -0.282, 0.034, 0.5, 0, s * 0.35);
+        ucEl(ko, d, m, s, 1.12);
       }
       if (c.watch && s < 0) {
         ko(d, koyu, kup(0.1, 0.05, 0.1, 0.02), 0, -0.19, 0);
@@ -102,7 +228,7 @@ function ucInsan(c) {
       return u;
     });
   /* bacaklar ve ayakkabı */
-  const ayk = ucMat([238, 241, 250], { roughness: 0.32 }),
+  const ayk = ucMat(mix(c.shoe || mix(c.acc, [240, 243, 252], 0.72), [240, 243, 252], 0.3), { roughness: 0.4 }),
     bc = [-1, 1].map((s) => {
       const u = ek(kal, s * 0.092, -0.045, 0),
         d = ek(u, 0, -0.4, 0),
@@ -111,67 +237,72 @@ function ucInsan(c) {
       if (c.bare) ko(u, ten, ucUz(0.09, 0.09, 0.07, 0.4));
       ko(d, c.bare ? ten : pan, ucUz(0.074, 0.08, 0.056, 0.36));
       ko(d, c.bare ? ayk : koyu, hal(0.056, 0.014), 0, -0.35, 0);
-      ko(a, ayk, kup(0.098, 0.075, 0.24, 0.036), 0, -0.012, 0.042);
-      ko(a, ayk, kup(0.088, 0.085, 0.12, 0.036), 0, 0.028, -0.012);
-      ko(a, koyu, kup(0.05, 0.02, 0.09, 0.009), 0, 0.034, 0.075, 0.24);
-      ko(a, isi, kup(0.106, 0.026, 0.262, 0.012), 0, -0.052, 0.042);
+      ucAyakkabi(ko, a, ayk, koyu, isi, 1.05);
       if (c.lines) ko(u, isi, kup(0.012, 0.3, 0.012, 0.004), s * 0.096, -0.2, 0);
+      else if (!c.bare) {
+        ko(u, koyu, kup(0.012, 0.085, 0.05, 0.005), s * 0.103, -0.1, 0.02, 0.25);
+        ko(u, pan, kup(0.03, 0.1, 0.09, 0.014), s * 0.09, -0.24, 0, 0, 0, s * 0.07);
+      }
+      if (!c.bare) ko(d, pan, hal(0.06, 0.014), 0, -0.325, 0);
       u.d = d;
       u.a = a;
       return u;
     });
   /* baş */
-  const br = 0.158;
-  ko(bas, ten, top3(br, 0.93, 1.08, 0.98, 26), 0, 0.11, 0);
-  ko(bas, ten, top3(0.104, 0.98, 0.72, 0.95), 0, 0.012, 0.04);
-  if (!c.mask && !c.helm) ko(bas, ten, top3(0.021, 0.85, 1, 1.15), 0, 0.075, 0.157);
+  ko(bas, ten, ucKafa(0), 0, 0.105, 0);
+  if (!c.mask && !c.helm) {
+    ko(bas, ten, top3(0.019, 0.95, 0.85, 1.05), 0, 0.073, 0.15);
+    ko(bas, ten, top3(0.013, 0.8, 2.1, 0.8), 0, 0.096, 0.143, -0.2);
+  }
   if (!c.hood && !c.helm) for (const s of [-1, 1]) ko(bas, ten, top3(0.034, 0.5, 1, 0.75), s * 0.147, 0.095, -0.005);
   if (!c.helm) {
     const ak = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }),
-      iris = c.eye ? ucIsi(c.eye, 1.5) : ucMat([72, 46, 36], { roughness: 0.2 }),
+      goz = new T.MeshBasicMaterial({ color: 0x140c12 }),
+      par = new T.MeshBasicMaterial({ color: 0xffffff }),
+      iris = c.eye ? ucIsi(c.eye, 1.3) : ucMat([112, 70, 44], { roughness: 0.15, emissive: ucR([112, 70, 44]), emissiveIntensity: 0.35 }),
       kas = c.hs == 'none' ? koyu : sac;
     for (const s of [-1, 1]) {
-      ko(bas, ak, top3(0.036, 1, 1.2, 0.5), s * 0.057, 0.112, 0.131, 0, s * 0.2);
-      ko(bas, iris, top3(0.0215, 1, 1.12, 0.45), s * 0.055, 0.11, 0.1475, 0, s * 0.2);
-      ko(bas, koyu, top3(0.0085, 1, 1, 0.5), s * 0.053, 0.112, 0.155);
-      ko(bas, kas, kup(0.062, 0.0135, 0.016, 0.006), s * 0.057, 0.163, 0.139, -0.2, s * 0.25, s * (c.laser || c.mask ? -0.28 : -0.08));
+      ko(bas, ak, top3(0.034, 1.06, 1.02, 0.5), s * 0.056, 0.108, 0.1235, 0, s * 0.24);
+      ko(bas, iris, top3(0.0225, 1, 1.1, 0.45), s * 0.054, 0.107, 0.1365, 0, s * 0.2);
+      ko(bas, goz, top3(0.0118, 1, 1.12, 0.5, 10), s * 0.0525, 0.107, 0.1432, 0, s * 0.2);
+      ko(bas, par, top3(0.0055, 1, 1, 0.6, 8), s * 0.0525 + 0.0075, 0.1125, 0.1478);
+      /* üst göz kapağı: bakış daha canlı ve kendinden emin */
+      ko(bas, ten, new T.SphereGeometry(0.0375, 16, 8, 0, 6.2832, 0, 0.86).rotateX(0.24).scale(1.08, 1.02, 0.62), s * 0.056, 0.1085, 0.1225, 0, s * 0.24, s * 0.06);
+      ko(bas, goz, new T.TorusGeometry(0.0345, 0.0034, 5, 14, 2.5).rotateZ(0.32).scale(1.05, 0.62, 1), s * 0.056, 0.107, 0.1365, 0, s * 0.26);
+      ko(bas, kas, new T.CapsuleGeometry(0.0078, 0.046, 4, 8).rotateZ(Math.PI / 2).scale(1, 1.15, 0.8), s * 0.058, 0.163, 0.134, -0.2, s * 0.3, s * (c.laser || c.mask ? -0.3 : -0.1));
       if (c.laser) ko(bas, isi, kup(0.06, 0.012, 0.02), s * 0.056, 0.112, 0.158);
     }
-    if (!c.mask) ko(bas, ucMat([140, 58, 62]), new T.TorusGeometry(0.034, 0.0055, 6, 14, 2.1).rotateZ(Math.PI + 0.52), 0, 0.052, 0.1475, 0.12);
+    if (!c.mask) {
+      const dud = ucMat(mix(sk, [150, 50, 56], 0.62), { roughness: 0.5 });
+      ko(bas, dud, new T.TorusGeometry(0.033, 0.0052, 6, 16, 1.9).rotateZ(Math.PI + 0.62).scale(1, 0.72, 1), 0.004, 0.048, 0.1375, 0.12);
+      ko(bas, dud, top3(0.0115, 1.7, 0.4, 0.5, 10), 0.002, 0.0195, 0.1345);
+    }
   }
   /* saç */
   const hs = c.hs,
     kap2 = (r, a, eg) => new T.SphereGeometry(r, 26, 16, 0, 6.2832, 0, a).rotateX(eg);
   if (hs != 'none' && !c.hood && !c.helm) {
-    const k = hs == 'buzz' ? 0.163 : 0.174;
-    ko(bas, sac, kap2(k, 1.72, -0.5).scale(0.96, 1.08, 1.02), 0, 0.116, -0.006);
+    const k = hs == 'buzz' ? 0.163 : 0.169;
+    ko(bas, sac, kap2(k, 1.72, -0.5).scale(0.94, 1.06, 1.0), 0, 0.112, -0.006);
     if (hs != 'buzz') {
-      /* üst üste binen saç tutamları: tepeden aşağı doğru akar */
-      const n = hs == 'curly' ? 40 : hs == 'messy' ? 34 : 26;
-      for (let i = 0; i < n; i++) {
-        const a = i * 2.39996,
-          y = 1 - (i / n) * (hs == 'curly' ? 1.3 : 1.15),
-          r = Math.sqrt(Math.max(0, 1 - y * y)),
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
-        if (z > 0.3 && y < 0.6) continue;
-        const f = Math.acos(cl(y, -1, 1));
-        if (hs == 'curly') ko(bas, sac, top3(0.052 + hsh(i) * 0.018, 1, 1, 1, 10), x * 0.158, 0.14 + y * 0.158, z * 0.16 - 0.012);
-        else {
-          const u = hs == 'messy' ? 1.35 : 1.1,
-            g = top3(0.056, 1, 0.42, u + hsh(i) * 0.35, 10);
-          g.rotateX(f + (hs == 'messy' ? -0.42 : -0.16) - hsh(i + 40) * 0.2);
-          g.rotateY(Math.atan2(x, z));
-          ko(bas, sac, g, x * 0.154, 0.128 + y * 0.162, z * 0.16 - 0.01);
+      const us = c.cap ? 1.42 : c.gog && c.gog != 'on' ? 0.5 : 0;
+      if (hs == 'curly')
+        for (let i = 0; i < 96; i++) {
+          const a = i * 2.39996,
+            y = 1 - (i / 96) * 1.3,
+            q = Math.sqrt(Math.max(0, 1 - y * y)),
+            z = Math.sin(a) * q;
+          if (z > 0.3 && y < 0.58) continue;
+          ko(bas, sac, new T.TorusGeometry(0.019 + hsh(i) * 0.01, 0.0145, 5, 8).rotateX(hsh(i + 5) * 3).rotateY(hsh(i + 9) * 3), Math.cos(a) * q * 0.166, 0.14 + y * 0.166, z * 0.168 - 0.012);
         }
-      }
-      /* perçem */
-      for (let i = -2; i <= 2; i++) {
-        const g = top3(0.052, 0.72, 0.42, 1.5, 10);
-        g.rotateX(hs == 'messy' ? 0.35 : 0.95);
-        ko(bas, sac, g, i * 0.047, 0.232 - Math.abs(i) * 0.013 + (hs == 'messy' ? 0.02 : 0), 0.12 - Math.abs(i) * 0.02, 0, i * 0.3, i * -0.12);
-      }
-      if (hs == 'messy') for (let i = 0; i < 7; i++) ko(bas, sac, new T.ConeGeometry(0.036, 0.13, 7).scale(1, 1, 0.55), (i - 3) * 0.036, 0.305 - Math.abs(i - 3) * 0.013, -0.02 + (i % 2) * 0.05, -0.75 - (i % 3) * 0.2, 0, (3 - i) * 0.2);
+      else ucSacla(ko, bas, sac, hs == 'messy' ? { boy: 0.105, kiv: 0.1, dag: 0.42, ust: us, w: 0.036 } : hs == 'bun' ? { boy: 0.1, kiv: -0.3, dag: 0.1, ust: us, alt: 1.9 } : { boy: 0.09, kiv: -0.2, dag: 0.22, ust: us });
+      /* perçem: yana taranmış tutamlar */
+      if (!c.cap && hs != 'curly' && hs != 'bun')
+        for (let i = 0; i < 9; i++) {
+          const q = (i - 4) / 4;
+          ucSacKoy(ko, bas, sac, q * 0.95, 0.62 + Math.abs(q) * 0.12, 0.031, (hs == 'messy' ? 0.115 : 0.088) * (0.85 + hsh(i + 7) * 0.35), hs == 'messy' ? -0.12 : -0.3, -0.32 - q * 0.3 + (hsh(i) - 0.5) * 0.3, 0.17);
+        }
+      if (hs == 'messy' && !c.cap) for (let i = 0; i < 7; i++) ucSacKoy(ko, bas, sac, i * 0.9, 0.2 + (i % 3) * 0.12, 0.036, 0.1, 0.6, 0, 0.172);
       if (hs == 'long') {
         ko(bas, sac, ucTor([[-0.3, 0.06], [-0.22, 0.13], [-0.05, 0.172], [0.12, 0.17], [0.2, 0.12]], 1, 0.6), 0, 0.06, -0.066);
         for (const s of [-1, 1]) ko(bas, sac, new T.CapsuleGeometry(0.036, 0.24, 4, 9), s * 0.147, 0.02, 0.03, 0.05, 0, s * 0.05);
@@ -182,7 +313,15 @@ function ucInsan(c) {
       }
     }
   }
-  if (c.beard) ko(bas, sac, new T.LatheGeometry([[0.05, -0.098], [0.112, -0.062], [0.146, -0.018], [0.157, 0.03], [0.152, 0.052]].map((q) => new T.Vector2(q[0], q[1])), 22, -1.75, 3.5).scale(0.97, 1, 1.03), 0, 0.005, 0.012);
+  if (c.beard) {
+    /* sakal: çene hattı boyunca kısa tutamlar, üstte bıyık */
+    for (let j = 0; j < 3; j++)
+      for (let i = -7; i <= 7; i++) {
+        const q = Math.abs(i / 7);
+        ucSacKoy(ko, bas, sac, (i + (j % 2) * 0.5) * 0.19, 2.28 - q * 0.62 + j * 0.13, 0.019, 0.042 + hsh(i + 30 + j) * 0.014, 0.1, (hsh(i + j * 9) - 0.5) * 0.3, 0.15 + (1 - q) * 0.022);
+      }
+    for (const s of [-1, 1]) ko(bas, sac, new T.CapsuleGeometry(0.0085, 0.032, 4, 8).rotateZ(Math.PI / 2 - s * 0.28), s * 0.019, 0.0585, 0.143, 0, s * 0.25);
+  }
   if (c.hood) {
     const m = ucMat(c.hood, { roughness: 0.75, side: T.DoubleSide });
     ko(bas, m, new T.SphereGeometry(0.2, 26, 18, 0, 6.2832, 0, 2.15).rotateX(-0.92).scale(0.97, 1.08, 1.04), 0, 0.105, -0.018);
@@ -248,8 +387,8 @@ function ucInsan(c) {
     }
   }
   if (c.coat) {
-    const m = ucMat(c.top, { roughness: 0.6, side: T.DoubleSide });
-    ko(kal, m, new T.LatheGeometry([[0.27, -0.5], [0.235, -0.25], [0.19, 0], [0.186, 0.09]].map((a) => new T.Vector2(a[0], a[1])), 30, 0.28, 5.72).scale(1, 1, 0.8));
+    const m = ucKum(c.top, { roughness: 0.6, side: T.DoubleSide });
+    ko(kal, m, new T.LatheGeometry([[0.34, -0.5], [0.285, -0.25], [0.215, 0], [0.19, 0.09]].map((a) => new T.Vector2(a[0], a[1])), 30, 0.3, 5.68).scale(1, 1, 0.96));
     ko(gv, m, new T.CylinderGeometry(0.125, 0.105, 0.12, 24, 1, true, 0.55, 5.18), 0, 0.6, -0.01);
     ko(gv, koyu, kup(0.1, 0.32, 0.02), 0, 0.36, 0.14, -0.09);
     ko(gv, isi, kup(0.022, 0.2, 0.012, 0.004), 0, 0.38, 0.156, -0.09);
@@ -667,7 +806,12 @@ function ucKarakterKare(dt, menu) {
   kos.scale.setScalar(1.24);
   if (menu) {
     kos.position.set(0, 0.17, 0);
-    kos.rotation.set(0, 0.16 + Math.sin(t * 0.5) * 0.12, 0);
+    /* parmakla çevirme: bırakınca hızını yavaş yavaş kaybeder */
+    if (!cev.bas) {
+      cev.a += cev.v * dt;
+      cev.v *= Math.pow(0.12, dt);
+    }
+    kos.rotation.set(0, 0.16 + Math.sin(t * 0.5) * 0.12 + cev.a, 0);
     uc.isik.position.set(1.7, 2.9, 3);
     uc.isik.intensity = 11;
   } else {

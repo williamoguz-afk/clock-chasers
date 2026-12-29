@@ -373,16 +373,33 @@ function ucSehir(rn) {
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        {vec2 q=abs(vM.x)>.5?vec2(vK.z,vK.y):vec2(vK.x,vK.y);float en=abs(vM.x)>.5?vB.z:vB.x;float tip=uh(vec2(vI,1.7));
-        vec2 bo=tip<.33?vec2(.95,1.45):tip<.66?vec2(2.1,1.5):vec2(.7,2.6);vec2 c=q/bo;vec2 f=fract(c),i=floor(c);
-        vec2 aa=clamp(fwidth(c)*1.3,0.,1.);vec2 ke=smoothstep(vec2(.1)-aa*.5,vec2(.1)+aa*.5,f)*smoothstep(vec2(.1)-aa*.5,vec2(.1)+aa*.5,1.-f*vec2(1.,1.12));
-        float uz=max(aa.x,aa.y);pC=mix(ke.x*ke.y,.62,smoothstep(.45,1.,uz));pC*=step(abs(vM.y),.5)*step(.7,q.y);
-        float a=uh(i+vI*7.3),kat=uh(vec2(i.y,vI*3.1));pL=step(.74,a)+step(.9,kat)*.55;pL=mix(min(pL,1.),.26,smoothstep(.5,1.,uz));
-        float ic=.35+.65*un(vec2(c.x*5.,c.y*4.)+a*30.);pL*=mix(ic*(.55+.6*f.y),.6,smoothstep(.3,.9,uz));
-        pR=mix(w1,w2,step(.68,uh(vec2(vI,9.1))));pR=mix(pR,nn,step(.93,kat)*.7);
-        diffuseColor.rgb*=mix(1.,.28,pC);diffuseColor.rgb*=.82+.3*un(q*vec2(.6,.25)+vI)+.1*un(q*9.);
-        float sr=smoothstep(.03,.0,abs(fract(q.y/9.)-.5)-.47);diffuseColor.rgb*=1.-.0*sr;
-        diffuseColor.rgb*=.45+.55*smoothstep(0.,5.,vK.y+vB.y*0.);}`,
+{vec2 q=abs(vM.x)>.5?vec2(vK.z,vK.y):vec2(vK.x,vK.y);float tip=uh(vec2(vI,1.7));
+        /* yola bakan yüz çok yandan görünür: pencereler orada geniş bant olur */
+        float yn=step(.5,abs(vM.x));vec2 bo=tip<.33?vec2(mix(1.7,5.2,yn),2.1):tip<.66?vec2(mix(2.6,7.,yn),1.8):vec2(mix(1.25,3.6,yn),2.9);vec2 c=q/bo,f=fract(c),i=floor(c);
+        vec2 aa=fwidth(c);vec2 kn=vec2(mix(.11,.05,yn),.15);
+        vec2 ke=smoothstep(kn-aa,kn+aa,f)*smoothstep(kn-aa,kn+aa,1.-f);
+        /* uzakta ve çok yandan bakınca tek tek pencere yerine katın ortalaması: titreme ve çizgi olmaz */
+        float ux=smoothstep(.22,.7,aa.x),uy=smoothstep(.3,.9,aa.y);
+        pC=mix(ke.x,.78,ux)*mix(ke.y,.74,uy)*step(abs(vM.y),.5)*step(.7,q.y);
+        float kat=uh(vec2(i.y,vI*3.1)),a=uh(i+vI*7.3),blok=uh(vec2(floor(c.x/3.),i.y)+vI);
+        float tek=step(.66,a)*(.55+.45*uh(i+3.))+step(.86,kat)*.5;
+        float ort=smoothstep(.35,1.,kat)*.62;
+        pL=mix(min(tek,1.),ort,ux);pL=mix(pL,.3,uy);
+        /* perde, oda ışığı */
+        float pr=mix(1.,.5+.5*step(uh(i+9.)*.8,1.-f.y),1.-ux);pL*=mix((.55+.55*(1.-f.y))*pr,.62,max(ux,uy));
+        pR=mix(w1,w2,step(.72,uh(vec2(i.y,vI+4.))));pR=mix(pR,nn,step(.95,blok)*.8);
+        diffuseColor.rgb*=mix(1.,.3,pC);diffuseColor.rgb*=.86+.28*un(q*vec2(.35,.12)+vI);
+        /* kat silmesi ve dikey sütunlar */
+                diffuseColor.rgb*=1.+.5*step(.94,fract(c.y/5.))*(1.-uy);
+        diffuseColor.rgb*=.5+.5*smoothstep(0.,6.,vK.y);
+        /* zemin kat: ışıklı dükkân vitrinleri */
+        if(vB.y<5.&&abs(vM.y)<.5){vec2 d=vec2(q.x/mix(3.1,5.2,yn)+.5,q.y),e=vec2(fract(d.x),d.y),j=vec2(floor(d.x),vI);float ax=fwidth(d.x);
+          float cam=smoothstep(.07-ax,.07+ax,e.x)*smoothstep(.07-ax,.07+ax,1.-e.x)*smoothstep(.35,.42,e.y)*smoothstep(2.6,2.5,e.y);
+          cam=mix(cam,.8*smoothstep(.35,.42,e.y)*smoothstep(2.6,2.5,e.y),smoothstep(.3,.8,ax));
+          float te=smoothstep(2.68,2.74,e.y)*smoothstep(3.25,3.19,e.y);float ac=step(.3,uh(j+2.));vec3 rn=uh(j)<.4?w1:uh(j)<.7?nn:w2;
+          float raf=.6+.4*step(.45,un(vec2(q.x*mix(5.,1.6,yn),floor(q.y*2.6)*3.+vI)));
+          pC=max(cam,0.);pL=cam*ac*raf*(.55+.45*smoothstep(.4,2.5,e.y))*1.15;pR=mix(w1,rn,.35);
+          pL+=te*ac*.95;pC=max(pC,te);pR=mix(pR,rn,te);diffuseColor.rgb*=1.3;}}`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,pC);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.85,pC);')
@@ -435,7 +452,7 @@ function ucSehir(rn) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform float z;${ucGurultu}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n{vec2 q=vec2(vW.x,vW.z-z);vec2 f=abs(fract(q/vec2(1.15,1.6))-.5);float d=max(f.x,f.y);diffuseColor.rgb*=mix(1.,.42,smoothstep(.47,.49,d))*(.7+.45*uh(floor(q/vec2(1.15,1.6)))+.2*un(q*14.));}')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{vec2 q=vec2(vW.x,vW.z-z);roughnessFactor=mix(.62,.14,smoothstep(.45,.65,un(q*vec2(.7,.3))));}');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{vec2 q=vec2(vW.x,vW.z-z);roughnessFactor=mix(.6,.3,smoothstep(.3,.8,un(q*vec2(.7,.3))*.7+un(q*2.3)*.3));}');
   };
   for (const s of [-1, 1]) {
     const m = new T.Mesh(new T.BoxGeometry(4.6, 0.3, 460), kal);
@@ -467,7 +484,7 @@ function ucSehir(rn) {
   /* bitkiler: rüzgârda sallanan palmiyeler (tepe noktası canlandırması) */
   {
     const p = [],
-      n = 9;
+      n = 15;
     for (let i = 0; i < 6; i++) {
       const c = new T.CylinderGeometry(0.085 - i * 0.006, 0.1 - i * 0.006, 0.62, 7);
       p.push([c, 0.02 * i * i, 0.3 + i * 0.6, 0]);
@@ -477,13 +494,14 @@ function ucSehir(rn) {
       const a = (i / n) * 6.283,
         v = [],
         ix = [],
-        u = 1.5 + (i % 3) * 0.25;
+        u = 1.35 + (i % 3) * 0.3,
+        kat = i % 3;
       for (let j = 0; j <= 7; j++) {
         const t = j / 7,
           r = t * u,
-          y = 0.42 * Math.sin(t * 2.2) - t * t * 0.75,
-          w = 0.24 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI) + 0.012;
-        for (const k of [-1, 0, 1]) v.push(Math.cos(a) * r - Math.sin(a) * w * k + 0.5, 3.72 + y - Math.abs(k) * 0.1, Math.sin(a) * r + Math.cos(a) * w * k);
+          y = (0.3 + kat * 0.28) * Math.sin(t * 2.2) - t * t * (0.95 - kat * 0.2),
+          w = 0.34 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI) + 0.012;
+        for (const k of [-1, 0, 1]) v.push(Math.cos(a) * r - Math.sin(a) * w * k + 0.5, 3.72 + y - Math.abs(k) * (0.13 + (j % 2) * 0.05), Math.sin(a) * r + Math.cos(a) * w * k);
         if (j < 7) for (const k of [0, 1]) { const q = j * 3 + k; ix.push(q, q + 1, q + 3, q + 1, q + 4, q + 3); }
       }
       const b = new T.BufferGeometry();
@@ -491,6 +509,12 @@ function ucSehir(rn) {
       b.setIndex(ix);
       b.computeVertexNormals();
       yap.push([b, 0, 0, 0]);
+    }
+    /* saksıda yuvarlak çalı */
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4,
+        q = i ? 0.3 : 0;
+      yap.push([new T.IcosahedronGeometry(0.25 + (i % 3) * 0.05, 1), Math.cos(a) * q, 0.52 + (i % 2) * 0.14, Math.sin(a) * q]);
     }
     const sal = (m) => {
       m.onBeforeCompile = (s) => {
@@ -511,7 +535,7 @@ function ucSehir(rn) {
       sk.push([s * 5.5, 0.1, z, 1, 1, 1]);
     }
     seri(ucBir(p), sal(new T.MeshStandardMaterial({ color: 0x6b4a3c, roughness: 0.85 })), y, 234, null, 1);
-    seri(ucBir(yap), sal(new T.MeshStandardMaterial({ color: 0x1f9e6c, emissive: 0x06402c, roughness: 0.5, side: T.DoubleSide })), y, 234);
+    seri(ucBir(yap), sal(new T.MeshStandardMaterial({ color: 0x27b87a, emissive: 0x0a5a3c, roughness: 0.45, side: T.DoubleSide })), y, 234);
     seri(new T.CylinderGeometry(0.62, 0.48, 0.7, 6), new T.MeshStandardMaterial({ color: 0x3a3c66, roughness: 0.3, metalness: 0.7 }), sk, 234, null, 1);
     seri(new T.TorusGeometry(0.6, 0.035, 6, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6), neonM, sk.map((b) => [b[0], 0.46, b[2], 1, 1, 1]), 234, null, 1);
   }
@@ -622,7 +646,7 @@ function ucSehir(rn) {
       z = -rn() * 42 + 6;
     y.set([x, yy, z, x, yy + 0.5, z - 0.1], i * 6);
   }
-  uc.yagmur = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(y, 3)), new T.LineBasicMaterial({ color: 0xb8ccff, transparent: true, opacity: 0.28, depthWrite: false }));
+  uc.yagmur = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(y, 3)), new T.LineBasicMaterial({ color: 0xb8ccff, transparent: true, opacity: 0.22, depthWrite: false }));
   const tz = new Float32Array(260 * 3);
   for (let i = 0; i < 260; i++) tz.set([(rn() - 0.5) * 22, rn() * 9, -rn() * 60 + 5], i * 3);
   uc.toz = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(tz, 3)), new T.PointsMaterial({ size: 0.07, transparent: true, opacity: 0.75, depthWrite: false, blending: T.AdditiveBlending }));
@@ -718,7 +742,7 @@ function ucSehirKare(dt, D) {
   uc.yk.rotation.z = -t * 0.02 - 0.6;
   uc.ak.rotation.z = 1.05;
   uc.saatM.uniforms.k.value.lerp(new T.Color(az ? 1.7 : 0.62, az ? 0.1 : 0.6, az ? 0.14 : 0.68), 0.08);
-  const h = mode == 'run' ? cl((S.v - 17) / 14) + (S.fv > 0 ? 0.8 : 0) : 0;
+  const h = mode == 'run' ? cl((S.v - 17) / 14) + (S.fv > 0 ? 0.8 : 0) + S.itme * 1.3 : 0;
   uc.hc.visible = h > 0.02 && !calm;
   if (uc.hc.visible) {
     const a = uc.hc.geometry.attributes.position;

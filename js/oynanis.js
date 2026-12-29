@@ -122,8 +122,12 @@ function touch(o) {
     if (!w) shake = 0.7;
   }
   if (o.k == 'tax') {
-    gain(-5, 'sn, yol boş');
-    sfx('tax');
+    gain(15);
+    ev('gate');
+    burst(o.x, 1.5, o.z, Y, 34);
+    flash('#ffcf52', 0.35);
+    sfx('fever');
+    buzz(40);
   }
   if (o.k == 'dr') {
     gain(10, 'çaldın');
@@ -166,8 +170,8 @@ function wormOut() {
     pop('Zor dalga!', R, 1.2);
     sfx('hit');
     const v = vel();
-    for (let i = 0; i < 4; i++) rowOf(S.nz + i * v * ARA.sira, 1);
-    S.nz += 5 * v * ARA.sira;
+    for (let i = 0; i < 4; i++) rowOf(S.nz + i * v * araS(), 1);
+    S.nz += 5 * v * araS();
   }
 }
 
@@ -210,14 +214,15 @@ function step(dt) {
   S.v = v;
   const d0 = S.d;
   S.d += v * dt;
-  S.cr += v * dt * 0.9 * (S.fv > 0 ? 2 : 1);
+  /* kredi koşulan süreye göredir: hız arttıkça karakterler çabucak açılmasın */
+  S.cr += (v / vel()) * 17 * dt * (S.fv > 0 ? 2 : 1);
   S.ph += v * dt * 0.78;
   S.clean += v * dt;
   ev('clean', Math.floor(S.clean), 1);
-  /* temiz koşu: çarpmadan her 300 m'de artan süre ödülü */
-  if (S.clean >= (S.seri + 1) * 300) {
+  /* temiz koşu: çarpmadan geçen her bölümde süre ödülü; bölüm her seferinde uzar */
+  if (S.clean >= S.seri * 150 * (S.seri + 3) + 300) {
     S.seri++;
-    gain(Math.min(10, 3 + S.seri), 'temiz koşu');
+    gain(5, 'temiz koşu');
     sfx('gate');
   }
   S.x += cl(lx(S.lane) - S.x, -1, 1) * Math.min(1, dt * 17);
@@ -295,6 +300,21 @@ function step(dt) {
     S.rd = 1;
     pop('Yeni rekor!', Y, 1.3);
     for (const c of [G, Y, V, C]) burst(S.x, 2.4, S.d + 3, c, 16);
+    sfx('fever');
+  }
+  /* yeni hız kademesi */
+  S.itme = Math.max(0, S.itme - dt * 0.7);
+  if (kademe() > S.hk) {
+    S.hk = kademe();
+    S.itme = 1;
+    pop('HIZ ' + S.hk, C, 1.25);
+    flash('#4fd4ff', 0.22);
+    sfx('hiz');
+    buzz(50);
+  }
+  if (rkHedef && !S.hg && S.d > rkHedef) {
+    S.hg = 1;
+    pop('Arkadaşını geçtin!', Y, 1.2);
     sfx('fever');
   }
   const b = Math.floor(S.d / BL);

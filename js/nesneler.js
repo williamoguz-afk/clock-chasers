@@ -117,7 +117,7 @@ const D = {
         pv = p;
       }
     }
-    if (z > 0.7) gate(o, z, [255, 176, 46], '−5', 'boş yol');
+    if (z > 0.7) gate(o, z, [255, 190, 50], '+15', 'altın yol');
   },
   q(o, z) {
     refl(o, z, V);

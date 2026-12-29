@@ -1,6 +1,24 @@
 /* ---------- simgeler ---------- */
 /* renk geçişleri (iM, iG, iB...) index.html başındaki #renkler içinde */
 const IC = {
+  kos:
+    '<circle cx="19.500" cy="5" r="3.600" fill="url(#iW)"/><path d="M17.500 9.500l-5.500 3-2 5M17.500 9.500l3.500 5 5.500 1M17.500 9.500L15 18l5 4-1.500 8M15 18l-4 5-7 .5" stroke="url(#iG)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  zip:
+    '<circle cx="16" cy="7" r="3.600" fill="url(#iW)"/><path d="M16 11.500v8M16 13l-7-4M16 13l7-4M16 19.500l-5 3 2 5M16 19.500l5 2.500-3 5" stroke="url(#iB)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14V4M4 4L1 8M4 4l3 4M28 14V4M28 4l-3 4M28 4l3 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  egil:
+    '<path d="M2 8h28" stroke="url(#iR)" stroke-width="3" stroke-linecap="round"/><path d="M6 8v-5M13 8V3M20 8V3M27 8V3" stroke="url(#iR)" stroke-width="2"/><circle cx="8" cy="17" r="3.600" fill="url(#iW)"/><path d="M11 20.500l8 3.500 9 3M12 21l-3 6M19 24l5-6 5 2" stroke="url(#iN)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  kapi:
+    '<path d="M4 30V5l3-3h18l3 3v25h-4.500V6.500h-15V30z" fill="url(#iM)"/><path d="M8.500 6.500h15V30h-15z" fill="#4dffa0" opacity=".35"/><path d="M16 12v11M10.500 17.500h11" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/>',
+  kumar:
+    '<circle cx="16" cy="16" r="14.500" fill="url(#iP)"/><circle cx="16" cy="16" r="11.500" fill="#25104f"/><path d="M11 12.500a5 5 0 119 3c-1.500 1.500-4 2-4 5" stroke="url(#iG)" stroke-width="3.600" fill="none" stroke-linecap="round"/><circle cx="16" cy="25" r="2" fill="#ffcf52"/>',
+  yol:
+    '<path d="M11 2h10l9 28H2z" fill="url(#iK)" stroke="#8fe4ff" stroke-width="1.400"/><path d="M16 4v4M16 12v5M16 21v7" stroke="url(#iG)" stroke-width="2.800"/><path d="M27 1l1 2.600 2.600 1L28 5.600l-1 2.600-1-2.600-2.600-1 2.600-1z" fill="#fff"/>',
+  solucan:
+    '<circle cx="16" cy="16" r="14.500" fill="#0b1a4a"/><path d="M16 16c3-3 8 0 6 5s-11 5-14-1S9 6 16 5s13 5 12 12" stroke="url(#iB)" stroke-width="3.400" fill="none" stroke-linecap="round"/><path d="M16 16c-2 2-5 0-4-3s6-4 9-1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  alarm:
+    '<path d="M5 9l5-5M27 9l-5-5M8 28l3-4M24 28l-3-4" stroke="url(#iG)" stroke-width="3.400" stroke-linecap="round"/><circle cx="16" cy="17" r="11.500" fill="url(#iR)"/><circle cx="16" cy="17" r="8.500" fill="#fff"/><path d="M16 11.500V17l4 2.500" stroke="#c3143a" stroke-width="2.600" fill="none" stroke-linecap="round"/>',
+  onay:
+    '<circle cx="16" cy="16" r="14.500" fill="url(#iM)"/><path d="M9 16.500l5 5 9.500-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   tac:
     '<path d="M2 9l7 6.500L16 4l7 11.500L30 9l-3 16H5z" fill="url(#iE)"/><path d="M5 25h22v4H5z" fill="url(#iG)"/><circle cx="2.500" cy="8" r="2.300" fill="url(#iN)"/><circle cx="16" cy="3.500" r="2.600" fill="url(#iB)"/><circle cx="29.500" cy="8" r="2.300" fill="url(#iN)"/><path d="M16 14l3 4-3 4-3-4z" fill="url(#iR)"/><path d="M5 11.500l5 5 5.500-9" stroke="#fff" stroke-width="1.200" fill="none" opacity=".7"/>',
   kutu:

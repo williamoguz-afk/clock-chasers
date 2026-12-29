@@ -14,27 +14,31 @@ function rowOf(z, hard) {
     .forEach((l, i) => add(i == 0 && Math.random() < 0.45 ? 'red' : ob(), l, z));
 }
 /* engel araları, saniye: ard arda sıralar, iki bölüm arası (başta, uzakta) */
-const ARA = { sira: 1.15, bas: 1.4, son: 1.2 };
+const ARA = { sira: 1.15, bas: 1.4, son: 0.95, siraSon: 0.82 },
+  araS = () => lerp(ARA.sira, ARA.siraSon, zor());
 function gen() {
   while (S.nz < S.d + 150) {
     const z = S.nz,
       v = vel(),
       h = cl(S.d / 2200),
-      st = v * ARA.sira;
+      st = v * araS();
     let k,
       len = 0;
     S.since++;
     if (z > S.nw) {
       k = 'worm';
       S.nw = z + rnd(440, 560);
-    } else if (S.since >= 4) {
+    } else if (S.since >= 4 + Math.round(Math.min(14, S.d / 750))) {
       k = 'gates';
       S.since = 0;
     } else
       do {
         k = ['shards', 'rows', 'gamble', 'tax', 'drone', 'arc'][
-          [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5][ri(13)]
+          [0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 5][ri(13)]
         ];
+        /* uzaklaştıkça süre veren bölümler seyrekleşir */
+        if (k == 'tax' && Math.random() < 0.55 + zor() * 0.3) k = 'rows';
+        if (k == 'drone' && Math.random() < zor() * 0.75) k = 'rows';
         /* saat temalı hareketli engeller: dişli 60 m, sarkaç 200 m sonrasında, mesafeyle sıklaşır ve hızlanır */
         if (S.d > 60 && Math.random() < 0.2 + 0.16 * h) k = S.d > 200 && Math.random() < 0.5 ? 'sarkac' : 'disli';
       } while (k == S.last);
@@ -71,6 +75,7 @@ function gen() {
       add(ob(), L[1], z);
       add(ob(), L[2], z);
     }
+    /* altın yol: girişteki panel +15 sn verir, arkasındaki şerit boştur; nadir çıkar */
     if (k == 'tax') {
       const n = 3,
         l = (n - 1) * st + v * 0.5;
@@ -104,7 +109,7 @@ function gen() {
       if (h > 0.4) add('red', L[2], zz);
       len = v * 0.72;
     }
-    S.nz += len + v * lerp(ARA.bas, ARA.son, h);
+    S.nz += len + v * lerp(ARA.bas, ARA.son, zor());
     if (S.nz > S.nc) {
       add('chip', ri(3), S.nz - v * 0.65);
       S.nc = S.nz + rnd(2700, 3300);
@@ -129,7 +134,7 @@ function dizi() {
       );
   while (S.cz < S.nz - 6) {
     if (S.cn <= 0) {
-      S.cz += v * rnd(0.7, 0.35);
+      S.cz += v * rnd(0.7, 0.35) * (1 + Math.min(9, S.d / 1100));
       const b = shuf([0, 1, 2]).filter((l) => Math.abs(l - S.cl) < 2 && !dolu(l, S.cz));
       if (!b.length) continue;
       S.cl = b[0];
@@ -142,7 +147,7 @@ function dizi() {
     const e = S.o.find((o) => o.k == 'low' && o.l == S.cl && Math.abs(o.z - S.cz) < v * 0.36),
       u = e ? (e.z - S.cz) / (v * 0.36) : 1;
     add('sh', S.cl, S.cz, { y: 0.9 + 1.6 * (1 - u * u) });
-    S.cz += PAR.ara;
+    S.cz += (PAR.ara * v) / 19;
     S.cn--;
   }
 }
@@ -151,10 +156,17 @@ const enine = (o) => {
   const s = o.sol ?? Math.min(o.l, 1);
   return LW * (s - 0.5 + (o.l == s ? -0.5 : 0.5) * Math.cos(o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.14)));
 };
-/* koşu hızlı başlar, 1.900 m'ye kadar çabuk, sonra 6.500 m'ye kadar yavaş yavaş artar; öğretici koşu 13'ten başlayıp ısınır */
+/* hız kademeleri: her KD metrede bir belirgin adımla hızlanır, geçiş ilk 45 metrede olur; öğretici koşu 13'ten başlayıp ısınır.
+   Süre hep normal akar; oyunu zorlaştıran hız, sıklaşan engeller ve seyrekleşen zaman parçalarıdır */
+const KD = 350,
+  KH = Array.from({ length: 24 }, (_, i) => 19 + 31 * (1 - Math.pow(0.915, i)) + i * 0.15);
+const kademe = () => Math.min(KH.length, Math.floor(S.d / KD) + 1);
 const vel = () => {
-  const v = 19 + Math.min(6, S.d / 320) + cl((S.d - 1920) / 4600) * 6;
+  const k = kademe() - 1,
+    v = k ? lerp(KH[k - 1], KH[k], cl((S.d - k * KD) / 45)) : KH[0];
   return ((S.ogr ? Math.min(v, 13 + Math.max(0, S.d - 128) / 12) : v) * sv.cfg.speed) / 100;
 };
-/* süre 1.700 m'ye kadar eskisi gibi hızlanır, sonra daha yavaş hızlanır: iyi oyuncunun koşusunu saat değil hataları bitirir */
-const drain = () => ((1 + cl((S.d - 200) / 1500) * 1.5 + Math.max(0, S.d - 1700) / 4000) * sv.cfg.drain) / 100;
+/* süre her zaman normal akar (saniyede 1 sn); yalnız denge ayarındaki yüzde değiştirir */
+const drain = () => sv.cfg.drain / 100;
+/* zorluk: 0 başlangıç, 1 yaklaşık 14. kademe */
+const zor = () => cl(S.d / 4800);

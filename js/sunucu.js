@@ -98,9 +98,14 @@ async function donus() {
   const q = new URLSearchParams(location.search),
     dv = q.get('davet'),
     kod = q.get('code'),
-    hata = q.get('error');
+    hata = q.get('error'),
+    my = q.get('meydan');
   if (dv && /^[a-z0-9]{8}$/.test(dv)) yaz(DVK, dv);
-  if (dv || kod || hata) history.replaceState(null, '', location.pathname);
+  if (my && /^\d{1,5}$/.test(my) && +my > 0) {
+    rkHedef = +my;
+    ask('Meydan okuma', 'Arkadaşın ' + nf(rkHedef) + ' m koştu. Onu geçebilir misin?', 'Koşmaya hazırım', () => {});
+  }
+  if (dv || kod || hata || my) history.replaceState(null, '', location.pathname);
   if (!sunVar()) return;
   const v = oku(PKK);
   if (kod && v) {
@@ -168,10 +173,13 @@ async function davetGoster() {
     else ask('Meydan okuma', r, 'Koşmaya hazırım', () => {});
   } catch (e) {}
 }
+/* sunucu yokken de çalışan meydan okuma: linkte yalnızca metre vardır */
+let rkHedef = 0;
 async function davetEt() {
-  if (!ben) return girGoster();
-  const url = location.origin + location.pathname + '?davet=' + ben.kod,
-    text = (ben.rekor ? "Clock Chasers'ta " + nf(ben.rekor) + ' m koştum. ' : "Clock Chasers'ta yarışalım. ") + 'Geçebilir misin?';
+  if (sunVar() && !ben) return girGoster();
+  const rk = ben ? ben.rekor : Math.max(sv.best, Math.floor(mode == 'dead' ? S.d : 0)),
+    url = location.origin + location.pathname + (ben ? '?davet=' + ben.kod : rk ? '?meydan=' + rk : ''),
+    text = (rk ? "Clock Chasers'ta " + nf(rk) + ' m koştum. ' : "Clock Chasers'ta yarışalım. ") + 'Geçebilir misin?';
   try {
     if (navigator.share) await navigator.share({ title: 'Clock Chasers', text, url });
     else {
@@ -266,7 +274,8 @@ async function ligAl() {
   if (cur == 'lig') redraw();
 }
 function ligHtml() {
-  if (!sunVar()) return '';
+  if (!sunVar())
+    return `<div class="rekor"><canvas data-p="${sv.own.includes(sv.who) ? sv.who : 0}"></canvas><div><small>En iyi koşun</small><b class="num">${nf(sv.best)} m</b><i>${rkHedef ? 'Arkadaşının rekoru: ' + nf(rkHedef) + ' m' : 'Rekorunu arkadaşına gönder, geçebilecek mi gör.'}</i><button class="go" id="lD">Arkadaşına meydan oku</button></div></div><h3>${I('cup', 24)}En iyi 10 koşu</h3>`;
   if (!ben)
     return '<p>Giriş yap, arkadaşlarını davet et ve aynı listede yarışın.</p><button class="go" id="lG">Giriş yap</button>';
   return (

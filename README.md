@@ -70,7 +70,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - **Başlangıç süresi, çarpma cezası, hız:** `ayarlar.js` içinde `DEF`
 - **Hızın artışı:** `parkur.js` içinde `vel()`
 - **Temiz koşu ödülü:** `oynanis.js` içinde `S.seri`, çarpmadan her 300 m'de +4 ile +10 sn
-- **Sürenin giderek hızlanması:** `parkur.js` içinde `drain()`. 1.700 m'den sonra daha yavaş hızlanır, böylece iyi oyuncunun rekoru sabit bir yerde tıkanmaz. Tasarım dokümanında yok. Bu olmadan iyi oynayan oyuncunun süresi pratikte hiç bitmiyordu.
+- **Süre her zaman normal akar** (saniyede 1 sn). Zorluk `parkur.js` içindeki hız kademelerinden (`KH`), sıklaşan engellerden (`ARA`) ve seyrekleşen süre ödüllerinden gelir.
 - **Yoldaki zaman parçaları:** `ayarlar.js` içinde `PAR` (süre, kredi, aşırı yüklenme adedi), sıklığı `parkur.js` içinde `dizi()`
 - **Kredi çarpanı sınırı:** `ayarlar.js` içinde `MAXMUL`
 - **Karakter adı, fiyatı, rengi:** `veri.js` içinde `CH`
@@ -114,3 +114,6 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - Bütün 3B modeller açılışta bir kez hazırlanır (`ucIsit`). Yeni nesne eklersen `UCS` listesine kaç kopya gerektiğini yaz.
 - Engel araları saniye cinsindendir (`ARA`, js/parkur.js). Hız arttıkça mesafe kendiliğinden açılır.
 - Her yayında index.html içindeki `?v=` sayısını bir artır; telefonlar böylece eski dosyayı kullanmaz.
+- Hız kademeleri `KD` (kaç metrede bir) ve `KH` (her kademenin hızı), js/parkur.js içindedir.
+- Kod içinde `tax` adını taşıyan panel artık altın yoldur: +15 sn verir.
+- Sunucu yokken davet, `?meydan=metre` linkiyle çalışır; linkte sadece rekor vardır.

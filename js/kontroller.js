@@ -73,3 +73,31 @@ addEventListener('keydown', (e) => {
   else if ((e.key == 'p' || e.key == 'Escape') && !e.repeat)
     mode == 'pause' ? pause(0) : mode == 'run' ? pause(1) : !$('sheet').hidden && home();
 });
+/* ana ekranda karakteri parmakla 360 derece çevir */
+const cev = { a: 0, v: 0, bas: 0, x: 0, t: 0 };
+addEventListener('pointerdown', (e) => {
+  if (mode != 'menu' || !$('sheet').hidden || !e.target.closest || e.target.closest('button,.panel,a')) return;
+  if (e.clientY < vit.y - vit.h * 1.35 || e.clientY > vit.y + 130) return;
+  Object.assign(cev, { bas: 1, x: e.clientX, t: e.timeStamp, v: 0, id: e.pointerId });
+});
+addEventListener('pointermove', (e) => {
+  if (!cev.bas || e.pointerId != cev.id) return;
+  const d = ((e.clientX - cev.x) / Math.min(W, 420)) * Math.PI * 2,
+    dt = Math.max(1, e.timeStamp - cev.t) / 1000;
+  cev.a += d;
+  /* bir kez çevirene ipucu artık gösterilmez */
+  if (!sv.cvr && Math.abs(cev.a) > 0.8) {
+    sv.cvr = 1;
+    save();
+    $('cvr').hidden = true;
+  }
+  cev.v = cl(lerp(cev.v, d / dt, 0.5), -14, 14);
+  cev.x = e.clientX;
+  cev.t = e.timeStamp;
+});
+for (const k of ['pointerup', 'pointercancel'])
+  addEventListener(k, (e) => {
+    if (cev.bas && e.timeStamp - cev.t > 90) cev.v = 0;
+    cev.bas = 0;
+  });
+$('cvr').hidden = !!sv.cvr;

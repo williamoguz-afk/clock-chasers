@@ -14,7 +14,7 @@ $('sX').onclick = () => {
   cur = '';
   home();
 };
-const RK = { coin: '#ffb52e', bolt: '#2f9dff', shield: '#3fb6ff', caps: '#2fe08d', ice: '#7fe4ff', mag: '#ff4a66', tick: '#ff9d2e', cart: '#ff5fb4', film: '#b98bff', cup: '#ffb52e', cal: '#ff5f7a', list: '#2fe08d', glass: '#ffb52e', kutu: '#c06bff', tac: '#ffb52e', lock: '#ffb52e' };
+const RK = { kapi: '#2fe08d', kos: '#ffb52e', zip: '#4fd4ff', egil: '#ff5fb4', kumar: '#b98bff', yol: '#ff9d2e', solucan: '#7fe4ff', alarm: '#ff4a66',  coin: '#ffb52e', bolt: '#2f9dff', shield: '#3fb6ff', caps: '#2fe08d', ice: '#7fe4ff', mag: '#ff4a66', tick: '#ff9d2e', cart: '#ff5fb4', film: '#b98bff', cup: '#ffb52e', cal: '#ff5f7a', list: '#2fe08d', glass: '#ffb52e', kutu: '#c06bff', tac: '#ffb52e', lock: '#ffb52e' };
 const it = (ic, t, d, b) =>
   `<div class="it"><span class="plk" style="--k:${RK[ic] || '#4fd4ff'}">${I(ic, 36)}</span><div><b>${t}</b><i>${d}</i></div><div class="bt">${b}</div></div>`;
 const on = (id, f) => {
@@ -106,6 +106,8 @@ const WH = [
   [{ cr: 2500, chip: 2 }, 2],
 ];
 let wa = 0;
+/* görev türüne göre simge */
+const GSI = { sh: 'glass', gate: 'kapi', kosu: 'kos', mag: 'mag', jump: 'zip', slide: 'egil', q: 'kumar', yol: 'yol', worm: 'solucan', shield: 'shield', freeze: 'ice', panic: 'alarm', clean: 'shield' };
 const SC = {
   shop() {
     const b = $('sb');
@@ -213,10 +215,10 @@ const SC = {
         .map((t, i) => {
           const p = sv.gn.p[i];
           return it(
-            'cal',
+            GSI[t[0]] || 'list',
             nf(t[1]) + ' ' + t[2],
             nf(p) + ' / ' + nf(t[1]),
-            `<button class="pr f" disabled>${p >= t[1] ? 'Tamam' : '+' + nf(GO[i])}</button>`,
+            `<span class="odl${p >= t[1] ? ' ok' : ''}">${I(p >= t[1] ? 'onay' : 'coin', 26)}${p >= t[1] ? 'Alındı' : '+' + nf(GO[i])}</span>`,
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
         })
         .join('') +
@@ -226,11 +228,11 @@ const SC = {
           const p = sv.ts.p[i],
             d = p >= t[1];
           return it(
-            'list',
+            GSI[t[0]] || 'list',
             nf(t[1]) + ' ' + t[2],
             nf(p) + ' / ' + nf(t[1]),
             d
-              ? '<button class="pr f" disabled>Tamam</button>'
+              ? `<span class="odl ok">${I('onay', 26)}Tamam</span>`
               : `<button class="pr" id="t${i}" ${sv.cr < c || sv.atla == today() ? 'disabled' : ''}>${sv.atla == today() ? 'Yarın geçilir' : nf(c) + ' krediye geç'}</button>`,
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
         })
@@ -272,16 +274,12 @@ const SC = {
       (sv.runs.length
         ? sv.runs
             .map((r, i) =>
-              it(
-                'cup',
-                i + 1 + '. ' + nf(r.m) + ' m',
-                r.d == today() ? 'bugün' : today() - r.d + ' gün önce',
-                '',
-              ),
+              `<div class="it kosu k${i}"><span class="md num">${i + 1}</span><div><b class="num">${nf(r.m)} m</b><i>${r.d == today() ? 'bugün' : today() - r.d + ' gün önce'}</i></div><div class="cub"><u style="width:${(r.m / sv.runs[0].m) * 100}%"></u></div></div>`,
             )
             .join('')
         : '<p>Henüz bitmiş koşu yok. İlk koşundan sonra en iyi 10 mesafen burada durur.</p>') +
       (sunVar() ? '' : '<p>Bu liste sadece bu cihazdaki koşuların.</p>');
+    document.querySelectorAll('#sb [data-p]').forEach((e) => portrait(e, +e.dataset.p));
     ligBagla();
   },
   cal() {

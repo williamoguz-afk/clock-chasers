@@ -33,13 +33,15 @@ function end() {
     const m = Math.floor(S.d),
       nb = m > sv.best;
     $('oT').textContent = nb ? 'Yeni rekor!' : 'Süre bitti';
+    $('over').classList.toggle('rk', nb);
+    portrait($('oK'), who());
     $('oP').textContent = 'Zaman Avcısı seni yakaladı. Bölüm: ' + BI[S.b % 4].n + '.';
     bank();
     rekorAday();
     rekorYolla();
     if (!nb && sv.best > m) $('oP').textContent += ' Rekoruna ' + nf(sv.best - m) + ' m kaldı.';
     $('oP').textContent += rakip();
-    $('dav').hidden = !ben;
+    $('dav').hidden = sunVar() && !ben;
     /* deneme koşusundan sonra karakterin paketi önerilir */
     $('ozp').hidden = trial < 0 || sv.own.includes(trial);
     if (trial >= 0) $('ozp').textContent = CH[trial].n + ' senin olsun';
@@ -56,7 +58,7 @@ function overUI() {
     [nf(sv.best) + ' m', 'rekor'],
     ['+' + nf(S.tot), 'kredi, ' + mulY()],
   ]
-    .map((a) => `<div><b class="n">${a[0]}</b><span>${a[1]}</span></div>`)
+    .map((a, i) => `<div>${I(['yol', 'cup', 'coin'][i], 28)}<b class="n">${a[0]}</b><span>${a[1]}</span></div>`)
     .join('');
   $('rev').hidden = !!S.rev;
   const r = $('revC');
@@ -143,11 +145,13 @@ $('go').onclick = () => {
   }
 };
 $('pL').onclick = () => {
+  cev.a = cev.v = 0;
   sv.who = SIRA[(SIRA.indexOf(sv.who) + CH.length - 1) % CH.length];
   save();
   lab();
 };
 $('pR').onclick = () => {
+  cev.a = cev.v = 0;
   sv.who = SIRA[(SIRA.indexOf(sv.who) + 1) % CH.length];
   save();
   lab();
