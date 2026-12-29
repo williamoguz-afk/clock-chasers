@@ -98,7 +98,8 @@ function combo() {
   }
 }
 function touch(o) {
-  if (Math.abs(S.x - o.x) >= LW * 0.55) return;
+  /* yarım şeritten uzaksa değmez: iki panele aynı anda girilmez */
+  if (Math.abs(S.x - o.x) >= LW * 0.5) return;
   if ((o.k == 'low' || o.k == 'dis') && S.y < 0.5) hurt(o);
   if ((o.k == 'high' || o.k == 'sar') && !(S.sl > 0 && S.y < 0.4)) hurt(o);
   if (o.k == 'red') hurt(o);

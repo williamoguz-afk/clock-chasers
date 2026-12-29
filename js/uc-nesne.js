@@ -4,7 +4,8 @@ const UCH = {}; /* havuz: her tür için hazır modeller */
 const ucEnerji = (c, tip = 0, k = 1) =>
   new T3.ShaderMaterial({
     transparent: true,
-    depthWrite: false,
+    /* derinliğe yazar: arkadaki panelin yazısı öndeki panelin içinden görünmez */
+    depthWrite: true,
     side: T3.DoubleSide,
     uniforms: { c: { value: ucR(c) }, t: uc.gok.material.uniforms.t, k: { value: k } },
     vertexShader: 'varying vec2 u;varying float d;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}',
@@ -146,14 +147,14 @@ function ucNesneKur() {
         new T.PlaneGeometry(r * 2.5, r * 2.5),
         new T.ShaderMaterial({
           transparent: true,
-          depthWrite: false,
+          depthWrite: true,
           side: T.DoubleSide,
           uniforms: { a: { value: ucR(c1) }, b: { value: ucR(c2) }, t: uc.gok.material.uniforms.t },
           vertexShader: 'varying vec2 u;void main(){u=(uv-.5)*2.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
           fragmentShader: `varying vec2 u;uniform vec3 a,b;uniform float t;${ucGurultu}
           void main(){float d=length(u),g=atan(u.y,u.x);float s=g*3.+log(d+.05)*6.5-t*4.2;float k=.5+.5*sin(s);k=pow(k,2.2);float n=un(vec2(g*2.6+t*.6,d*5.-t*2.6));
           vec3 c=mix(a,b,k)*(.35+k*1.25+n*.5);c*=smoothstep(.12,.52,d);c+=b*smoothstep(.15,0.,abs(d-.98))*1.5;c+=vec3(1.)*smoothstep(.05,0.,abs(d-.98))*.8;
-          float al=smoothstep(1.03,.99,d)+smoothstep(1.25,1.,d)*.32;gl_FragColor=vec4(c,clamp(al,0.,1.));
+          float al=smoothstep(1.03,.99,d)+smoothstep(1.25,1.,d)*.32;if(al<.06)discard;gl_FragColor=vec4(c,clamp(al,0.,1.));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           }`,
@@ -243,6 +244,7 @@ function ucNesneKur() {
     const l = ucLev(ucYazi('+10', G), 1.4, 0.7);
     l.position.y = 0.95;
     g.add(l);
+    g.userData.y2 = l;
     return g;
   };
   yap.chip = () => {
@@ -436,6 +438,8 @@ function ucNesneKare(tunel) {
       } else if (o.k == 'dr') {
         g.position.y = o.y + 0.32 + Math.sin(t * 6) * 0.13;
         g.rotation.z = Math.sin(t * 2.3) * 0.12;
+        /* kapının üstünden aşarken +10 yazısı kapının yazısı sanılmasın */
+        u.y2.visible = o.y < 2;
       } else if (o.k == 'q') {
         u.l.scale.setScalar(1 + Math.sin(t * 4) * 0.07);
         u.l.rotation.y = Math.sin(t * 2) * 0.35;

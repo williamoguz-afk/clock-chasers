@@ -34,10 +34,9 @@ function gen() {
     } else
       do {
         k = ['shards', 'rows', 'gamble', 'tax', 'drone', 'arc'][
-          [0, 0, 1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 5][ri(13)]
+          [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5][ri(13)]
         ];
         /* uzaklaştıkça süre veren bölümler seyrekleşir */
-        if (k == 'tax' && Math.random() < 0.55 + zor() * 0.3) k = 'rows';
         if (k == 'drone' && Math.random() < zor() * 0.75) k = 'rows';
         /* saat temalı hareketli engeller: dişli 60 m, sarkaç 200 m sonrasında, mesafeyle sıklaşır ve hızlanır */
         if (S.d > 60 && Math.random() < 0.2 + 0.16 * h) k = S.d > 200 && Math.random() < 0.5 ? 'sarkac' : 'disli';
@@ -75,7 +74,7 @@ function gen() {
       add(ob(), L[1], z);
       add(ob(), L[2], z);
     }
-    /* turbo: turuncu panel 5 sn hız ve kırma gücü verir (yeşil süre verir); nadir çıkar */
+    /* turbo: turuncu panel 5 sn hız ve kırma gücü verir (yeşil süre verir) */
     if (k == 'tax') {
       const n = 3,
         l = (n - 1) * st + v * 0.5;
