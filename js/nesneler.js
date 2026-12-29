@@ -19,6 +19,7 @@ function gate(o, z, c, s, sub) {
   g.lineWidth = 0.1 * p[2];
   g.strokeStyle = rgb(mix(c, [255, 255, 255], 0.35), far);
   g.strokeRect(p[0], p[1], q[0] - p[0], q[1] - p[1]);
+  if (o.z >= yaziSinir()) return;
   if (s)
     txt(
       s,
@@ -139,7 +140,7 @@ const D = {
       g.stroke();
     }
     g.restore();
-    txt('?', o.x, 1.5, z, 1.5, '#fff', rgb([64, 24, 110]));
+    if (o.z < yaziSinir()) txt('?', o.x, 1.5, z, 1.5, '#fff', rgb([64, 24, 110]));
   },
   sh(o, z) {
     const p = P(o.x, o.y, z),

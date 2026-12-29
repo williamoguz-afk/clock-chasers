@@ -168,6 +168,12 @@ function dizi() {
     S.cn--;
   }
 }
+/* panel yazısı yalnız en öndeki sırada görünür: arkadaki sıranın yazısı yakındaki kapının üstünden taşıp karışmasın */
+const yaziSinir = () => {
+  let z = 1e9;
+  for (const o of S.o) if (o.z > S.d && o.z < z && ['red', 'green', 'q', 'tax', 'high'].includes(o.k)) z = o.z;
+  return z + 2;
+};
 /* sarkaç üç şeridi birden, dişli iki komşu şeridi gezer (sol: soldaki şerit), oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
 const enine = (o) => {
   if (o.k == 'sar') return LW * Math.sin(Math.asin(o.l - 1) + o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.2));

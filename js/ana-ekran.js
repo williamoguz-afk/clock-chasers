@@ -19,7 +19,7 @@ function lab() {
   $('mL').innerHTML =
     `<button data-s="lig">${I('cup', 34)}Rekor<small>${nf(sv.best)} m</small></button><button data-s="cal" class="${calOpen() ? 'dot' : ''}">${I('cal', 34)}30 Gün<small>${sv.cl.length}/30</small></button><button data-s="wheel" class="${wheelFree() ? 'dot' : ''}">${I('wheel', 34)}Çark<small>${wheelFree() ? 'Ücretsiz' : 'Reklamla'}</small></button>`;
   $('mR').innerHTML =
-    `<button id="adR">${I('film', 34)}Ödül al<small>${sv.ads % 3 == 2 ? '+1 Çip' : '+500 kredi'}</small></button><button data-s="iz" class="${left() && sv.trs < 10 && sv.trs != 3 ? 'dot' : ''}">${I('glass', 34)}Zaman İzi<small>${left() ? hm(left()).replace(/ \d+ dk/, ' kaldı') : 'Bitti'}</small></button><button id="cpB">${I('caps', 34)}+15 sn<small>${sv.use} / ${Math.min(3, sv.cap)} seçili</small></button>`;
+    `<button id="adR">${I('film', 34)}Ödül al<small>${sv.ads % 3 == 2 ? '+1 Çip' : '+500 kredi'}</small></button><button data-s="iz" class="${(left() || sv.trs > 3) && sv.trs < 10 && sv.trs != 3 ? 'dot' : ''}">${I('glass', 34)}Zaman İzi<small>${sv.trs > 9 ? 'Bitti' : sv.trs > 3 ? sv.trs + ' / 10' : left() ? hm(left()).replace(/ \d+ dk/, ' kaldı') : 'Bitti'}</small></button><button id="cpB">${I('caps', 34)}+15 sn<small>${sv.use} / ${Math.min(3, sv.cap)} seçili</small></button>`;
   $('nav').innerHTML = [
     ['task', 'list', 'Görev'],
     ['me', 'man', 'Ben'],

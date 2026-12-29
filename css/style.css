@@ -2227,3 +2227,9 @@ b.n,
     display: none;
   }
 }
+/* dokunmatik telefonda klavye yazısı gösterilmez */
+@media (hover: none) and (pointer: coarse) {
+  .klv {
+    display: none;
+  }
+}

@@ -6,33 +6,35 @@ const TK = [
     ['shield', 1, 'Kalkan kullan'],
   ],
   [
-    ['q', 3, "Kumar Kapısı'ndan geç"],
+    ['q', 3, "Şans Kapısı'ndan # kez geç"],
     ['slide', 20, 'kez eğil'],
     ['freeze', 2, 'Kronos Dondurucusu kullan'],
   ],
   [
     ['panic', 5, 'sn boyunca 10 sn altında yaşa'],
-    ['worm', 1, "Solucan Deliği'ne gir"],
+    ['worm', 1, "Solucan Deliği'ne # kez gir"],
     ['clean', 500, 'm çarpmadan koş'],
   ],
 ];
+/* görev yazısı: sayı # yerine, yoksa başa gelir */
+const gyaz = (t) => (t[2].includes('#') ? t[2].replace('#', nf(t[1])) : nf(t[1]) + ' ' + t[2]);
 const tasks = () => TK[sv.ts.g % 3].map((t) => [t[0], t[1] * Math.min(t[0] == 'panic' || t[0] == 'clean' ? 2 : 6, 1 + Math.floor(sv.ts.g / 3)), t[2]]);
 /* ---------- günlük görevler: her gün havuzdan 3 tane, herkese aynı ---------- */
 const GH = [
     [
       ['sh', 150, 'Zaman Parçası topla'],
-      ['gate', 6, "Yeşil Kapı'dan geç"],
+      ['gate', 6, "Yeşil Kapı'dan # kez geç"],
       ['kosu', 3, 'koşu bitir'],
       ['mag', 2, 'mıknatıs topla'],
     ],
     [
       ['jump', 30, 'kez zıpla'],
       ['slide', 25, 'kez eğil'],
-      ['q', 2, "Kumar Kapısı'ndan geç"],
+      ['q', 2, "Şans Kapısı'ndan # kez geç"],
     ],
     [
       ['yol', 3000, 'm koş, bütün koşuların toplamı'],
-      ['worm', 2, "Solucan Deliği'ne gir"],
+      ['worm', 2, "Solucan Deliği'ne # kez gir"],
       ['clean', 400, 'm çarpmadan koş'],
     ],
   ],
@@ -89,7 +91,7 @@ if (tasks().every((t, i) => sv.ts.p[i] >= t[1])) {
   save();
 }
 function done(q) {
-  toast('Görev tamam: ' + nf(q[1]) + ' ' + q[2]);
+  toast('Görev tamam: ' + gyaz(q));
   if (tasks().every((t, i) => sv.ts.p[i] >= t[1])) {
     sv.ts = { g: sv.ts.g + 1, p: [0, 0, 0] };
     setTimeout(() => toast('Üç görev bitti. Kredi çarpanın ' + mulY()), 1500);

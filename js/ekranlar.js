@@ -23,7 +23,7 @@ const on = (id, f) => {
 };
 const geceye = () => 864e5 - ((Date.now() - new Date().getTimezoneOffset() * 6e4) % 864e5);
 const PK = [
-  ['Hoş Geldin paketi', '39,90', { ch: [2], cr: 25000, chip: 25, sh: 10 }, 'cart'],
+  ['Hoş Geldin paketi', '39,90', { ch: [7], cr: 25000, chip: 25, sh: 10 }, 'cart'],
   ['Reklamları Kaldır', '59,90', { noads: 1, chip: 15, sh: 20 }, 'film'],
   ['Acil Kurtarma', '29,90', { chip: 10, sh: 5 }, 'shield'],
   ['Orta Çip Paketi', '79,90', { chip: 50 }, 'bolt'],
@@ -132,7 +132,7 @@ const SC = {
     if (tab == 0) {
       b.innerHTML =
         PK.map((p, i) =>
-            i == 0 && sv.pk.includes('hg') ? '' : `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Bir kez alınır'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
+            i == 0 && (sv.pk.includes('hg') || sv.own.includes(p[2].ch[0])) ? '' : `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Bir kez alınır'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
         ).join('') + '<p>Fiyatlar deneme amaçlı. Bu sürümde gerçek ödeme yok.</p>';
       PK.forEach((p, i) =>
         on('p' + i, () =>
@@ -238,7 +238,7 @@ const SC = {
           const p = sv.gn.p[i];
           return it(
             GSI[t[0]] || 'list',
-            nf(t[1]) + ' ' + t[2],
+            gyaz(t),
             nf(p) + ' / ' + nf(t[1]),
             `<span class="odl${p >= t[1] ? ' ok' : ''}">${I(p >= t[1] ? 'onay' : 'coin', 26)}${p >= t[1] ? 'Alındı' : '+' + nf(GO[i])}</span>`,
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
@@ -251,7 +251,7 @@ const SC = {
             d = p >= t[1];
           return it(
             GSI[t[0]] || 'list',
-            nf(t[1]) + ' ' + t[2],
+            gyaz(t),
             nf(p) + ' / ' + nf(t[1]),
             d
               ? `<span class="odl ok">${I('onay', 26)}Tamam</span>`
@@ -338,15 +338,17 @@ const by = n % 10 == 0;
     );
   },
   iz() {
-    const l = left();
+    /* 4. adımı satın alana süre işlemez */
+    const ode = sv.trs > 3,
+      l = ode ? 1 : left();
     $('sb').innerHTML =
-      `<p>${sv.trs > 9 ? 'On adımın hepsini açtın.' : l ? 'Adımları sırayla aç. Kalan süre: ' + hm(l) + '.' : '48 saatlik süre doldu.'}</p>${l ? '' : '<button class="sec" id="zR">Test için baştan başlat</button>'}` +
+      `<p>${sv.trs > 9 ? 'On adımın hepsini açtın.' : ode ? 'Kilidi açtın, süre sınırı kalktı. Kalan adımları istediğin zaman al.' : l ? 'Adımları sırayla aç. Kalan süre: ' + hm(l) + '.' : '48 saatlik süre doldu.'}</p>${l ? '' : '<button class="sec" id="zR">Test için baştan başlat</button>'}` +
       IZ.map((o, i) => {
         const q = o || { ch: [sv.own.includes(16) ? 15 : 16], noads: 1 },
           d = i < sv.trs;
         return it(
           d ? 'cal' : i == 3 ? 'lock' : RI[Object.keys(q)[0]] || 'glass',
-          i + 1 + '. ' + rs(q),
+          i + 1 + '. ' + (d && i == 3 ? 'Kilit açıldı' : rs(q)),
           i == 3 ? 'Zincirin kilidi' : 'Ücretsiz',
           `<button class="pr ${i == 3 ? '' : 'f'}" id="z${i}" ${i != sv.trs || !l ? 'disabled' : ''}>${d ? 'Alındı' : i == 3 ? '₺59,90' : 'Al'}</button>`,
         );
