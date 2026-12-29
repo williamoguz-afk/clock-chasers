@@ -37,6 +37,7 @@ function end() {
     bank();
     rekorAday();
     rekorYolla();
+    if (!nb && sv.best > m) $('oP').textContent += ' Rekoruna ' + nf(sv.best - m) + ' m kaldı.';
     $('oP').textContent += rakip();
     $('dav').hidden = !ben;
     overUI();

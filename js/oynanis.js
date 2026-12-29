@@ -64,6 +64,7 @@ function hurt(o) {
   gain(-sv.cfg.hit);
   S.hits++;
   S.clean = 0;
+  S.seri = 0;
   S.sk = S.gk = 0;
   S.hurt = 0.9;
   S.inv = 1.1;
@@ -202,6 +203,12 @@ function step(dt) {
   S.ph += v * dt * 0.78;
   S.clean += v * dt;
   ev('clean', Math.floor(S.clean), 1);
+  /* temiz koşu: çarpmadan her 300 m'de artan süre ödülü */
+  if (S.clean >= (S.seri + 1) * 300) {
+    S.seri++;
+    gain(Math.min(10, 3 + S.seri), 'temiz koşu');
+    sfx('gate');
+  }
   S.x += cl(lx(S.lane) - S.x, -1, 1) * Math.min(1, dt * 17);
   if (S.y > 0) {
     S.vy -= 27 * dt;

@@ -64,6 +64,7 @@ function fresh(tut) {
     nc: rnd(2600, 3400),
     nm: rnd(260, 420),
     clean: 0,
+    seri: 0,
     pt: 0,
     sn: 0,
     adil: adil(),

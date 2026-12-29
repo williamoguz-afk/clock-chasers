@@ -52,7 +52,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 | `js/oduller.js` | Ödül verme, reklam ve satın alma yer tutucuları |
 | `js/ana-ekran.js` | Ana ekran |
 | `js/ekranlar.js` | Mağaza, görev, takvim, çark, Zaman İzi, ayarlar |
-| `js/uygulama.js`, `manifest.json`, `sw.js`, `ikon/` | Telefona kurulum ve internetsiz çalışma. Yeni dosya eklersen `sw.js` listesine de ekle |
+| `js/uygulama.js`, `manifest.json`, `ikon/` | Telefona kurulum. Oyun internetle açılır |
 | `js/sunucu-ayar.js` | Sunucu adresi ve herkese açık anahtar. Boşken giriş, davet ve lig görünmez |
 | `js/sunucu.js` | Google / Apple girişi, takma ad, davet, arkadaş ligi |
 | `sunucu/kurulum.sql` | Supabase tabloları ve kuralları |
@@ -63,7 +63,8 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 
 - **Başlangıç süresi, çarpma cezası, hız:** `ayarlar.js` içinde `DEF`
 - **Hızın artışı:** `parkur.js` içinde `vel()`
-- **Sürenin giderek hızlanması:** `parkur.js` içinde `drain()`. Tasarım dokümanında yok. Bu olmadan iyi oynayan oyuncunun süresi pratikte hiç bitmiyordu.
+- **Temiz koşu ödülü:** `oynanis.js` içinde `S.seri`, çarpmadan her 300 m'de +4 ile +10 sn
+- **Sürenin giderek hızlanması:** `parkur.js` içinde `drain()`. 1.700 m'den sonra daha yavaş hızlanır, böylece iyi oyuncunun rekoru sabit bir yerde tıkanmaz. Tasarım dokümanında yok. Bu olmadan iyi oynayan oyuncunun süresi pratikte hiç bitmiyordu.
 - **Yoldaki zaman parçaları:** `ayarlar.js` içinde `PAR` (süre, kredi, aşırı yüklenme adedi), sıklığı `parkur.js` içinde `dizi()`
 - **Kredi çarpanı sınırı:** `ayarlar.js` içinde `MAXMUL`
 - **Karakter adı, fiyatı, rengi:** `veri.js` içinde `CH`

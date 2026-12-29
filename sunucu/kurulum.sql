@@ -34,14 +34,14 @@ begin
   return public.profilim();
 end $$;
 
--- Solucan Deliği tek seferde 300 m atlatır. Bu yüzden sınır, düz koşu hızından (en fazla ~35 m/sn) geniş tutuldu.
+-- Solucan Deliği tek seferde 300 m atlatır. Bu yüzden sınır, düz koşu hızından (en fazla ~44 m/sn) geniş tutuldu.
 create function public.rekor_gonder(p_metre int, p_saniye int) returns int
 language plpgsql security definer set search_path = '' as $$
 declare r int;
 begin
   if p_metre is null or p_saniye is null or p_metre < 1 or p_saniye < 1
      or p_saniye > 7200 or p_metre > 50000
-     or p_metre > 300 + 55 * p_saniye then
+     or p_metre > 300 + 70 * p_saniye then
     raise exception 'gecersiz rekor';
   end if;
   update public.oyuncu set rekor = greatest(rekor, p_metre)

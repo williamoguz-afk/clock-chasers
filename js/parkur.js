@@ -33,8 +33,8 @@ function gen() {
         k = ['shards', 'rows', 'gamble', 'tax', 'drone', 'arc'][
           [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5][ri(13)]
         ];
-        /* saat temalı hareketli engeller: dişli 300 m, sarkaç 600 m sonrasında */
-        if (S.d > 250 && Math.random() < 0.2) k = S.d > 550 && Math.random() < 0.5 ? 'sarkac' : 'disli';
+        /* saat temalı hareketli engeller: dişli 300 m, sarkaç 550 m sonrasında, mesafeyle sıklaşır ve hızlanır */
+        if (S.d > 150 && Math.random() < 0.18 + 0.17 * h) k = S.d > 400 && Math.random() < 0.5 ? 'sarkac' : 'disli';
       } while (k == S.last);
     S.last = k;
     const L = shuf([0, 1, 2]);
@@ -83,10 +83,16 @@ function gen() {
       len = v * 0.3;
     }
     if (k == 'disli' || k == 'sarkac') {
-      add(k == 'disli' ? 'dis' : 'sar', L[0], z + v * 0.3, { yon: Math.random() < 0.5 ? -1 : 1 });
-      add(k == 'disli' ? 'high' : 'low', L[1], z + v * 0.3);
-      if (h > 0.5) add('red', L[2], z + v * 0.3);
-      len = v * 0.3;
+      const n = 1 + (Math.random() < h ? 1 : 0) + (Math.random() < h - 0.5 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const q = shuf([0, 1, 2]),
+          a = (k == 'disli') == (i % 2 == 0) ? 'dis' : 'sar',
+          zz = z + v * 0.3 + i * st * 1.15;
+        add(a, q[0], zz, { yon: Math.random() < 0.5 ? -1 : 1, hiz: 0.1 + 0.08 * h });
+        add(a == 'dis' ? 'high' : 'low', q[1], zz);
+        if (Math.random() < 0.35 + h) add(Math.random() < 0.6 ? 'red' : ob(), q[2], zz);
+      }
+      len = v * 0.3 + (n - 1) * st * 1.15;
     }
     if (k == 'arc') {
       const zz = z + v * 0.36;
@@ -138,6 +144,8 @@ function dizi() {
   }
 }
 /* dişli ve sarkaç yolu enine gezer, oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
-const enine = (o) => LW * Math.sin(Math.asin(o.l - 1) + o.yon * (o.z - S.d) * 0.1);
-const vel = () => ((12 + Math.min(12, S.d / 160)) * sv.cfg.speed) / 100;
-const drain = () => ((1 + Math.max(0, S.d - 200) / 1000) * sv.cfg.drain) / 100;
+const enine = (o) => LW * Math.sin(Math.asin(o.l - 1) + o.yon * (o.z - S.d) * (o.hiz || 0.1));
+/* hız 1.900 m'ye kadar çabuk, sonra 6.500 m'ye kadar yavaş yavaş artar */
+const vel = () => ((12 + Math.min(12, S.d / 160) + cl((S.d - 1920) / 4600) * 6) * sv.cfg.speed) / 100;
+/* süre 1.700 m'ye kadar eskisi gibi hızlanır, sonra daha yavaş hızlanır: iyi oyuncunun koşusunu saat değil hataları bitirir */
+const drain = () => ((1 + cl((S.d - 200) / 1500) * 1.5 + Math.max(0, S.d - 1700) / 4000) * sv.cfg.drain) / 100;
