@@ -28,7 +28,7 @@ function gen() {
     if (z > S.nw) {
       k = 'worm';
       S.nw = z + rnd(440, 560);
-    } else if (S.since >= 4 + Math.round(Math.min(14, S.d / 750))) {
+    } else if (S.since >= 4 + Math.round(Math.min(14, S.d / 560))) {
       k = 'gates';
       S.since = 0;
     } else
@@ -95,11 +95,13 @@ function gen() {
         /* hareketli engel iki komşu şeritte gezer, üçüncüde sabit engel durur: iç içe geçmezler */
         const sol = Math.random() < 0.5 ? 0 : 1,
           a = (k == 'disli') == (i % 2 == 0) ? 'dis' : 'sar',
-          zz = z + v * 0.3 + i * st * 1.1;
-        add(a, sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: 0.14 + 0.1 * h });
-        add(Math.random() < 0.3 + 0.4 * h ? 'red' : a == 'dis' ? 'high' : 'low', sol ? 0 : 2, zz);
+          sr = a == 'sar',
+          zz = z + v * 0.55 + i * st * 1.35;
+        add(a, sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: (2.1 + zor()) / v });
+        /* kaçış payı: üçüncü şerit çoğu zaman boş; sarkacın yanına kırmızı kapı konmaz */
+        if (Math.random() < 0.3 + 0.25 * zor()) add(!sr && Math.random() < 0.3 + 0.3 * h ? 'red' : sr ? 'low' : 'high', sol ? 0 : 2, zz);
       }
-      len = v * 0.3 + (n - 1) * st * 1.1;
+      len = v * 0.7 + (n - 1) * st * 1.35;
     }
     if (k == 'arc') {
       const zz = z + v * 0.36;
@@ -133,7 +135,7 @@ function dizi() {
       );
   while (S.cz < S.nz - 6) {
     if (S.cn <= 0) {
-      S.cz += v * rnd(0.7, 0.35) * (1 + Math.min(9, S.d / 1100));
+      S.cz += v * rnd(0.7, 0.35) * (1 + Math.min(9, S.d / 850));
       const b = shuf([0, 1, 2]).filter((l) => Math.abs(l - S.cl) < 2 && !dolu(l, S.cz));
       if (!b.length) continue;
       S.cl = b[0];
@@ -153,7 +155,7 @@ function dizi() {
 /* dişli ve sarkaç iki komşu şerit arasında gezer (sol: soldaki şerit), oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
 const enine = (o) => {
   const s = o.sol ?? Math.min(o.l, 1);
-  return LW * (s - 0.5 + (o.l == s ? -0.5 : 0.5) * Math.cos(o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.14)));
+  return LW * (s - 0.5 + (o.l == s ? -0.5 : 0.5) * Math.cos(o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.12)));
 };
 /* hız kademeleri: her KD metrede bir belirgin adımla hızlanır, geçiş ilk 45 metrede olur; öğretici koşu 13'ten başlayıp ısınır.
    Süre hep normal akar; oyunu zorlaştıran hız, sıklaşan engeller ve seyrekleşen zaman parçalarıdır */

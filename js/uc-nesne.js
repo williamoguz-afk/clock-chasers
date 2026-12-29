@@ -459,7 +459,7 @@ function ucNesneKare(tunel) {
         u.i1.rotation.z = -t * 0.8;
         u.i2.rotation.z = -t * 4;
       }
-      if ((o.k == 'dis' || o.k == 'sar') && !o.done && z > -62 && hn < 8) {
+      if ((o.k == 'dis' || o.k == 'sar') && !o.done && z > -Math.max(62, S.v * 2.4) && hn < 8) {
         const h = uc.hed[hn++];
         h.visible = true;
         h.position.set(lx(o.l), 0.022, z + 3.4);
