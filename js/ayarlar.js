@@ -1,6 +1,9 @@
 /* ---------- kayıt ---------- */
 const DEF = { start: 60, hit: 15, speed: 100, drain: 100 },
   KEY = 'zaman-kosusu';
+/* yoldaki zaman parçaları: verdiği süre, verdiği kredi, aşırı yüklenme için gereken adet */
+const PAR = { sn: 0.2, kr: 0.2, asiri: 150 },
+  MAXMUL = 10;
 const NEW = () => ({
   cr: 0,
   best: 0,
@@ -29,11 +32,15 @@ const NEW = () => ({
   use: 0,
   ads: 0,
   pk: [],
+  v2: 1,
 });
 let sv = NEW();
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}');
   sv = { ...sv, ...o, cfg: { ...DEF, ...o.cfg } };
+  /* parça görevi 50'den 250'ye çıktı: eski kayıttaki ilerleme aynı oranda taşınır */
+  if (o.ts && !o.v2 && sv.ts.g % 3 == 0) sv.ts.p[0] *= 5;
+  sv.v2 = 1;
 } catch (e) {}
 const save = () => {
   try {
@@ -43,4 +50,4 @@ const save = () => {
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + sv.off;
 if (!sv.day0) sv.day0 = today();
 if (!sv.tr0) sv.tr0 = Date.now();
-const mul = () => Math.min(30, 1 + sv.ts.g);
+const mul = () => Math.min(MAXMUL, 1 + sv.ts.g);

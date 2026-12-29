@@ -151,7 +151,7 @@ const SC = {
     const q = tasks(),
       c = SKIP[sv.ts.g % 3];
     $('sb').innerHTML =
-      `<p>Üç görevi bitir, kredi çarpanın x${mul()} yerine x${Math.min(30, mul() + 1)} olsun. En fazla x30.</p>` +
+      `<p>Üç görevi bitir, kredi çarpanın x${mul()} yerine x${Math.min(MAXMUL, mul() + 1)} olsun. En fazla x${MAXMUL}.</p>` +
       q
         .map((t, i) => {
           const p = sv.ts.p[i],
@@ -197,6 +197,7 @@ const SC = {
   },
   lig() {
     $('sb').innerHTML =
+      ligHtml() +
       (sv.runs.length
         ? sv.runs
             .map((r, i) =>
@@ -209,7 +210,8 @@ const SC = {
             )
             .join('')
         : '<p>Henüz bitmiş koşu yok. İlk koşundan sonra en iyi 10 mesafen burada durur.</p>') +
-      '<p>Bu liste sadece bu cihazdaki koşuların. Dünya, ülke ve arkadaş sıralaması için sunucu gerekiyor, prototipte yok.</p>';
+      (sunVar() ? '' : '<p>Bu liste sadece bu cihazdaki koşuların.</p>');
+    ligBagla();
   },
   cal() {
     const d = dayN();
@@ -303,7 +305,9 @@ const SC = {
   },
   set() {
     $('sb').innerHTML =
-      `<div class="two"><button class="sec" id="oSnd">Ses: ${sv.snd ? 'açık' : 'kapalı'}</button><button class="sec" id="oTut">Öğretici: ${sv.tut ? 'açık' : 'kapalı'}</button></div><h3>Denge ayarları</h3>` +
+      `<div class="two"><button class="sec" id="oSnd">Ses: ${sv.snd ? 'açık' : 'kapalı'}</button><button class="sec" id="oTut">Öğretici: ${sv.tut ? 'açık' : 'kapalı'}</button></div>` +
+      hesapHtml() +
+      `<h3>Denge ayarları</h3>${sunVar() ? '<p>Bu değerleri değiştirirsen koşuların arkadaş ligine girmez.</p>' : ''}` +
       SL.map(
         ([k, n, a, b, s, u]) =>
           `<label>${n}<output id="o-${k}">${sv.cfg[k]}${u}</output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}" value="${sv.cfg[k]}"></label>`,
@@ -317,6 +321,7 @@ const SC = {
           save();
         }),
     );
+    hesapBagla();
     on('oSnd', () => {
       sv.snd = sv.snd ? 0 : 1;
       save();

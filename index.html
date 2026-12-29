@@ -80,6 +80,7 @@
         <button class="go ad" id="rev">Reklam izle, +30 sn</button>
         <button class="sec" id="revC"></button>
         <button class="sec v" id="dbl"></button>
+        <button class="sec" id="dav" hidden>Arkadaşına meydan oku</button>
         <div class="two">
           <button class="sec" id="home">Ana ekran</button
           ><button class="sec" id="again" style="background: var(--plus); color: #04241a">Tekrar koş</button>
@@ -116,6 +117,26 @@
         <button class="go" id="dY"></button><button class="sec" id="dN">Vazgeç</button>
       </div>
     </div>
+    <div id="gir" class="col panel" hidden>
+      <div>
+        <h2>Arkadaşlarınla yarış</h2>
+        <p id="gP"></p>
+        <button class="go gg" id="gG">Google ile gir</button>
+        <button class="go gg" id="gA" hidden>Apple ile gir</button>
+        <button class="sec" id="gN">Şimdi değil</button>
+        <p>Giriş yapınca <a href="gizlilik.html" target="_blank" rel="noopener">gizlilik metni</a> geçerli olur.</p>
+      </div>
+    </div>
+    <div id="adi" class="col panel" hidden>
+      <div>
+        <h2>Takma adın</h2>
+        <p>Arkadaşların seni bu adla görür. Gerçek adını yazmak zorunda değilsin.</p>
+        <input id="aI" maxlength="16" autocomplete="off" aria-label="Takma ad" />
+        <p id="aH" role="alert"></p>
+        <button class="go" id="aY">Kaydet</button>
+        <button class="sec" id="aN">Çıkış yap</button>
+      </div>
+    </div>
     <div id="ad" class="panel col" hidden>
       <div>
         <h2>Reklam yeri</h2>
@@ -144,6 +165,8 @@
     <script src="js/oduller.js"></script>
     <script src="js/ana-ekran.js"></script>
     <script src="js/ekranlar.js"></script>
+    <script src="js/sunucu-ayar.js"></script>
+    <script src="js/sunucu.js"></script>
     <script src="js/dongu.js"></script>
   </body>
 </html>

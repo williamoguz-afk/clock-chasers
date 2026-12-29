@@ -52,6 +52,10 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 | `js/oduller.js` | Ödül verme, reklam ve satın alma yer tutucuları |
 | `js/ana-ekran.js` | Ana ekran |
 | `js/ekranlar.js` | Mağaza, görev, takvim, çark, Zaman İzi, ayarlar |
+| `js/sunucu-ayar.js` | Sunucu adresi ve herkese açık anahtar. Boşken giriş, davet ve lig görünmez |
+| `js/sunucu.js` | Google / Apple girişi, takma ad, davet, arkadaş ligi |
+| `sunucu/kurulum.sql` | Supabase tabloları ve kuralları |
+| `gizlilik.html` | Gizlilik metni (taslak) |
 | `js/dongu.js` | Kare döngüsü, çizim sırası, koşu göstergeleri |
 
 ## Neyi nereden değiştirirsin
@@ -59,6 +63,8 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - **Başlangıç süresi, çarpma cezası, hız:** `ayarlar.js` içinde `DEF`
 - **Hızın artışı:** `parkur.js` içinde `vel()`
 - **Sürenin giderek hızlanması:** `parkur.js` içinde `drain()`. Tasarım dokümanında yok. Bu olmadan iyi oynayan oyuncunun süresi pratikte hiç bitmiyordu.
+- **Yoldaki zaman parçaları:** `ayarlar.js` içinde `PAR` (süre, kredi, aşırı yüklenme adedi), sıklığı `parkur.js` içinde `dizi()`
+- **Kredi çarpanı sınırı:** `ayarlar.js` içinde `MAXMUL`
 - **Karakter adı, fiyatı, rengi:** `veri.js` içinde `CH`
 - **Görevler:** `gorevler.js` içinde `TK`
 - **Paketler, çark oranları, takvim ödülleri:** `ekranlar.js` içinde `PK`, `WH`, `D30`
@@ -82,13 +88,13 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 ## Prototipte olmayanlar
 
 - Gerçek reklam ve ödeme. `oduller.js` içindeki `ad()` kısa bir bekleme, `pay()` ücretsiz deneme.
-- Hesap girişi, dünya / ülke / arkadaş sıralaması, hile kontrolü. Bunlar sunucu ister.
+- Dünya ve ülke sıralaması. Arkadaş ligi var, imkânsız rekorları sunucu reddeder ama bu hileyi tamamen önlemez.
 - Güvenli kayıt. İlerleme tarayıcıda durur, oyuncu değiştirebilir.
 - Ayarlar'daki test araçları yayından önce kaldırılmalı.
 
 ## Tasarımda açık kalan sorular
 
-1. Kredi çarpanının x30 sınırı ekonomiyi çok hızlandırıyor.
+1. Çözüldü: kredi çarpanı x30 yerine en fazla x10.
 2. Sonsuzluk Şövalyesi'nin satıldığı bir paket yok.
 3. Mıknatısın nasıl kazanılacağı yazmıyor, şimdilik koşuda 10 saniyeye alınıyor.
 4. Solucan Deliği mesafeyi bir anda artırıyor, hız / mesafe kontrolü bunu hesaba katmalı.

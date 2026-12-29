@@ -44,7 +44,6 @@ function gen() {
     if (k == 'shards') {
       const n = 4,
         s = v * 0.15;
-      for (let i = 0; i < n; i++) add('sh', L[0], z + i * s);
       add(ob(), L[1], z + s * 2);
       if (Math.random() < 0.4 + h * 0.5) add(ob(), L[0], z + n * s + v * 0.35);
       if (h > 0.3) add('red', L[2], z + s * 3);
@@ -83,10 +82,6 @@ function gen() {
     }
     if (k == 'arc') {
       const zz = z + v * 0.36;
-      for (let i = 0; i < 3; i++) {
-        const u = (i + 1) / 4;
-        add('sh', L[0], z + u * v * 0.72, { y: 0.9 + Math.sin(u * Math.PI) * 1.6 });
-      }
       add('low', L[0], zz);
       add('high', L[1], zz);
       if (h > 0.4) add('red', L[2], zz);
@@ -97,6 +92,37 @@ function gen() {
       add('chip', ri(3), S.nz - v * 0.5);
       S.nc = S.nz + rnd(2700, 3300);
     }
+  }
+  dizi();
+}
+/* Zaman parçası dizileri: boş şeridi izler, alçak engelin üstünden kavis çizer, kırmızı kapıya götürmez */
+function dizi() {
+  const v = vel(),
+    dolu = (l, z) =>
+      S.o.some(
+        (o) =>
+          o.l == l &&
+          (o.k == 'red' || o.k == 'q' || o.k == 'worm' || o.k == 'tax') &&
+          z > o.z - 4 &&
+          z < o.z + (o.len || 0) + 2,
+      );
+  while (S.cz < S.nz - 6) {
+    if (S.cn <= 0) {
+      S.cz += v * rnd(0.7, 0.35);
+      const b = shuf([0, 1, 2]).filter((l) => Math.abs(l - S.cl) < 2 && !dolu(l, S.cz));
+      if (!b.length) continue;
+      S.cl = b[0];
+      S.cn = 8 + ri(9);
+    }
+    if (dolu(S.cl, S.cz)) {
+      S.cn = 0;
+      continue;
+    }
+    const e = S.o.find((o) => o.k == 'low' && o.l == S.cl && Math.abs(o.z - S.cz) < v * 0.36),
+      u = e ? (e.z - S.cz) / (v * 0.36) : 1;
+    add('sh', S.cl, S.cz, { y: 0.9 + 1.6 * (1 - u * u) });
+    S.cz += 2.5;
+    S.cn--;
   }
 }
 const vel = () => ((12 + Math.min(12, S.d / 160)) * sv.cfg.speed) / 100;

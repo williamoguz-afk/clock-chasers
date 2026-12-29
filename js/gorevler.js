@@ -1,7 +1,7 @@
 /* ---------- görevler ---------- */
 const TK = [
   [
-    ['sh', 50, 'Zaman Parçası topla'],
+    ['sh', 250, 'Zaman Parçası topla'],
     ['jump', 15, 'kez zıpla'],
     ['shield', 1, 'Kalkan kullan'],
   ],

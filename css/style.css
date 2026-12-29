@@ -752,3 +752,37 @@ input[type='range'] {
 #dlg {
   z-index: 7;
 }
+#gir,
+#adi {
+  z-index: 6;
+}
+.go.gg {
+  background: #fff;
+  color: #1f1f1f !important;
+  box-shadow: 0 5px 0 #a9b3cc;
+}
+a {
+  color: var(--gold);
+  pointer-events: auto;
+}
+#aI {
+  font:
+    600 20px/1.2 Saira,
+    sans-serif;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid #ffffff30;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#aH {
+  color: #ff8c98;
+}
+.it.me {
+  outline: 2px solid var(--plus);
+  outline-offset: -2px;
+}

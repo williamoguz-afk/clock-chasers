@@ -156,7 +156,7 @@ function hud() {
   put('c', S.tot + val(), (v) => ($('cr').textContent = nf(v)));
   put(
     'f',
-    Math.round((S.fv > 0 ? S.fv / 5 : Math.max(S.sk / 15, S.gk / 5)) * 100),
+    Math.round((S.fv > 0 ? S.fv / 5 : Math.max(S.sk / PAR.asiri, S.gk / 5)) * 100),
     (v) => ($('fv').firstElementChild.style.width = v + '%'),
   );
   put('ic', S.fz > 0, (v) => $('clock').classList.toggle('ice', v));
@@ -258,6 +258,7 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+donus();
 window.oyun = {
   worm,
   home,

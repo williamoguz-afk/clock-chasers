@@ -87,7 +87,7 @@ function flash(c, a) {
   });
 }
 function combo() {
-  if (S.fv <= 0 && (S.sk >= 15 || S.gk >= 5)) {
+  if (S.fv <= 0 && (S.sk >= PAR.asiri || S.gk >= 5)) {
     S.fv = 5;
     S.sk = S.gk = 0;
     pop('AŞIRI YÜKLENME', Y, 1.2);
@@ -139,6 +139,8 @@ function worm() {
   S.wv = (w ? 300 : 150) / 1.7;
   S.o = [];
   S.nz = S.d + (w ? 300 : 150) + vel() * 2;
+  S.cz = S.nz;
+  S.cn = 0;
   S.nw = Math.max(S.nw, S.nz + 380);
   S.y = 0;
   S.sl = 0;
@@ -168,6 +170,7 @@ function wormOut() {
 }
 
 function step(dt) {
+  S.sn += dt;
   if (S.tut) tutor();
   else S.slow = 1;
   if (S.wt > 0) {
@@ -236,12 +239,14 @@ function step(dt) {
         o.dead = 1;
         burst(o.x, o.y, o.z, o.k == 'sh' ? G : C, o.k == 'sh' ? 5 : 24);
         if (o.k == 'sh') {
-          S.t += 2;
-          S.cr += 5;
+          S.t += PAR.sn;
+          S.cr += PAR.kr;
           S.sk++;
           ev('sh');
+          const es = floats.find((f) => f.sh && f.a < 0.5),
+            tp = (es ? es.sh : 0) + PAR.sn;
           floats = floats.filter((f) => !f.sh);
-          floats.push({ s: '+2', c: G, k: 0.7, a: 0, x: S.x, sh: 1 });
+          floats.push({ s: '+' + tp.toFixed(1).replace('.', ','), c: G, k: 0.7, a: 0, x: S.x, sh: tp });
           sfx('sh');
           combo();
         } else {

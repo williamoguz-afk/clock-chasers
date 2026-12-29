@@ -35,8 +35,13 @@ function end() {
     $('oT').textContent = nb ? 'Yeni rekor!' : 'Süre bitti';
     $('oP').textContent = 'Zaman Avcısı seni yakaladı. Bölüm: ' + BI[S.b % 4].n + '.';
     bank();
+    rekorAday();
+    rekorYolla();
+    $('oP').textContent += rakip();
+    $('dav').hidden = !ben;
     overUI();
     show('over');
+    girSor();
   }, 1300);
 }
 function overUI() {
@@ -68,18 +73,24 @@ function revive() {
   sfx('fever');
   flash('#4dffa0', 0.5);
 }
-function finish(cb) {
+function kosuKaydet() {
   bank();
   const m = Math.floor(S.d);
-  if (m > 0) {
+  if (m > 0 && !S.kay) {
+    S.kay = 1;
     sv.runs.push({ m, d: today() });
     sv.runs.sort((a, b) => b.m - a.m);
     sv.runs.length = Math.min(10, sv.runs.length);
     sv.n++;
   }
+  save();
+}
+function finish(cb) {
+  kosuKaydet();
+  rekorAday();
+  rekorYolla();
   S.d = S.d || 0;
   trial = -1;
-  save();
   if (!sv.noads && sv.n > 3 && sv.n % 3 == 0) ad(cb);
   else cb();
 }
@@ -168,6 +179,7 @@ $('again').onclick = () =>
     start();
   });
 $('home').onclick = $('quit').onclick = () => finish(home);
+$('dav').onclick = () => davetEt();
 $('pause').onclick = () => pause(1);
 $('res').onclick = () => pause(0);
 $('bS').onclick = () => pow('s');

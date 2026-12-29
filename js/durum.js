@@ -38,6 +38,9 @@ function fresh(tut) {
     cr: 0,
     o: [],
     nz: tut ? 150 : 34,
+    cz: tut ? 150 : 14,
+    cl: 1,
+    cn: 0,
     last: '',
     tut,
     step: 0,
@@ -61,6 +64,9 @@ function fresh(tut) {
     nc: rnd(2600, 3400),
     clean: 0,
     pt: 0,
+    sn: 0,
+    adil: adil(),
+    kay: 0,
     mul: mul() * (CH[who()].iap ? 1.1 : 1),
   };
   if (tut) {
