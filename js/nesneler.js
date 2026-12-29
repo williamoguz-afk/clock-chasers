@@ -108,16 +108,16 @@ const D = {
     const a = Math.max(0.6, z),
       e = z + o.len;
     for (let q = a; q < e; q += 5)
-      flat(o.x - 0.95, o.x + 0.95, 0.01, q, Math.min(e, q + 5), rgb([150, 255, 190], 0.2));
+      flat(o.x - 0.95, o.x + 0.95, 0.01, q, Math.min(e, q + 5), rgb([255, 190, 80], 0.2));
     for (const s of [-1, 1]) {
       let pv = null;
       for (let q = a; q <= e; q += 4) {
         const p = P(o.x + s * 0.97, 0.35, q);
-        if (pv) line(pv, p, 0.07 * pv[2], rgb([170, 255, 200], 0.8));
+        if (pv) line(pv, p, 0.07 * pv[2], rgb([255, 200, 100], 0.8));
         pv = p;
       }
     }
-    if (z > 0.7) gate(o, z, [150, 235, 175], '−5', 'kısa yol');
+    if (z > 0.7) gate(o, z, [255, 176, 46], '−5', 'boş yol');
   },
   q(o, z) {
     refl(o, z, V);
@@ -302,7 +302,7 @@ const D = {
   },
   dr(o, z) {
     refl(o, z, G, 0.5);
-    const p = P(o.x, 1.5 + Math.sin(T * 6) * 0.15, z),
+    const p = P(o.x, o.y + 0.2 + Math.sin(T * 6) * 0.15, z),
       s = p[2];
     g.fillStyle = rgb([26, 58, 66]);
     g.beginPath();

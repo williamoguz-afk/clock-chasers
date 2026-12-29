@@ -14,8 +14,9 @@ $('sX').onclick = () => {
   cur = '';
   home();
 };
+const RK = { coin: '#ffb52e', bolt: '#2f9dff', shield: '#3fb6ff', caps: '#2fe08d', ice: '#7fe4ff', mag: '#ff4a66', tick: '#ff9d2e', cart: '#ff5fb4', film: '#b98bff', cup: '#ffb52e', cal: '#ff5f7a', list: '#2fe08d', glass: '#ffb52e', kutu: '#c06bff', tac: '#ffb52e', lock: '#ffb52e' };
 const it = (ic, t, d, b) =>
-  `<div class="it">${I(ic, 34)}<div><b>${t}</b><i>${d}</i></div><div class="bt">${b}</div></div>`;
+  `<div class="it"><span class="plk" style="--k:${RK[ic] || '#4fd4ff'}">${I(ic, 36)}</span><div><b>${t}</b><i>${d}</i></div><div class="bt">${b}</div></div>`;
 const on = (id, f) => {
   const e = $(id);
   if (e) e.onclick = f;
@@ -37,6 +38,12 @@ const OZP = [
   ['Sonsuzluk Şövalyesi Seti', '119,90', { ch: [18], cr: 50000, chip: 15, sh: 10 }, 'Zırhlı son savunma. Ateş rengi iz bırakır.'],
   ['Kuantum ve Glitch İkilisi', '169,90', { ch: [17, 19], cr: 90000, chip: 30, sh: 15 }, 'İki paket birlikte.'],
   ['Efsane Koleksiyonu', '349,90', { ch: [15, 16, 17, 18, 19], cr: 250000, chip: 80, sh: 40, noads: 1 }, 'Beş özel karakterin hepsi birlikte.'],
+  ['Zaman Kraliçesi Seti', '119,90', { ch: [25], cr: 50000, chip: 15, sh: 10, fz: 5 }, 'Saatlerin hükümdarı. Altın iz bırakır.'],
+  ['Ay Savaşçısı Seti', '99,90', { ch: [26], cr: 40000, chip: 12, sh: 8 }, 'Gümüş zırhlı gece muhafızı. Ay ışığı izi bırakır.'],
+  ['Alev Dansçısı Paketi', '99,90', { ch: [27], cr: 40000, chip: 12, cap: 6 }, 'Saçları yanan dansçı. Alev izi bırakır.'],
+  ['Siber Samuray Paketi', '109,90', { ch: [28], cr: 45000, chip: 14, sh: 8 }, 'Neon şehrin kılıç ustası. Turkuaz iz bırakır.'],
+  ['Yıldız Gezgini Seti', '119,90', { ch: [29], cr: 50000, chip: 15, fz: 8 }, 'Saçlarında galaksi taşır. Yıldız tozu izi bırakır.'],
+  ['Kraliçeler Koleksiyonu', '359,90', { ch: [25, 26, 27, 28, 29], cr: 250000, chip: 80, sh: 40, noads: 1 }, 'Beş yeni özel kadın karakterin hepsi birlikte.'],
 ];
 const BO = [
     ['sh', 'Zaman Kalkanı', 'Koşuda çift dokun, bir çarpışmadan korur', 1000, 'shield'],
@@ -104,23 +111,51 @@ const SC = {
     const b = $('sb');
     if (tab == 0) {
       b.innerHTML =
-        '<p>Fiyatlar tasarım dokümanından. Prototipte gerçek ödeme yok.</p>' +
-        PK.map((p, i) => it(p[3], p[0], rs(p[2]), `<button class="pr" id="p${i}">₺${p[1]}</button>`)).join(
-          '',
-        );
+        PK.map(
+          (p, i) =>
+            `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Başlangıç'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
+        ).join('') + '<p>Fiyatlar deneme amaçlı. Bu sürümde gerçek ödeme yok.</p>';
       PK.forEach((p, i) => on('p' + i, () => pay(p[0], p[1], p[2])));
     } else if (tab == 2) {
       const tl = (t) => +t.replace(',', '.'),
         tek = (i) => tl(OZP.find((p) => p[2].ch.length == 1 && p[2].ch[0] == i)[1]);
-      b.innerHTML =
-        '<p>Özel karakterler her koşuda %25 fazla kredi kazandırır. Fiyatlar deneme amaçlı, gerçek ödeme yok.</p>' +
-        OZP.map((p, i) => {
-          const y = p[2].ch.filter((c) => !sv.own.includes(c)),
+      const kart = (i, en) => {
+          const p = OZP[i],
+            y = p[2].ch.filter((c) => !sv.own.includes(c)),
             top = p[2].ch.reduce((t, c) => t + tek(c), 0),
-            kar = y.length == p[2].ch.length && y.length > 1 ? Math.round((1 - tl(p[1]) / top) * 100) : 0;
-          return `<div class="oz${y.length ? '' : ' var'}"><div class="ozr">${p[2].ch.map((c) => `<canvas data-p="${c}"></canvas>`).join('')}</div><b>${p[0]}</b>${kar ? `<em>Ayrı ayrı almaktan %${kar} ucuz</em>` : ''}<i>${p[3]}</i><i>${rs({ ...p[2], ch: [] })}</i>${p[2].ch.includes(SOV) && p[2].ch.length == 1 && y.length ? `<i>Bedava yolu: ${SOVG} görev üçlüsü bitir (${Math.min(SOVG, sv.ts.g)} / ${SOVG}).</i>` : ''}<button class="go buy" id="oz${i}" ${y.length ? '' : 'disabled'}>${y.length ? '₺' + p[1] : 'Sende var'}</button></div>`;
-        }).join('');
+            kar = y.length == p[2].ch.length && y.length > 1 ? Math.round((1 - tl(p[1]) / top) * 100) : 0,
+            c = CH[p[2].ch[0]];
+          return `<div class="oz${y.length ? '' : ' var'}${en ? ' en' : ''}" style="--k:${en ? '#ff5fb4' : rgb(c.acc)}"><span class="rz">${kar ? '%' + kar + ' ucuz' : !y.length ? 'Sende' : c.yeni ? 'Yeni' : 'Özel'}</span><div class="ozr">${p[2].ch.map((c) => `<canvas data-p="${c}"></canvas>`).join('')}</div><b>${p[2].ch.length == 1 ? c.n : p[0]}</b>${kar ? `<em>Ayrı ayrı almaktan %${kar} ucuz</em>` : ''}<i>${p[3]}</i><div class="cp">${cip(p[2])}</div>${p[2].ch.includes(SOV) && p[2].ch.length == 1 && y.length ? `<i>Bedava yolu: ${SOVG} görev üçlüsü (${Math.min(SOVG, sv.ts.g)} / ${SOVG})</i>` : ''}<button class="go buy" id="oz${i}" ${y.length ? '' : 'disabled'}>${y.length ? '₺' + p[1] : 'Sende var'}</button></div>`;
+        },
+        /* günün karakteri: henüz alınmamış özel karakterlerden her gün başka biri, önce yeniler */
+        hv = CH.map((_, i) => i).filter((i) => CH[i].iap),
+        hep = hv.filter((i) => !sv.own.includes(i)),
+        yni = hep.filter((i) => CH[i].yeni),
+        yok = yni.length ? yni : hep,
+        gk = (yok.length ? yok : hv)[(today() * 7) % (yok.length || hv.length)],
+        gp = OZP.findIndex((p) => p[2].ch.length == 1 && p[2].ch[0] == gk);
+      b.innerHTML =
+        `<div class="vit" style="--k:${rgb(CH[gk].acc)}"><canvas id="vit" width="560" height="600"></canvas><span class="rz">Günün karakteri</span><div class="vy"><b class="num">${CH[gk].n}</b><i>${OZP[gp][3]}</i><div class="cp">${cip(OZP[gp][2])}</div><div class="two"><button class="sec" id="vD">Dene</button><button class="go buy" id="vA" ${yok.length ? '' : 'disabled'}>${yok.length ? '₺' + OZP[gp][1] : 'Sende var'}</button></div></div></div>` +
+        `<p>Özel karakterler her koşuda %25 fazla kredi kazandırır. Fiyatlar deneme amaçlı, gerçek ödeme yok.</p>` +
+        kart(12, 1) +
+        `<h3>${I('tac', 24)}Yeni özel karakterler</h3><div class="ozg">${[7, 8, 9, 10, 11].map((i) => kart(i)).join('')}</div>` +
+        `<h3>${I('coin', 24)}Krediyle açılan yeniler</h3><div class="ozg uc">${[20, 21, 22, 23, 24].map((i) => `<button class="kk" data-w="${i}" style="--k:${rgb(CH[i].acc)}"><canvas data-p="${i}"></canvas><b>${CH[i].n}</b><small>${sv.own.includes(i) ? 'Sende var' : I('coin', 16) + nf(CH[i].p)}</small></button>`).join('')}</div>` +
+        `<h3>${I('shield', 24)}Efsaneler</h3><div class="ozg">${[0, 1, 2, 3, 4].map((i) => kart(i)).join('')}</div>` +
+        `<h3>${I('kutu', 24)}Birlikte daha ucuz</h3>` +
+        kart(5, 1) +
+        kart(6, 1);
       document.querySelectorAll('[data-p]').forEach((e) => portrait(e, +e.dataset.p));
+      const git = (i) => {
+        sv.who = i;
+        save();
+        cur = '';
+        home();
+      };
+      document.querySelectorAll('[data-w]').forEach((e) => (e.onclick = () => git(+e.dataset.w)));
+      on('vD', () => git(gk));
+      on('vA', () => pay(OZP[gp][0], OZP[gp][1], OZP[gp][2]));
+      if (uc.ok) ucVitrin($('vit'), gk);
+      else portrait($('vit'), gk);
       OZP.forEach((p, i) => on('oz' + i, () => pay(p[0], p[1], p[2])));
     } else {
       b.innerHTML =
@@ -214,11 +249,12 @@ const SC = {
   },
   me() {
     $('sb').innerHTML =
-      `<p>${sv.own.length} / 20 karakter açık. ${sv.n} koşu, rekor ${nf(sv.best)} m.</p><div id="roster">` +
-      CH.map(
-        (c, i) =>
-          `<button data-c="${i}" class="${i == sv.who ? 'on' : ''}"><canvas></canvas>${c.n}<small>${sv.own.includes(i) ? 'Açık' : c.iap ? 'Özel' : c.p < 0 ? '30 gün' : nf(c.p) + ' kredi'}</small></button>`,
-      ).join('') +
+      `<p>${sv.own.length} / ${CH.length} karakter açık. ${sv.n} koşu, rekor ${nf(sv.best)} m.</p><div id="roster">` +
+      SIRA.map((i) => {
+        const c = CH[i],
+          v = sv.own.includes(i);
+        return `<button data-c="${i}" class="${i == sv.who ? 'on' : ''}${v ? '' : ' kp'}" style="--k:${rgb(c.acc)}"><canvas></canvas>${c.yeni && !v ? '<span class="rz">Yeni</span>' : ''}${c.n}<small>${v ? 'Açık' : c.iap ? I('tac', 15) + 'Özel' : c.p < 0 ? I('cal', 15) + '30 gün' : I('coin', 15) + nf(c.p)}</small></button>`;
+      }).join('') +
       '</div>';
     document.querySelectorAll('#roster button').forEach((b) => {
       portrait(b.firstChild, +b.dataset.c);
@@ -257,7 +293,7 @@ const SC = {
       return SC.cal();
     }
     $('sb').innerHTML =
-      `<p>Gölge Ninja için 30 günün ödülünü topla: ${sv.cl.length} / 30. Kaçırdığın günler reklamla açılır.</p><div id="cal">` +
+      `<div class="tkh"><canvas data-p="14"></canvas><div><b class="num">Gölge Ninja seni bekliyor</b><i>30 günün ödülünü topla, karakter senin olsun. Kaçırdığın günler reklamla açılır.</i><div class="yol"><u style="width:${(sv.cl.length / 30) * 100}%"></u>${[10, 20, 30].map((n) => `<span class="${sv.cl.length >= n ? 'ok' : ''}" style="left:${(n / 30) * 100}%">${I(n == 30 ? 'tac' : 'kutu', 26)}</span>`).join('')}</div><small>${sv.cl.length} / 30 gün</small></div></div><div id="cal">` +
       D30.map((o, i) => {
         const n = i + 1,
           k = Object.keys(o)[0],
@@ -271,9 +307,11 @@ const SC = {
                 : n < d
                   ? 'miss'
                   : 'lock';
-        return `<button data-d="${n}" class="${st}" ${ok || st == 'lock' ? 'disabled' : ''} aria-label="Gün ${n}: ${rs(o)}"><small>${n}</small>${I(ok ? 'cal' : st == 'miss' ? 'film' : k == 'ch' ? 'man' : RI[k], 22)}<span>${ok ? 'Alındı' : k == 'ch' ? 'Ninja' : k == 'cr' ? nf(o.cr) : Object.keys(o).length > 1 ? nf(o[k]) + ' + ' + o.cr / 1000 + ' bin' : o[k] + ' adet'}</span></button>`;
+const by = n % 10 == 0;
+        return `<button data-d="${n}" class="${st}${by ? ' by' : ''}" ${ok || st == 'lock' ? 'disabled' : ''} aria-label="Gün ${n}: ${rs(o)}"><small>${n}</small>${k == 'ch' ? '<canvas data-p="14"></canvas>' : I(by ? 'kutu' : RI[k], by ? 38 : 30)}<span>${k == 'ch' ? 'Ninja' : k == 'cr' ? nf(o.cr) : Object.keys(o).length > 1 ? nf(o[k]) + ' + ' + o.cr / 1000 + ' bin' : o[k] + ' adet'}</span>${ok ? '<em>Alındı</em>' : st == 'miss' ? `<q>${I('film', 18)}</q>` : ''}</button>`;
       }).join('') +
       '</div>';
+    document.querySelectorAll('#sb [data-p]').forEach((e) => portrait(e, +e.dataset.p));
     document.querySelectorAll('#cal button').forEach(
       (b) =>
         (b.onclick = () => {
@@ -283,7 +321,7 @@ const SC = {
               sv.cl.push(n);
               give(D30[n - 1]);
             };
-          b.className == 'miss' ? ad(f) : f();
+          b.classList.contains('miss') ? ad(f) : f();
         }),
     );
   },
@@ -327,8 +365,8 @@ const SC = {
   },
   wheel() {
     $('sb').innerHTML =
-      `<canvas id="wheel" width="660" height="690"></canvas><button class="go ${wheelFree() ? '' : 'ad'}" id="spin">${wheelFree() ? 'Ücretsiz çevir' : 'Reklam izle ve çevir'}</button><p style="text-align:center">${wheelFree() ? 'Günde bir kez ücretsiz.' : 'Sonraki ücretsiz hakka ' + hm(geceye()) + ' var.'}</p><div class="odds">${WH.map((w) => `<span>${rs(w[0])}</span><span>%${w[1]}</span>`).join('')}</div>`;
-    drawWheel();
+      `<canvas id="wheel" width="720" height="760"></canvas><button class="go ${wheelFree() ? '' : 'ad'}" id="spin">${wheelFree() ? 'Ücretsiz çevir' : 'Reklam izle ve çevir'}</button><p style="text-align:center">${wheelFree() ? 'Günde bir kez ücretsiz.' : 'Sonraki ücretsiz hakka ' + hm(geceye()) + ' var.'}</p><h3>Ödüller ve şansın</h3><div class="sans">${WH.map((w, i) => `<div class="${i == 7 ? 'by' : ''}" style="--k:${WR[i][0]}">${cip(w[0], 26)}<b class="num">%${w[1]}</b></div>`).join('')}</div>`;
+    carkDon();
     on('spin', () => {
       if (wait) return;
       if (wheelFree()) {
@@ -426,77 +464,272 @@ function redraw() {
   const y = $('sb').scrollTop;
   $('sT').textContent = TT[cur];
   $('wal').innerHTML =
-    `<span>${I('coin', 18)}${nf(sv.cr)}</span><span>${I('bolt', 18)}${nf(sv.chip)}</span><span>${I('shield', 18)}${sv.sh}</span><span>${I('tick', 18)}${sv.tk}</span>`;
+    `<span>${I('coin', 22)}${nf(sv.cr)}</span><span>${I('bolt', 22)}${nf(sv.chip)}</span><span>${I('shield', 22)}${sv.sh}</span><span>${I('tick', 22)}${sv.tk}</span>`;
   $('tabs').hidden = cur != 'shop';
   $('tabs').innerHTML = [
-    [2, 'Karakterler'],
-    [0, 'Teklifler'],
-    [1, 'Takviyeler'],
+    [2, 'Karakterler', 'tac'],
+    [0, 'Teklifler', 'kutu'],
+    [1, 'Takviyeler', 'caps'],
   ]
-    .map(([i, t]) => `<button class="${i == tab ? 'on' : ''}" data-s="shop:${i}">${t}</button>`)
+    .map(([i, t, s]) => `<button class="${i == tab ? 'on' : ''}" data-s="shop:${i}">${I(s, 24)}${t}</button>`)
     .join('');
   SC[cur]();
   $('sb').scrollTop = y;
+}
+/* çark: disk bir kez çizilip saklanır, her karede sadece döndürülür; ampuller ve ışık üstüne çizilir */
+const WR = [
+  ['#3fa2ff', '#123a8f'],
+  ['#ff5fb4', '#8c1263'],
+  ['#2fe08d', '#08694a'],
+  ['#ffb52e', '#a34a08'],
+  ['#b98bff', '#4c1fa6'],
+  ['#4fe3ff', '#0b6b96'],
+  ['#ff6a5c', '#97182c'],
+  ['#ffe27a', '#d06a00'],
+];
+let disk = null,
+  wk = null,
+  wvur = 0;
+function carkDisk() {
+  const l = WH.map((w) => Object.keys(w[0]).map((k) => icImg(RI[k], () => (disk = null))));
+  const e = document.createElement('canvas'),
+    q = e.getContext('2d'),
+    r = 292,
+    A = Math.PI / 4;
+  e.width = e.height = 640;
+  q.translate(320, 320);
+  WH.forEach((w, i) => {
+    q.save();
+    q.rotate(i * A);
+    const d = q.createRadialGradient(0, 0, 40, 0, 0, r);
+    d.addColorStop(0, WR[i][1]);
+    d.addColorStop(0.55, WR[i][0]);
+    d.addColorStop(1, WR[i][1]);
+    q.beginPath();
+    q.moveTo(0, 0);
+    q.arc(0, 0, r, 0, A);
+    q.closePath();
+    q.fillStyle = d;
+    q.fill();
+    q.save();
+    q.clip();
+    /* büyük ödül dilimi: ışık çizgileri */
+    if (i == 7)
+      for (let j = 0; j < 7; j++) {
+        q.fillStyle = 'rgba(255,255,255,.22)';
+        q.beginPath();
+        q.moveTo(0, 0);
+        q.arc(0, 0, r, (j * A) / 7, ((j + 0.5) * A) / 7);
+        q.fill();
+      }
+    q.rotate(A / 2);
+    const c = q.createLinearGradient(0, -120, 0, 120);
+    c.addColorStop(0, 'rgba(255,255,255,.28)');
+    c.addColorStop(0.5, 'rgba(255,255,255,0)');
+    c.addColorStop(1, 'rgba(0,0,30,.28)');
+    q.fillStyle = c;
+    q.fillRect(0, -140, r, 280);
+    q.restore();
+    q.lineWidth = 5;
+    q.strokeStyle = '#ffe9a8';
+    q.stroke();
+    /* ödülün resmi dışta, sayısı içte */
+    q.rotate(A / 2 + Math.PI / 2);
+    const o = w[0],
+      k = Object.keys(o),
+      n = k.length;
+    q.shadowColor = 'rgba(0,0,20,.6)';
+    q.shadowBlur = 10;
+    q.shadowOffsetY = 5;
+    k.forEach((_, j) => {
+      const m = l[i][j],
+        b = n > 1 ? 82 : 96;
+      if (m) q.drawImage(m, (j - (n - 1) / 2) * 78 - b / 2, -r + 24, b, b);
+    });
+    q.textAlign = 'center';
+    q.textBaseline = 'middle';
+    q.lineJoin = 'round';
+    const s = n > 1 ? nf(o.cr) : nf(o[k[0]]);
+    q.font = `800 ${s.length > 3 ? 38 : 46}px ${FN}`;
+    q.lineWidth = 9;
+    q.strokeStyle = 'rgba(6,8,30,.75)';
+    q.strokeText(s, 0, -146);
+    q.shadowColor = 'transparent';
+    q.fillStyle = '#fff';
+    q.fillText(s, 0, -146);
+    if (n > 1) {
+      q.font = `800 27px ${FN}`;
+      q.lineWidth = 7;
+      q.strokeText('+2 çip', 0, -112);
+      q.fillText('+2 çip', 0, -112);
+    }
+    q.restore();
+  });
+  if (l.flat().every(Boolean)) e.tam = 1;
+  return e;
 }
 function drawWheel() {
   const e = $('wheel');
   if (!e) return;
   const q = e.getContext('2d'),
-    r = 310,
-    A = Math.PI / 4;
-  q.clearRect(0, 0, 660, 690);
+    t = performance.now() / 1000,
+    A = Math.PI / 4,
+    TP = Math.PI * 2;
+  if (!disk || !disk.tam) disk = carkDisk();
+  q.clearRect(0, 0, 720, 760);
   q.save();
-  q.translate(330, 370);
-  q.fillStyle = '#ffd566';
-  q.beginPath();
-  q.arc(0, 0, r + 8, 0, 7);
-  q.fill();
-  q.rotate(wa);
-  WH.forEach((w, i) => {
+  q.translate(360, 396);
+  /* arkadaki ışık demeti */
+  q.save();
+  q.rotate(calm ? 0 : t * 0.15);
+  for (let i = 0; i < 12; i++) {
+    q.rotate(TP / 12);
+    const d = q.createRadialGradient(0, 0, 250, 0, 0, 362);
+    d.addColorStop(0, wait ? 'rgba(255,207,82,.6)' : 'rgba(127,120,255,.45)');
+    d.addColorStop(1, 'rgba(127,120,255,0)');
+    q.fillStyle = d;
     q.beginPath();
     q.moveTo(0, 0);
-    q.arc(0, 0, r - 6, i * A, i * A + A);
-    q.fillStyle = i == 7 ? '#7a32d6' : i % 2 ? '#24356c' : '#33509c';
+    q.arc(0, 0, 362, -0.13, 0.13);
     q.fill();
-    if (i == 7) {
-      q.lineWidth = 10;
-      q.strokeStyle = '#ffd566';
-      q.stroke();
-    }
-    q.save();
-    q.rotate(i * A + A / 2);
-    q.textAlign = 'right';
-    q.textBaseline = 'middle';
-    q.fillStyle = i == 7 ? '#ffd566' : '#fff';
-    q.font = `800 ${i == 7 ? 38 : 50}px ${FN}`;
-    const o = w[0],
-      k = Object.keys(o)[0],
-      s =
-        i == 7
-          ? ['2.500 kredi', '+ 2 Çip']
-          : k == 'cr'
-            ? [nf(o.cr), 'kredi']
-            : ['1', { sh: 'Kalkan', cap: 'Kapsül', fz: 'Dondurucu', chip: 'Çip' }[k]];
-    q.fillText(s[0], r - 34, -20);
-    q.font = `600 32px Saira,sans-serif`;
-    q.fillText(s[1], r - 34, 22);
-    q.restore();
-  });
-  q.fillStyle = '#fff';
+  }
+  q.restore();
+  /* metal çerçeve */
+  const hk = (r, a, b, c) => {
+    const d = q.createLinearGradient(-r, -r, r, r);
+    d.addColorStop(0, a);
+    d.addColorStop(0.35, b);
+    d.addColorStop(0.55, a);
+    d.addColorStop(1, c);
+    q.fillStyle = d;
+    q.beginPath();
+    q.arc(0, 0, r, 0, TP);
+    q.fill();
+  };
+  q.fillStyle = 'rgba(0,0,10,.45)';
   q.beginPath();
-  q.arc(0, 0, 42, 0, 7);
+  q.arc(0, 10, 338, 0, TP);
   q.fill();
-  q.fillStyle = '#0d1531';
+  hk(336, '#fff1b8', '#f0a01c', '#7a3d04');
+  hk(328, '#5a2c9c', '#2a1160', '#150735');
+  hk(300, '#fff1b8', '#d98a12', '#8a4604');
+  q.save();
+  q.rotate(wa);
+  q.drawImage(disk, -320, -320);
+  /* kazanan dilim yanıp söner */
+  if (wk && t - wk.t < 2.6) {
+    q.globalAlpha = 0.5 * Math.abs(Math.sin((t - wk.t) * 7)) * (1 - (t - wk.t) / 2.6);
+    q.fillStyle = '#fff';
+    q.beginPath();
+    q.moveTo(0, 0);
+    q.arc(0, 0, 292, wk.i * A, wk.i * A + A);
+    q.fill();
+    q.globalAlpha = 1;
+  }
+  q.restore();
+  /* cam parlaması */
+  const cm = q.createLinearGradient(0, -292, 0, 60);
+  cm.addColorStop(0, 'rgba(255,255,255,.26)');
+  cm.addColorStop(1, 'rgba(255,255,255,0)');
+  q.fillStyle = cm;
   q.beginPath();
-  q.arc(0, 0, 26, 0, 7);
+  q.ellipse(0, -110, 235, 170, 0, 0, TP);
+  q.fill();
+  /* ampuller */
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * TP,
+      y = calm ? 1 : wait ? (Math.floor(t * 16) + i) % 3 == 0 : (Math.floor(t * 2.4) + i) % 2 == 0,
+      x0 = Math.cos(a) * 314,
+      y0 = Math.sin(a) * 314;
+    if (y) {
+      const d = q.createRadialGradient(x0, y0, 2, x0, y0, 22);
+      d.addColorStop(0, 'rgba(255,240,180,.95)');
+      d.addColorStop(1, 'rgba(255,190,60,0)');
+      q.fillStyle = d;
+      q.fillRect(x0 - 22, y0 - 22, 44, 44);
+    }
+    q.fillStyle = y ? '#fffbe2' : '#a87a3a';
+    q.beginPath();
+    q.arc(x0, y0, 8, 0, TP);
+    q.fill();
+  }
+  /* göbek: çalışan küçük saat */
+  hk(64, '#fff1b8', '#f0a01c', '#7a3d04');
+  hk(52, '#ffffff', '#dfe8ff', '#8fa4d8');
+  q.strokeStyle = '#1a1446';
+  q.lineCap = 'round';
+  for (let i = 0; i < 12; i++) {
+    q.save();
+    q.rotate((i * TP) / 12);
+    q.lineWidth = i % 3 ? 3 : 6;
+    q.beginPath();
+    q.moveTo(0, -45);
+    q.lineTo(0, i % 3 ? -40 : -36);
+    q.stroke();
+    q.restore();
+  }
+  for (const [u, k, v, c] of [
+    [20, 8, t * 0.1, '#1a1446'],
+    [33, 5, t * 1.2 + wa * 0.5, '#e01f4f'],
+  ]) {
+    q.save();
+    q.rotate(v);
+    q.lineWidth = k;
+    q.strokeStyle = c;
+    q.beginPath();
+    q.moveTo(0, 6);
+    q.lineTo(0, -u);
+    q.stroke();
+    q.restore();
+  }
+  q.fillStyle = '#e01f4f';
+  q.beginPath();
+  q.arc(0, 0, 7, 0, TP);
+  q.fill();
+  /* ibre: dilim geçtikçe seker */
+  wvur *= 0.86;
+  q.translate(0, -342);
+  q.rotate(-wvur * 0.35);
+  q.shadowColor = 'rgba(0,0,20,.6)';
+  q.shadowBlur = 12;
+  q.shadowOffsetY = 6;
+  const pg = q.createLinearGradient(-36, 0, 36, 0);
+  pg.addColorStop(0, '#ff8a9b');
+  pg.addColorStop(0.5, '#ff2f55');
+  pg.addColorStop(1, '#93092c');
+  q.fillStyle = pg;
+  q.strokeStyle = '#fff1b8';
+  q.lineWidth = 6;
+  q.lineJoin = 'round';
+  q.beginPath();
+  q.moveTo(-36, -34);
+  q.lineTo(36, -34);
+  q.lineTo(0, 74);
+  q.closePath();
+  q.fill();
+  q.shadowColor = 'transparent';
+  q.stroke();
+  q.fillStyle = 'rgba(255,255,255,.55)';
+  q.beginPath();
+  q.moveTo(-24, -26);
+  q.lineTo(4, -26);
+  q.lineTo(-6, 26);
   q.fill();
   q.restore();
-  q.fillStyle = '#ff4a5c';
-  q.beginPath();
-  q.moveTo(296, 18);
-  q.lineTo(364, 18);
-  q.lineTo(330, 92);
-  q.fill();
+}
+/* çark ekranı açıkken ışıklar yanıp söner */
+let cdA = 0;
+function carkDon() {
+  const n = ++cdA;
+  let s = 0;
+  (function f(t) {
+    if (n != cdA || cur != 'wheel' || $('sheet').hidden) return;
+    if (!wait && (!s || t - s > 40)) {
+      s = t;
+      drawWheel();
+    }
+    requestAnimationFrame(f);
+  })(0);
 }
 const pickW = () => {
   let r = Math.random() * 100,
@@ -523,6 +756,7 @@ function spin() {
     const n = Math.floor(wa / A);
     if (n != last) {
       last = n;
+      wvur = 1;
       sfx('tick');
       buzz(8);
     }
@@ -530,6 +764,7 @@ function spin() {
     if (t < 1) requestAnimationFrame(f);
     else {
       wait = 0;
+      wk = { i, t: performance.now() / 1000 };
       give(WH[i][0]);
     }
   })();

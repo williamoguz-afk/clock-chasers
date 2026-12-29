@@ -1,4 +1,4 @@
-/* ---------- 3B karakterler: 20 karakter, Zaman Avcısı, mağaza resimleri ---------- */
+/* ---------- 3B karakterler: ortak iskelet (kadınlar uc-kadin.js), Zaman Avcısı, mağaza resimleri ---------- */
 const ucR = (c) => new T3.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, T3.SRGBColorSpace);
 /* kenar ışığı: karakteri arka plandan ayıran ince parlama */
 function ucKenar(m, g = 0.55) {
@@ -22,6 +22,7 @@ const ucUz = (r0, rm, r1, l) =>
   ], 1, 1, 14);
 
 function ucInsan(c) {
+  if (c.kad) return ucKadin(c);
   const T = T3,
     kok = new T.Group(),
     sk = c.sk || [236, 190, 156],
@@ -395,6 +396,19 @@ function ucPoz(k, o, t, dt = 0.016) {
     h(bc[0].d, 0.06, 0, 0);
     h(bc[1].d, 0.08, 0, 0);
     ky = 0.925 + n * 0.004;
+    if (u.kad) {
+      /* kadın duruşu: ağırlık tek bacakta, el belde */
+      h(kal, 0, -0.1, 0.055);
+      h(gv, 0.0, 0.1, -0.085 + n * 0.008);
+      h(bas, -0.02, Math.sin(t * 0.7) * 0.2, 0.075);
+      h(kl[0], 0.1 + n * 0.03, 0, -0.2);
+      h(kl[0].d, -0.28, 0, 0.1);
+      h(kl[1], -0.1, 0.35, 0.86);
+      h(kl[1].d, -0.4, 0, -1.92);
+      h(bc[0], 0.02, -0.05, -0.05);
+      h(bc[1], -0.16, 0.3, 0.05);
+      h(bc[1].d, 0.26, 0, 0);
+    }
   } else if (o.sl) {
     h(gv, -0.72, 0.15, 0);
     h(bas, 0.55, 0, 0);
@@ -452,6 +466,7 @@ function ucPoz(k, o, t, dt = 0.016) {
     });
   }
   if (o.idle || o.sl || o.air || u.kay) kal.rotation.y *= 1 - y;
+  if (!o.idle) kal.rotation.z *= 1 - y;
   kal.position.y += (ky + (u.kay ? 0.06 : 0) - kal.position.y) * (o.idle || o.sl || o.air ? y : 1);
   for (const [m, e, v] of u.don) m.rotation[e] += v * dt;
   const hz2 = o.idle ? 0.18 : 1;
@@ -459,12 +474,28 @@ function ucPoz(k, o, t, dt = 0.016) {
     const a = n.geometry.attributes.position,
       p = n.userData.p,
       kk = n.userData.k;
+    if (n.userData.tel) {
+      /* saç: kökte sabit, uca doğru savrulur; koşu adımıyla sağa sola sallanır */
+      const H2 = n.userData.h,
+        sal = o.idle ? Math.sin(t * 1.3 + n.userData.fa) * 0.03 : Math.sin((o.ph || 0) - 0.5) * 0.2;
+      for (let i = 0; i < p.length; i += 3) {
+        const s = cl(-p[i + 1] / H2),
+          q = s * s,
+          w = Math.sin(t * (2 + hz2 * 8) - s * 4.5 + n.userData.fa) * q * 0.09 * (0.3 + hz2);
+        a.array[i] = p[i] + (sal * q + w * 0.6) * H2;
+        a.array[i + 1] = p[i + 1] * (1 - 0.34 * (hz2 - 0.18) * kk * s) + Math.abs(sal) * q * 0.12;
+        a.array[i + 2] = p[i + 2] - (0.05 * s + (hz2 - 0.1) * 0.95 * kk * Math.pow(s, 1.35)) * H2 + w * H2;
+      }
+      a.needsUpdate = true;
+      if (n.geometry.index) n.geometry.computeVertexNormals();
+      continue;
+    }
     for (let i = 0; i < p.length; i += 3) {
       const s = -p[i + 1] / n.userData.h,
         w = Math.sin(t * (4 + hz2 * 7) - s * 5.5 + p[i] * 4) * s * 0.11 * (0.4 + hz2);
       a.array[i] = p[i] * (1 + s * 0.35 * Math.min(1, 1 / kk)) + w * 0.4;
       a.array[i + 1] = p[i + 1] * (1 - 0.42 * hz2 * Math.min(1, kk * 0.75));
-      a.array[i + 2] = -s * (0.1 + hz2 * 0.62 * Math.min(1.1, kk * 0.8)) + w;
+      a.array[i + 2] = -Math.min(s * 2.2, 0.55 + s * 0.4) * (n.userData.uz || 0) * (1.1 - hz2) - s * (0.1 + hz2 * 0.62 * Math.min(1.1, kk * 0.8)) + w;
     }
     a.needsUpdate = true;
     n.geometry.computeVertexNormals();
@@ -693,6 +724,56 @@ function ucKarakterKare(dt, menu) {
   }
 }
 
+/* mağaza vitrini: karakter kendi etrafında döner. Oyun sahnesi o sırada durduğu için aynı çizici kullanılır */
+let ucVn = 0;
+function ucVitrin(e, i) {
+  const n = ++ucVn,
+    T = T3,
+    R = uc.R,
+    q = e.getContext('2d'),
+    w = e.width,
+    h = e.height;
+  let k,
+    son = 0;
+  ucStudyo();
+  const cam = new T.PerspectiveCamera(25, w / h, 0.1, 50);
+  cam.position.set(0, 1.1, 5.7);
+  cam.lookAt(0, 0.9, 0);
+  (function f(t) {
+    if (n != ucVn || !e.isConnected || $('sheet').hidden) {
+      if (k) k.traverse((m) => m.geometry && m.geometry.dispose());
+      return ucBoyut();
+    }
+    requestAnimationFrame(f);
+    if (t - son < 30) return;
+    const dt = son ? Math.min(0.05, (t - son) / 1000) : 0.03;
+    son = t;
+    /* kaydırılıp görünmez olduysa çizme */
+    const b = e.getBoundingClientRect();
+    if (b.bottom < 0 || ucSira.length) return;
+    if (!k) {
+      k = ucInsan(CH[i]);
+      for (let j = 0; j < 40; j++) ucPoz(k, { idle: 1 }, 1.3, 0.05);
+    }
+    uc.t += dt;
+    uc.gok.material.uniforms.t.value = uc.t;
+    ucPoz(k, { idle: 1 }, uc.t, dt);
+    k.rotation.y = calm ? -0.3 : -0.35 + (uc.t - (k.t0 ?? (k.t0 = uc.t))) * 0.7;
+    uc.pf.material.uniforms.c.value.copy(ucR(CH[i].acc));
+    uc.ps.add(k);
+    const pr = R.getPixelRatio(),
+      gw = Math.min(w, R.domElement.width),
+      gh = Math.min(h, R.domElement.height);
+    R.setRenderTarget(null);
+    R.setScissorTest(true);
+    R.setScissor(0, 0, gw / pr, gh / pr);
+    R.setViewport(0, 0, gw / pr, gh / pr);
+    R.render(uc.ps, cam);
+    R.setScissorTest(false);
+    uc.ps.remove(k);
+    q.drawImage(R.domElement, 0, R.domElement.height - gh, gw, gh, 0, 0, w, h);
+  })(0);
+}
 /* karakter resimleri: mağaza ve seçim ekranı için bir kez çizilir, sonra saklanır */
 const ucRes = [];
 let ucSira = [];
@@ -703,35 +784,37 @@ function ucPortre(e, i) {
   ucSira.push([e, i]);
   if (ucSira.length == 1) setTimeout(ucPortreCiz, 20);
 }
+function ucStudyo() {
+  if (uc.ps) return;
+  const T = T3;
+  uc.ps = new T.Scene();
+  uc.ps.environment = uc.S.environment;
+  uc.ps.environmentIntensity = 0.9;
+  uc.pc = new T.PerspectiveCamera(26, 330 / 390, 0.1, 50);
+  uc.pc.position.set(0, 1.42, 4.1);
+  uc.pc.lookAt(0, 1.2, 0);
+  const l = new T.DirectionalLight(0xfff0e0, 2.6),
+    m = new T.DirectionalLight(0x86b8ff, 3);
+  l.position.set(2, 3, 5);
+  m.position.set(-4, 3, -3);
+  uc.pf = new T.Mesh(
+    new T.PlaneGeometry(9, 9),
+    new T.ShaderMaterial({
+      depthWrite: false,
+      uniforms: { c: { value: new T.Color() } },
+      vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec2 u;uniform vec3 c;void main(){float d=length(u*vec2(1.,.8));vec3 r=mix(c*.62,vec3(.012,.014,.045),smoothstep(0.,.23,d));float a=atan(u.x,u.y);r+=c*.07*step(.5,fract(a*4.))*smoothstep(.25,.05,d);gl_FragColor=vec4(r,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  uc.pf.position.set(0, 1.3, -3);
+  uc.ps.add(l, m, new T.HemisphereLight(0xffffff, 0x2a2350, 1.1), uc.pf);
+}
 function ucPortreCiz() {
-  const T = T3,
-    b = performance.now();
-  if (!uc.ps) {
-    uc.ps = new T.Scene();
-    uc.ps.environment = uc.S.environment;
-    uc.ps.environmentIntensity = 0.9;
-    uc.pc = new T.PerspectiveCamera(26, 330 / 390, 0.1, 50);
-    uc.pc.position.set(0, 1.42, 4.1);
-    uc.pc.lookAt(0, 1.2, 0);
-    const l = new T.DirectionalLight(0xfff0e0, 2.6),
-      m = new T.DirectionalLight(0x86b8ff, 3);
-    l.position.set(2, 3, 5);
-    m.position.set(-4, 3, -3);
-    uc.pf = new T.Mesh(
-      new T.PlaneGeometry(9, 9),
-      new T.ShaderMaterial({
-        depthWrite: false,
-        uniforms: { c: { value: new T.Color() } },
-        vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `varying vec2 u;uniform vec3 c;void main(){float d=length(u*vec2(1.,.8));vec3 r=mix(c*.62,vec3(.012,.014,.045),smoothstep(0.,.23,d));float a=atan(u.x,u.y);r+=c*.07*step(.5,fract(a*4.))*smoothstep(.25,.05,d);gl_FragColor=vec4(r,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-        }`,
-      }),
-    );
-    uc.pf.position.set(0, 1.3, -3);
-    uc.ps.add(l, m, new T.HemisphereLight(0xffffff, 0x2a2350, 1.1), uc.pf);
-  }
+  const b = performance.now();
+  ucStudyo();
   const R = uc.R;
   R.setPixelRatio(1);
   R.setSize(330, 390, false);

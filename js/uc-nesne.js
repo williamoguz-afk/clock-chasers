@@ -122,7 +122,7 @@ function ucNesneKur() {
   /* vergi yolu */
   yap.tax = () => {
     const g = new T.Group(),
-      k = kapi([150, 240, 185], '−5', 'kısa yol')(),
+      k = kapi([255, 176, 46], '−5', 'boş yol')(),
       y = new T.Mesh(
         new T.PlaneGeometry(1.86, 1).rotateX(-Math.PI / 2).translate(0, 0.02, -0.5),
         new T.ShaderMaterial({
@@ -131,7 +131,7 @@ function ucNesneKur() {
           blending: T.AdditiveBlending,
           uniforms: { t: uc.gok.material.uniforms.t, l: { value: 10 } },
           vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader: 'varying vec2 u;uniform float t,l;void main(){float y=u.y*l;float k=smoothstep(.1,0.,abs(fract((y-abs(u.x-.5)*1.6)*.42-t*1.6)-.5)-.12);float e=smoothstep(.06,.0,min(u.x,1.-u.x));gl_FragColor=vec4(vec3(.35,1.,.6)*(.07+k*.34+e*.95),1.);}',
+          fragmentShader: 'varying vec2 u;uniform float t,l;void main(){float y=u.y*l;float k=smoothstep(.1,0.,abs(fract((y-abs(u.x-.5)*1.6)*.42-t*1.6)-.5)-.12);float e=smoothstep(.06,.0,min(u.x,1.-u.x));gl_FragColor=vec4(vec3(1.,.6,.12)*(.07+k*.34+e*.95),1.);}',
         }),
       );
     y.layers.set(1);
@@ -248,7 +248,7 @@ function ucNesneKur() {
   yap.chip = () => {
     const g = new T.Group();
     g.add(new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.13, 6).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x1b62b8, emissive: 0x0a4a90, roughness: 0.12, metalness: 0.8 })));
-    g.add(new T.Mesh(new T.TorusGeometry(0.42, 0.035, 6, 6), ucIsi(C, 1.9)));
+    g.add(new T.Mesh(ucBir([[new T.TorusGeometry(0.44, 0.06, 8, 6)], [new T.TorusGeometry(0.33, 0.018, 6, 6), 0, 0, 0.07], [new T.TorusGeometry(0.33, 0.018, 6, 6), 0, 0, -0.07]]), altin));
     const s = new T.Shape([[0.05, 0.27], [-0.16, -0.03], [-0.02, -0.03], [-0.07, -0.27], [0.16, 0.06], [0.02, 0.06]].map((a) => new T.Vector2(a[0], a[1]))),
       m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.18, bevelEnabled: false }).translate(0, 0, -0.09), ucIsi([215, 248, 255], 1.8));
     g.add(m);
@@ -256,7 +256,7 @@ function ucNesneKur() {
   };
   yap.mag = () => {
     const g = new T.Group(),
-      k = new T.MeshStandardMaterial({ color: 0xff2c46, roughness: 0.22, metalness: 0.55, emissive: 0x8a0a1c, emissiveIntensity: 0.7 });
+      k = new T.MeshStandardMaterial({ color: 0xff2c46, roughness: 0.14, metalness: 0.6, emissive: 0xb00a24, emissiveIntensity: 0.8 });
     g.add(new T.Mesh(ucBir([[new T.TorusGeometry(0.3, 0.115, 14, 30, Math.PI).rotateZ(Math.PI), 0, -0.05, 0], [new T.CylinderGeometry(0.115, 0.115, 0.26, 16), -0.3, 0.08, 0], [new T.CylinderGeometry(0.115, 0.115, 0.26, 16), 0.3, 0.08, 0]]), k));
     g.add(new T.Mesh(ucBir([-0.3, 0.3].map((x) => [new T.CylinderGeometry(0.118, 0.118, 0.17, 16), x, 0.29, 0])), celik));
     const h = new T.Mesh(new T.TorusGeometry(0.62, 0.018, 6, 44), ucIsi([255, 110, 130], 1.8));
@@ -382,11 +382,14 @@ function ucKopya(g) {
   if (k.userData.y) k.userData.y.material.uniforms.t = uc.gok.material.uniforms.t;
   return k;
 }
+/* şeride sığacak genişlik: yan yana kapıların ayakları birbirine girmez */
+const UCG = { low: 0.92, high: 0.88, red: 0.88, green: 0.88, tax: 0.88, q: 0.9, worm: 0.74 };
 /* havuzdan model al */
 function ucAl(k) {
   const h = UCH[k] || (UCH[k] = { l: [], n: 0 });
   if (!h.l[h.n]) {
     const g = h.l.length ? ucKopya(h.l[0]) : UCH.yap[k]();
+    g.scale.x = UCG[k] || 1;
     uc.S.add(g);
     h.l.push(g);
   }
@@ -394,6 +397,7 @@ function ucAl(k) {
   if (k == 'red' && g.userData.hit != sv.cfg.hit) {
     uc.S.remove(g);
     g = h.l[h.n] = UCH.yap.red();
+    g.scale.x = UCG.red;
     uc.S.add(g);
   }
   h.n++;
@@ -430,7 +434,7 @@ function ucNesneKare(tunel) {
         g.rotation.y = o.k == 'chip' ? t * 2.6 : Math.sin(t * 2.4) * 0.6;
         g.children[2].rotation.z = o.k == 'mag' ? t : 0;
       } else if (o.k == 'dr') {
-        g.position.y = 1.62 + Math.sin(t * 6) * 0.13;
+        g.position.y = o.y + 0.32 + Math.sin(t * 6) * 0.13;
         g.rotation.z = Math.sin(t * 2.3) * 0.12;
       } else if (o.k == 'q') {
         u.l.scale.setScalar(1 + Math.sin(t * 4) * 0.07);
@@ -516,7 +520,8 @@ function ucCiz() {
     const f = 34;
     cam.fov = f;
     const h = Math.max(120, vit.h),
-      u = (2.42 * H) / (h * 2 * Math.tan((f * Math.PI) / 360));
+      /* taçlı ve alev saçlı karakterler daha uzun */
+      u = ((CH[sv.who].tac || CH[sv.who].sihir == 'alev' ? 2.68 : 2.42) * H) / (h * 2 * Math.tan((f * Math.PI) / 360));
     cam.position.set(Math.sin(uc.t * 0.23) * 0.3, 1.75, u);
     cam.lookAt(0, 1.18, 0);
     cam.aspect = W / H;

@@ -13,7 +13,7 @@ function act(a) {
       S.sl = 0;
       sfx('jump');
       ev('jump');
-    } else S.buf = 0.18;
+    } else S.buf = 0.28;
   }
   if (a == 'd') {
     if (S.y > 0) {
@@ -99,7 +99,7 @@ function combo() {
 }
 function touch(o) {
   if (Math.abs(S.x - o.x) >= LW * 0.55) return;
-  if ((o.k == 'low' || o.k == 'dis') && S.y < 0.72) hurt(o);
+  if ((o.k == 'low' || o.k == 'dis') && S.y < 0.5) hurt(o);
   if ((o.k == 'high' || o.k == 'sar') && !(S.sl > 0 && S.y < 0.4)) hurt(o);
   if (o.k == 'red') hurt(o);
   if (o.k == 'green') {
@@ -122,7 +122,7 @@ function touch(o) {
     if (!w) shake = 0.7;
   }
   if (o.k == 'tax') {
-    gain(-5);
+    gain(-5, 'sn, yol boş');
     sfx('tax');
   }
   if (o.k == 'dr') {
@@ -171,6 +171,17 @@ function wormOut() {
   }
 }
 
+/* drone yolundaki kapı ve engellerin içinden geçmez, üstlerinden aşar */
+function droneY(o) {
+  let y = 1.3;
+  for (const e of S.o) {
+    const m = e.z - o.z;
+    if (m > -2.5 && m < 8 && Math.abs(e.x - o.x) < 1.9 && !e.dead)
+      if (['low', 'dis', 'mag', 'chip'].includes(e.k)) y = Math.max(y, 2.5);
+      else if (['red', 'green', 'high', 'q', 'tax', 'worm', 'sar'].includes(e.k)) y = 3.75;
+  }
+  return y;
+}
 function step(dt) {
   S.sn += dt;
   if (S.tut) tutor();
@@ -195,7 +206,7 @@ function step(dt) {
   const wasF = S.fv > 0;
   S.fv = Math.max(0, S.fv - dt);
   if (wasF && !S.fv) S.inv = Math.max(S.inv, 0.8);
-  const v = vel() * (S.fv > 0 ? 1.45 : 1) * (1 - (0.5 * S.hurt) / 0.9);
+  const v = vel() * (S.fv > 0 ? 1.45 : 1) * (1 - (0.3 * S.hurt) / 0.9);
   S.v = v;
   const d0 = S.d;
   S.d += v * dt;
@@ -235,6 +246,7 @@ function step(dt) {
         o.l = cl(o.l + (Math.random() < 0.5 ? -1 : 1), 0, 2);
       }
       o.x += (lx(o.l) - o.x) * Math.min(1, dt * 7);
+      o.y += (droneY(o) - o.y) * Math.min(1, dt * 7);
     }
     if ((o.k == 'sh' || o.k == 'chip') && S.mg > 0 && o.z - S.d < 13 && o.z > S.d - 1) {
       const q = Math.min(1, dt * 9);

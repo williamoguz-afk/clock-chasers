@@ -26,10 +26,39 @@ function give(o, quiet) {
   if (!quiet) {
     audio();
     sfx('fever');
-    toast('Kazandın: ' + rs(o));
+    odulGoster(o);
   }
   lab();
   redraw();
+}
+/* küçük ödül çipleri: simge ve sayı */
+const cip = (o, b = 18) =>
+  Object.keys(RN)
+    .filter((k) => o[k])
+    .map((k) => `<span title="${RN[k]}">${I(RI[k], b)}${nf(o[k])}</span>`)
+    .join('') + (o.noads ? `<span>${I('film', b)}Reklamsız</span>` : '');
+/* kazanılan ödül: ışık demeti, simgeler ve konfeti; dokunmayı engellemez, kendi kapanır */
+let ogT;
+function odulGoster(o) {
+  let e = $('odul');
+  if (!e) {
+    e = document.createElement('div');
+    e.id = 'odul';
+    e.setAttribute('role', 'status');
+    document.body.append(e);
+  }
+  const l = Object.keys(RN).filter((k) => o[k]),
+    ch = (o.ch || []).slice(0, 5),
+    rk = ['#ffcf52', '#ff5fb4', '#4fd4ff', '#4dffa0', '#b98bff'];
+  e.innerHTML =
+    `<div class="isk"></div>${calm ? '' : Array.from({ length: 34 }, (_, i) => `<i style="--x:${rnd(46, -46).toFixed(1)}vw;--y:${rnd(12, -40).toFixed(1)}vh;--d:${rnd(720, -720).toFixed(0)}deg;--g:${(i % 6) * 0.03}s;background:${rk[i % 5]}"></i>`).join('')}` +
+    `<b class="num">Kazandın</b><div class="og">${ch.map((i) => `<canvas data-o="${i}"></canvas>`).join('')}${ch.length > 1 ? '' : l.map((k) => `<div>${I(RI[k], l.length + ch.length > 2 ? 44 : 84)}</div>`).join('') || (ch.length ? '' : `<div>${I(o.noads ? 'film' : 'tac', 84)}</div>`)}</div><p>${rs(o)}</p>`;
+  e.querySelectorAll('[data-o]').forEach((c) => portrait(c, +c.dataset.o));
+  e.className = '';
+  void e.offsetWidth;
+  e.className = 'on';
+  clearTimeout(ogT);
+  ogT = setTimeout(() => (e.className = ''), 2300);
 }
 let adT;
 function ad(cb) {

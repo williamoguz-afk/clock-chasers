@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Clock Chasers</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-    <link rel="stylesheet" href="css/style.css?v=8" />
+    <link rel="stylesheet" href="css/style.css?v=10" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="ikon/192.png" />
     <link rel="apple-touch-icon" href="ikon/180.png" />
@@ -14,7 +14,7 @@
   <body>
     <canvas id="c3" aria-hidden="true"></canvas>
     <canvas id="c" aria-label="Oyun alanı"></canvas>
-    <svg id="renkler" width="0" height="0" aria-hidden="true"><defs><linearGradient id="iM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff5"/><stop offset="0.45" stop-color="#4dffa0"/><stop offset="1" stop-color="#0a9a63"/></linearGradient><linearGradient id="iG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset="0.45" stop-color="#ffcf52"/><stop offset="1" stop-color="#d9780f"/></linearGradient><linearGradient id="iB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafcff"/><stop offset="0.45" stop-color="#4fd4ff"/><stop offset="1" stop-color="#1467d8"/></linearGradient><linearGradient id="iP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5eaff"/><stop offset="0.45" stop-color="#b98bff"/><stop offset="1" stop-color="#6a35dd"/></linearGradient><linearGradient id="iR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3e6"/><stop offset="0.45" stop-color="#ff6275"/><stop offset="1" stop-color="#c3143a"/></linearGradient><linearGradient id="iW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d3e2ff"/><stop offset="1" stop-color="#7f95cf"/></linearGradient><linearGradient id="iK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34498f"/><stop offset="1" stop-color="#0a1236"/></linearGradient></defs></svg>
+    <svg id="renkler" width="0" height="0" aria-hidden="true"><defs><linearGradient id="iM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff5"/><stop offset="0.45" stop-color="#4dffa0"/><stop offset="1" stop-color="#0a9a63"/></linearGradient><linearGradient id="iG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset="0.45" stop-color="#ffcf52"/><stop offset="1" stop-color="#d9780f"/></linearGradient><linearGradient id="iB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafcff"/><stop offset="0.45" stop-color="#4fd4ff"/><stop offset="1" stop-color="#1467d8"/></linearGradient><linearGradient id="iP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5eaff"/><stop offset="0.45" stop-color="#b98bff"/><stop offset="1" stop-color="#6a35dd"/></linearGradient><linearGradient id="iR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3e6"/><stop offset="0.45" stop-color="#ff6275"/><stop offset="1" stop-color="#c3143a"/></linearGradient><linearGradient id="iW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d3e2ff"/><stop offset="1" stop-color="#7f95cf"/></linearGradient><linearGradient id="iK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34498f"/><stop offset="1" stop-color="#0a1236"/></linearGradient><radialGradient id="iH" cx=".35" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="iO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="0.4" stop-color="#ff9d2e"/><stop offset="1" stop-color="#c23a0a"/></linearGradient><linearGradient id="iN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9f0"/><stop offset="0.45" stop-color="#ff5fb4"/><stop offset="1" stop-color="#a3126e"/></linearGradient><linearGradient id="iE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".5" stop-color="#f5a623"/><stop offset="1" stop-color="#8a4604"/></linearGradient></defs></svg>
     <div id="menu" class="col">
       <div id="bar"></div>
       <h1 id="logo" aria-label="Clock Chasers">
@@ -154,32 +154,33 @@
     <div id="toast" role="status"></div>
     <div id="yuk"><b class="num">Hazırlanıyor</b><i></i></div>
 
-    <script src="js/araclar.js?v=8"></script>
-    <script src="js/ayarlar.js?v=8"></script>
-    <script src="js/veri.js?v=8"></script>
-    <script src="js/durum.js?v=8"></script>
-    <script src="js/parkur.js?v=8"></script>
-    <script src="js/gorevler.js?v=8"></script>
-    <script src="js/oynanis.js?v=8"></script>
-    <script src="js/akis.js?v=8"></script>
-    <script src="js/kontroller.js?v=8"></script>
-    <script src="js/ses.js?v=8"></script>
-    <script src="js/izdusum.js?v=8"></script>
-    <script src="js/cevre.js?v=8"></script>
-    <script src="js/nesneler.js?v=8"></script>
-    <script src="js/karakterler.js?v=8"></script>
-    <script src="js/avci.js?v=8"></script>
-    <script src="js/simgeler.js?v=8"></script>
-    <script src="js/oduller.js?v=8"></script>
-    <script src="js/ana-ekran.js?v=8"></script>
-    <script src="js/ekranlar.js?v=8"></script>
-    <script src="js/three-paket.js?v=8"></script>
-    <script src="js/uc-sahne.js?v=8"></script>
-    <script src="js/uc-karakter.js?v=8"></script>
-    <script src="js/uc-nesne.js?v=8"></script>
-    <script src="js/uygulama.js?v=8"></script>
-    <script src="js/sunucu-ayar.js?v=8"></script>
-    <script src="js/sunucu.js?v=8"></script>
-    <script src="js/dongu.js?v=8"></script>
+    <script src="js/araclar.js?v=10"></script>
+    <script src="js/ayarlar.js?v=10"></script>
+    <script src="js/veri.js?v=10"></script>
+    <script src="js/durum.js?v=10"></script>
+    <script src="js/parkur.js?v=10"></script>
+    <script src="js/gorevler.js?v=10"></script>
+    <script src="js/oynanis.js?v=10"></script>
+    <script src="js/akis.js?v=10"></script>
+    <script src="js/kontroller.js?v=10"></script>
+    <script src="js/ses.js?v=10"></script>
+    <script src="js/izdusum.js?v=10"></script>
+    <script src="js/cevre.js?v=10"></script>
+    <script src="js/nesneler.js?v=10"></script>
+    <script src="js/karakterler.js?v=10"></script>
+    <script src="js/avci.js?v=10"></script>
+    <script src="js/simgeler.js?v=10"></script>
+    <script src="js/oduller.js?v=10"></script>
+    <script src="js/ana-ekran.js?v=10"></script>
+    <script src="js/ekranlar.js?v=10"></script>
+    <script src="js/three-paket.js?v=10"></script>
+    <script src="js/uc-sahne.js?v=10"></script>
+    <script src="js/uc-karakter.js?v=10"></script>
+    <script src="js/uc-kadin.js?v=10"></script>
+    <script src="js/uc-nesne.js?v=10"></script>
+    <script src="js/uygulama.js?v=10"></script>
+    <script src="js/sunucu-ayar.js?v=10"></script>
+    <script src="js/sunucu.js?v=10"></script>
+    <script src="js/dongu.js?v=10"></script>
   </body>
 </html>

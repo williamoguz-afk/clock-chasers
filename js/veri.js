@@ -257,7 +257,23 @@ const CH = [
     glitch: 1,
     trail: [255, 70, 220],
   },
+  /* kadın karakterler: kad 1, sac = 3B saç modeli, h2 = saç ucu rengi (hs yalnız eski 2B çizim için) */
+  { n: 'Neon Koşucu', p: 4000, kad: 1, yeni: 1, top: [30, 36, 70], slv: [255, 70, 165], leg: [24, 28, 54], acc: [255, 90, 185], h: [70, 40, 34], h2: [255, 80, 170], hs: 'bun', sac: 'at', kolsuz: 1, band: [255, 90, 185], cizgi: 1, lines: 1, sk: [214, 156, 118], eye: [120, 80, 50] },
+  { n: 'DJ Pulsar', p: 22000, kad: 1, yeni: 1, top: [240, 242, 252], slv: [58, 44, 104], leg: [40, 34, 66], acc: C, h: [255, 104, 186], h2: [130, 80, 255], hs: 'long', sac: 'bob', hp: [120, 90, 255], ceket: [58, 44, 104], eq: 1, bot: [240, 242, 252], eye: [60, 190, 230], sk: [244, 200, 172] },
+  { n: 'Motokurye', p: 48000, kad: 1, yeni: 1, top: [232, 232, 238], slv: [150, 28, 38], leg: [30, 30, 40], acc: [255, 120, 60], h: [112, 44, 26], h2: [176, 84, 40], hs: 'long', sac: 'uzun', kask: [186, 30, 44], ceket: [150, 28, 38], deri: 1, gl: [28, 28, 36], bot: [28, 28, 36], eye: [70, 130, 70], sk: [246, 206, 178] },
+  { n: 'Hacker', p: 85000, kad: 1, yeni: 1, top: [36, 42, 52], leg: [28, 32, 40], acc: [80, 255, 150], h: [24, 34, 32], h2: [80, 255, 150], hs: 'messy', sac: 'kapus', kapus: 1, hood: [36, 42, 52], lens: 1, holo: 1, cizgi: 1, fermuar: 1, eye: [80, 200, 130], sk: [168, 112, 82] },
+  { n: 'Buz Patenci', p: 135000, kad: 1, yeni: 1, top: [92, 170, 236], slv: [226, 242, 255], leg: [206, 226, 246], acc: [150, 228, 255], h: [226, 214, 190], h2: [130, 210, 255], hs: 'bun', sac: 'orgu', kulak: 1, etek: [92, 170, 236], paten: 1, fermuar: 1, eye: [80, 160, 235], sk: [250, 214, 192] },
+  { n: 'Zaman Kraliçesi', iap: 1, kad: 1, yeni: 1, top: [250, 244, 230], leg: [250, 244, 230], acc: Y, h: [46, 26, 30], h2: [150, 84, 40], hs: 'long', sac: 'uzun', asil: 1, tac: 1, hale: 'saat', etek: [250, 244, 230], cape: [186, 26, 80], bilek: 1, bot: [250, 244, 230], eye: [235, 170, 50], sk: [198, 140, 104], dud: [186, 30, 66], trail: [255, 214, 120] },
+  { n: 'Ay Savaşçısı', iap: 1, kad: 1, yeni: 1, top: [46, 54, 104], leg: [38, 44, 86], acc: [176, 200, 255], h: [226, 228, 250], h2: [150, 140, 240], hs: 'long', sac: 'at', zirh: [206, 214, 238], hale: 'ay', kusak: [84, 96, 190], bot: [120, 130, 170], eye: [130, 150, 255], sk: [240, 206, 192], dud: [176, 90, 130], trail: [176, 200, 255] },
+  { n: 'Alev Dansçısı', iap: 1, kad: 1, yeni: 1, top: [150, 22, 30], leg: [70, 14, 28], acc: [255, 140, 44], h: [255, 110, 30], hs: 'messy', sac: 'uzun', sihir: 'alev', kolsuz: 1, bilek: 1, serpinti: [255, 110, 30], etek: [186, 30, 32], bot: [70, 14, 28], eye: [255, 150, 40], sk: [206, 146, 106], dud: [200, 40, 40], trail: [255, 120, 30] },
+  { n: 'Siber Samuray', iap: 1, kad: 1, yeni: 1, top: [30, 30, 42], leg: [30, 30, 42], acc: [0, 255, 214], h: [22, 22, 34], h2: [225, 34, 74], hs: 'bun', sac: 'topuz', zirh: [178, 26, 54], maske: [34, 36, 50], kilic: 1, kusak: [225, 34, 74], bot: [40, 40, 54], gl: [30, 30, 42], eye: [0, 235, 200], sk: [246, 208, 182], trail: [0, 255, 214] },
+  { n: 'Yıldız Gezgini', iap: 1, kad: 1, yeni: 1, top: [240, 242, 252], leg: [240, 242, 252], acc: [178, 120, 255], h: [70, 50, 170], hs: 'long', sac: 'uzun', sihir: 'yildiz', yaka: 1, canta: [226, 230, 246], roket: 1, gezegen: 1, gl: [96, 64, 190], bot: [96, 64, 190], eye: [255, 196, 90], sk: [150, 100, 76], dud: [170, 70, 110], trail: [178, 130, 255] },
 ];
+/* gezinme sırası: krediyle açılanlar fiyatına göre, sonra takvim karakteri, en sonda özel olanlar */
+const SIRA = CH.map((_, i) => i).sort((a, b) => {
+  const k = (c) => (c.iap ? 3e6 + (c.kad ? 0 : 1) : c.p < 0 ? 2e6 : c.p);
+  return k(CH[a]) - k(CH[b]) || a - b;
+});
 const BI = [
   {
     t: 'm',

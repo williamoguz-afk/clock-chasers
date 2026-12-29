@@ -143,12 +143,12 @@ $('go').onclick = () => {
   }
 };
 $('pL').onclick = () => {
-  sv.who = (sv.who + 19) % 20;
+  sv.who = SIRA[(SIRA.indexOf(sv.who) + CH.length - 1) % CH.length];
   save();
   lab();
 };
 $('pR').onclick = () => {
-  sv.who = (sv.who + 1) % 20;
+  sv.who = SIRA[(SIRA.indexOf(sv.who) + 1) % CH.length];
   save();
   lab();
 };

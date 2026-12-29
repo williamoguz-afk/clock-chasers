@@ -1,41 +1,62 @@
 /* ---------- kare ---------- */
 let ucKirli = true;
 /* havada beliren yazılar */
-function yazilar(u) {
-  for (const f of floats) {
-    const p = uc.ok ? ucP(f.x * 0.7, 2.75 + f.a * 1.7, 0) : P(f.x * 0.7, 2.9 + f.a * 1.9, CB),
-      k = f.a < 0.12 ? (f.a / 0.12) * 1.25 : 1.25 - cl((f.a - 0.12) / 0.1) * 0.25;
-    let px = H * (uc.ok ? 0.05 : 0.062) * f.k * k;
-    g.font = `800 ${px}px ${FN}`;
-    const w = g.measureText(f.s).width;
-    if (w > u * 0.9) {
-      px *= (u * 0.9) / w;
-      g.font = `800 ${px}px ${FN}`;
-    }
-    const hw = Math.min(w, u * 0.9) / 2 + 8,
-      x = cl(p[0], hw, W - hw);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.globalAlpha = cl((1.1 - f.a) * 3);
-    g.lineWidth = px * 0.16;
-    g.lineJoin = 'round';
-    g.save();
-    g.translate(x, p[1]);
-    g.transform(1, 0, -0.14, 1, 0, 0);
-    g.shadowColor = rgb(f.c);
-    g.shadowBlur = px * 0.55;
-    g.strokeStyle = rgb(mix(f.c, [4, 8, 24], 0.78), 0.9);
-    g.strokeText(f.s, 0, 0);
-    g.shadowBlur = 0;
-    const q = g.createLinearGradient(0, -px * 0.4, 0, px * 0.42);
-    q.addColorStop(0, '#fff');
-    q.addColorStop(0.45, rgb(mix(f.c, [255, 255, 255], 0.55)));
-    q.addColorStop(1, rgb(f.c));
-    g.fillStyle = q;
-    g.fillText(f.s, 0, 0);
-    g.restore();
-    g.globalAlpha = 1;
+/* yazı bir kez hazırlanır, sonra resim olarak basılır: parlama efekti her karede hesaplanmaz */
+const yzC = new Map();
+function yaziResmi(f) {
+  const k = f.s + f.c;
+  let c = yzC.get(k);
+  if (c) return c;
+  const px = 64,
+    x = document.createElement('canvas'),
+    q = x.getContext('2d'),
+    ft = `800 ${px}px ${FN}`;
+  q.font = ft;
+  c = { x, w: q.measureText(f.s).width / px };
+  x.width = Math.ceil((c.w + 1.2) * px);
+  x.height = px * 2;
+  q.font = ft;
+  q.textAlign = 'center';
+  q.textBaseline = 'middle';
+  q.lineJoin = 'round';
+  q.lineWidth = px * 0.16;
+  q.setTransform(1, 0, -0.14, 1, x.width / 2, px);
+  if (!f.sh) {
+    q.shadowColor = rgb(f.c);
+    q.shadowBlur = px * 0.4;
   }
+  q.strokeStyle = rgb(mix(f.c, [4, 8, 24], 0.78), 0.9);
+  q.strokeText(f.s, 0, 0);
+  q.shadowBlur = 0;
+  const d = q.createLinearGradient(0, -px * 0.4, 0, px * 0.42);
+  d.addColorStop(0, '#fff');
+  d.addColorStop(0.45, rgb(mix(f.c, [255, 255, 255], 0.55)));
+  d.addColorStop(1, rgb(f.c));
+  q.fillStyle = d;
+  q.fillText(f.s, 0, 0);
+  if (yzC.size > 60) yzC.delete(yzC.keys().next().value);
+  yzC.set(k, c);
+  return c;
+}
+function yazilar(u) {
+  /* yeniden eskiye: her yeni yazı eskileri bir satır yukarı iter, üst üste binmezler */
+  let ust = 1e9;
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i],
+      p = uc.ok ? ucP(f.x * 0.7, 2.75 + f.a * 1.7, 0) : P(f.x * 0.7, 2.9 + f.a * 1.9, CB),
+      k = f.a < 0.12 ? (f.a / 0.12) * 1.25 : 1.25 - cl((f.a - 0.12) / 0.1) * 0.25,
+      r = yaziResmi(f),
+      px = Math.min(H * (uc.ok ? 0.05 : 0.062) * f.k * k, (u * 0.9) / r.w);
+    if (px < 1) continue;
+    const hw = (r.w * px) / 2 + 8,
+      x = cl(p[0], hw, W - hw),
+      y = f.sh ? p[1] + H * 0.045 : Math.min(p[1], ust),
+      o = px / 64;
+    if (!f.sh) ust = y - px * 1.15;
+    g.globalAlpha = cl((1.1 - f.a) * 3);
+    g.drawImage(r.x, x - (r.x.width * o) / 2, y - (r.x.height * o) / 2, r.x.width * o, r.x.height * o);
+  }
+  g.globalAlpha = 1;
 }
 function draw() {
   if (uc.ok) {

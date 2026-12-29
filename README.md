@@ -35,7 +35,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 | --- | --- |
 | `js/araclar.js` | Kısa yardımcı fonksiyonlar |
 | `js/ayarlar.js` | Kayıt (localStorage) ve varsayılan denge değerleri |
-| `js/veri.js` | 20 karakter, 4 ortam, yükseltme süreleri |
+| `js/veri.js` | 30 karakter (`kad: 1` kadın, `SIRA` gezinme sırası), 4 ortam, yükseltme süreleri |
 | `js/durum.js` | Bir koşunun durumu (`S`) ve sıfırlanması |
 | `js/parkur.js` | Engel ve kapı üretimi, hız, süre akışı |
 | `js/gorevler.js` | Görevler ve kredi çarpanı |
@@ -54,7 +54,8 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 | `js/ekranlar.js` | Mağaza, görev, takvim, çark, Zaman İzi, ayarlar |
 | `js/three-paket.js` | three.js 3B kütüphanesi (MIT), hazır paket, elle değiştirme |
 | `js/uc-sahne.js` | 3B motor: gökyüzü, şehir, ıslak yol, bitkiler, panolar, renk ayarı. Ortam renkleri `UCB` |
-| `js/uc-karakter.js` | 20 karakterin 3B modeli, duruşlar, Zaman Avcısı, mağaza resimleri |
+| `js/uc-karakter.js` | Ortak iskelet, duruşlar, Zaman Avcısı, mağaza resimleri ve dönen vitrin |
+| `js/uc-kadin.js` | Kadın karakterlerin 3B modeli: vücut, yüz, sallanan saç, kıyafet |
 | `js/uc-nesne.js` | 3B engeller, kapılar, parçalar, tünel, kamera |
 | `yazi/` | Yazı tipleri: Chakra Petch ve Exo 2 (açık lisans) |
 | `js/uygulama.js`, `manifest.json`, `ikon/` | Telefona kurulum. Oyun internetle açılır |

@@ -14,7 +14,7 @@ function rowOf(z, hard) {
     .forEach((l, i) => add(i == 0 && Math.random() < 0.45 ? 'red' : ob(), l, z));
 }
 /* engel araları, saniye: ard arda sıralar, iki bölüm arası (başta, uzakta) */
-const ARA = { sira: 1.15, bas: 1.55, son: 1.2 };
+const ARA = { sira: 1.15, bas: 1.4, son: 1.2 };
 function gen() {
   while (S.nz < S.d + 150) {
     const z = S.nz,
@@ -35,8 +35,8 @@ function gen() {
         k = ['shards', 'rows', 'gamble', 'tax', 'drone', 'arc'][
           [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5][ri(13)]
         ];
-        /* saat temalı hareketli engeller: dişli 300 m, sarkaç 550 m sonrasında, mesafeyle sıklaşır ve hızlanır */
-        if (S.d > 150 && Math.random() < 0.18 + 0.17 * h) k = S.d > 400 && Math.random() < 0.5 ? 'sarkac' : 'disli';
+        /* saat temalı hareketli engeller: dişli 60 m, sarkaç 200 m sonrasında, mesafeyle sıklaşır ve hızlanır */
+        if (S.d > 60 && Math.random() < 0.2 + 0.16 * h) k = S.d > 200 && Math.random() < 0.5 ? 'sarkac' : 'disli';
       } while (k == S.last);
     S.last = k;
     const L = shuf([0, 1, 2]);
@@ -88,12 +88,12 @@ function gen() {
     if (k == 'disli' || k == 'sarkac') {
       const n = 1 + (Math.random() < h ? 1 : 0) + (Math.random() < h - 0.5 ? 1 : 0);
       for (let i = 0; i < n; i++) {
-        const q = shuf([0, 1, 2]),
+        /* hareketli engel iki komşu şeritte gezer, üçüncüde sabit engel durur: iç içe geçmezler */
+        const sol = Math.random() < 0.5 ? 0 : 1,
           a = (k == 'disli') == (i % 2 == 0) ? 'dis' : 'sar',
           zz = z + v * 0.3 + i * st * 1.1;
-        add(a, q[0], zz, { yon: Math.random() < 0.5 ? -1 : 1, hiz: 0.1 + 0.08 * h });
-        add(a == 'dis' ? 'high' : 'low', q[1], zz);
-        if (Math.random() < 0.35 + h) add(Math.random() < 0.6 ? 'red' : ob(), q[2], zz);
+        add(a, sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: 0.14 + 0.1 * h });
+        add(Math.random() < 0.3 + 0.4 * h ? 'red' : a == 'dis' ? 'high' : 'low', sol ? 0 : 2, zz);
       }
       len = v * 0.3 + (n - 1) * st * 1.1;
     }
@@ -106,11 +106,11 @@ function gen() {
     }
     S.nz += len + v * lerp(ARA.bas, ARA.son, h);
     if (S.nz > S.nc) {
-      add('chip', ri(3), S.nz - v * 0.5);
+      add('chip', ri(3), S.nz - v * 0.65);
       S.nc = S.nz + rnd(2700, 3300);
     }
     if (S.nz > S.nm) {
-      add('mag', ri(3), S.nz - v * 0.5);
+      add('mag', ri(3), S.nz - v * 0.65);
       S.nm = S.nz + rnd(600, 900);
     }
   }
@@ -146,9 +146,15 @@ function dizi() {
     S.cn--;
   }
 }
-/* dişli ve sarkaç yolu enine gezer, oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
-const enine = (o) => LW * Math.sin(Math.asin(o.l - 1) + o.yon * (o.z - S.d) * (o.hiz || 0.1));
-/* hız 1.900 m'ye kadar çabuk, sonra 6.500 m'ye kadar yavaş yavaş artar */
-const vel = () => ((12 + Math.min(12, S.d / 160) + cl((S.d - 1920) / 4600) * 6) * sv.cfg.speed) / 100;
+/* dişli ve sarkaç iki komşu şerit arasında gezer (sol: soldaki şerit), oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
+const enine = (o) => {
+  const s = o.sol ?? Math.min(o.l, 1);
+  return LW * (s - 0.5 + (o.l == s ? -0.5 : 0.5) * Math.cos(o.yon * Math.max(0, o.z - S.d) * (o.hiz || 0.14)));
+};
+/* koşu hızlı başlar, 1.900 m'ye kadar çabuk, sonra 6.500 m'ye kadar yavaş yavaş artar; öğretici koşu 13'ten başlayıp ısınır */
+const vel = () => {
+  const v = 19 + Math.min(6, S.d / 320) + cl((S.d - 1920) / 4600) * 6;
+  return ((S.ogr ? Math.min(v, 13 + Math.max(0, S.d - 128) / 12) : v) * sv.cfg.speed) / 100;
+};
 /* süre 1.700 m'ye kadar eskisi gibi hızlanır, sonra daha yavaş hızlanır: iyi oyuncunun koşusunu saat değil hataları bitirir */
 const drain = () => ((1 + cl((S.d - 200) / 1500) * 1.5 + Math.max(0, S.d - 1700) / 4000) * sv.cfg.drain) / 100;
