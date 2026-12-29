@@ -1,8 +1,8 @@
 /* ---------- kayıt ---------- */
 const DEF = { start: 60, hit: 15, speed: 100, drain: 100 },
   KEY = 'zaman-kosusu';
-/* yoldaki zaman parçaları: verdiği süre, verdiği kredi, aşırı yüklenme için gereken adet */
-const PAR = { sn: 0.2, kr: 0.2, asiri: 150 },
+/* yoldaki zaman parçaları: verdiği süre, verdiği kredi, aşırı yüklenme için gereken adet, aralarındaki metre */
+const PAR = { sn: 0.3, kr: 0.3, asiri: 90, ara: 4.2 },
   MAXMUL = 10;
 const NEW = () => ({
   cr: 0,
@@ -33,6 +33,7 @@ const NEW = () => ({
   ads: 0,
   pk: [],
   v2: 1,
+  gn: { d: 0, p: [0, 0, 0], b: 0 },
 });
 let sv = NEW();
 try {

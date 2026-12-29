@@ -40,7 +40,7 @@ function lab() {
   };
   $('who').innerHTML =
     c.n +
-    `<span>${own ? (c.iap ? 'Özel, +%10 kredi' : 'Hazır') : c.iap ? 'Özel karakter, +%10 kredi' : c.p < 0 ? '30 gün girişle açılır' : nf(c.p) + ' kredi'}</span>`;
+    `<span>${own ? (c.iap ? 'Özel, +%10 kredi' : 'Hazır') : c.iap ? (sv.who == SOV ? 'x' + MAXMUL + ' çarpanda bedava, +%10 kredi' : 'Özel karakter, +%10 kredi') : c.p < 0 ? '30 gün girişle açılır' : nf(c.p) + ' kredi'}</span>`;
   go.textContent = own
     ? 'Koş'
     : c.iap

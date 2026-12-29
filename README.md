@@ -52,6 +52,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 | `js/oduller.js` | Ödül verme, reklam ve satın alma yer tutucuları |
 | `js/ana-ekran.js` | Ana ekran |
 | `js/ekranlar.js` | Mağaza, görev, takvim, çark, Zaman İzi, ayarlar |
+| `js/uygulama.js`, `manifest.json`, `sw.js`, `ikon/` | Telefona kurulum ve internetsiz çalışma. Yeni dosya eklersen `sw.js` listesine de ekle |
 | `js/sunucu-ayar.js` | Sunucu adresi ve herkese açık anahtar. Boşken giriş, davet ve lig görünmez |
 | `js/sunucu.js` | Google / Apple girişi, takma ad, davet, arkadaş ligi |
 | `sunucu/kurulum.sql` | Supabase tabloları ve kuralları |
@@ -66,7 +67,8 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - **Yoldaki zaman parçaları:** `ayarlar.js` içinde `PAR` (süre, kredi, aşırı yüklenme adedi), sıklığı `parkur.js` içinde `dizi()`
 - **Kredi çarpanı sınırı:** `ayarlar.js` içinde `MAXMUL`
 - **Karakter adı, fiyatı, rengi:** `veri.js` içinde `CH`
-- **Görevler:** `gorevler.js` içinde `TK`
+- **Görevler:** `gorevler.js` içinde `TK`, günlük görevler `GH`, ödülleri `GO`
+- **Dişli ve sarkaç:** `parkur.js` içinde `gen()` (sıklık) ve `enine()` (hareket)
 - **Paketler, çark oranları, takvim ödülleri:** `ekranlar.js` içinde `PK`, `WH`, `D30`
 
 ### Kısa değişken adları
@@ -90,11 +92,11 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - Gerçek reklam ve ödeme. `oduller.js` içindeki `ad()` kısa bir bekleme, `pay()` ücretsiz deneme.
 - Dünya ve ülke sıralaması. Arkadaş ligi var, imkânsız rekorları sunucu reddeder ama bu hileyi tamamen önlemez.
 - Güvenli kayıt. İlerleme tarayıcıda durur, oyuncu değiştirebilir.
-- Ayarlar'daki test araçları yayından önce kaldırılmalı.
+- **EN SON YAPILACAK:** Ayarlar'daki test araçları (100.000 kredi, takvim ilerletme) ve denge ayarları yayından önce kaldırılacak. Şimdilik deneme için duruyor.
 
 ## Tasarımda açık kalan sorular
 
 1. Çözüldü: kredi çarpanı x30 yerine en fazla x10.
-2. Sonsuzluk Şövalyesi'nin satıldığı bir paket yok.
-3. Mıknatısın nasıl kazanılacağı yazmıyor, şimdilik koşuda 10 saniyeye alınıyor.
-4. Solucan Deliği mesafeyi bir anda artırıyor, hız / mesafe kontrolü bunu hesaba katmalı.
+2. Çözüldü: Sonsuzluk Şövalyesi x10 çarpana ulaşınca bedava açılır, mağazada da paketi var.
+3. Çözüldü: mıknatıs yolda bedava çıkar, düğmeyle 10 saniyeye de açılır.
+4. Çözüldü: sunucudaki hız / mesafe sınırı Solucan Deliği'ni hesaba katar.

@@ -82,6 +82,8 @@ function kosuKaydet() {
     sv.runs.sort((a, b) => b.m - a.m);
     sv.runs.length = Math.min(10, sv.runs.length);
     sv.n++;
+    ev('kosu');
+    ev('yol', m);
   }
   save();
 }

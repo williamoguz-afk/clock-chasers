@@ -33,6 +33,8 @@ function gen() {
         k = ['shards', 'rows', 'gamble', 'tax', 'drone', 'arc'][
           [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5][ri(13)]
         ];
+        /* saat temalı hareketli engeller: dişli 300 m, sarkaç 600 m sonrasında */
+        if (S.d > 250 && Math.random() < 0.2) k = S.d > 550 && Math.random() < 0.5 ? 'sarkac' : 'disli';
       } while (k == S.last);
     S.last = k;
     const L = shuf([0, 1, 2]);
@@ -80,6 +82,12 @@ function gen() {
       if (!S.o.some((o) => o.k == 'dr')) add('dr', L[0], z + 10, { y: 1.3, ht: 0 });
       len = v * 0.3;
     }
+    if (k == 'disli' || k == 'sarkac') {
+      add(k == 'disli' ? 'dis' : 'sar', L[0], z + v * 0.3, { yon: Math.random() < 0.5 ? -1 : 1 });
+      add(k == 'disli' ? 'high' : 'low', L[1], z + v * 0.3);
+      if (h > 0.5) add('red', L[2], z + v * 0.3);
+      len = v * 0.3;
+    }
     if (k == 'arc') {
       const zz = z + v * 0.36;
       add('low', L[0], zz);
@@ -92,6 +100,10 @@ function gen() {
       add('chip', ri(3), S.nz - v * 0.5);
       S.nc = S.nz + rnd(2700, 3300);
     }
+    if (S.nz > S.nm) {
+      add('mag', ri(3), S.nz - v * 0.5);
+      S.nm = S.nz + rnd(600, 900);
+    }
   }
   dizi();
 }
@@ -102,7 +114,7 @@ function dizi() {
       S.o.some(
         (o) =>
           o.l == l &&
-          (o.k == 'red' || o.k == 'q' || o.k == 'worm' || o.k == 'tax') &&
+          (o.k == 'red' || o.k == 'q' || o.k == 'worm' || o.k == 'tax' || o.k == 'dis' || o.k == 'sar') &&
           z > o.z - 4 &&
           z < o.z + (o.len || 0) + 2,
       );
@@ -112,7 +124,7 @@ function dizi() {
       const b = shuf([0, 1, 2]).filter((l) => Math.abs(l - S.cl) < 2 && !dolu(l, S.cz));
       if (!b.length) continue;
       S.cl = b[0];
-      S.cn = 8 + ri(9);
+      S.cn = 6 + ri(6);
     }
     if (dolu(S.cl, S.cz)) {
       S.cn = 0;
@@ -121,9 +133,11 @@ function dizi() {
     const e = S.o.find((o) => o.k == 'low' && o.l == S.cl && Math.abs(o.z - S.cz) < v * 0.36),
       u = e ? (e.z - S.cz) / (v * 0.36) : 1;
     add('sh', S.cl, S.cz, { y: 0.9 + 1.6 * (1 - u * u) });
-    S.cz += 2.5;
+    S.cz += PAR.ara;
     S.cn--;
   }
 }
+/* dişli ve sarkaç yolu enine gezer, oyuncu yanlarına vardığında tam o.l şeridinde olurlar */
+const enine = (o) => LW * Math.sin(Math.asin(o.l - 1) + o.yon * (o.z - S.d) * 0.1);
 const vel = () => ((12 + Math.min(12, S.d / 160)) * sv.cfg.speed) / 100;
 const drain = () => ((1 + Math.max(0, S.d - 200) / 1000) * sv.cfg.drain) / 100;

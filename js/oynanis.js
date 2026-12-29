@@ -98,11 +98,12 @@ function combo() {
 }
 function touch(o) {
   if (Math.abs(S.x - o.x) >= LW * 0.55) return;
-  if (o.k == 'low' && S.y < 0.72) hurt(o);
-  if (o.k == 'high' && !(S.sl > 0 && S.y < 0.4)) hurt(o);
+  if ((o.k == 'low' || o.k == 'dis') && S.y < 0.72) hurt(o);
+  if ((o.k == 'high' || o.k == 'sar') && !(S.sl > 0 && S.y < 0.4)) hurt(o);
   if (o.k == 'red') hurt(o);
   if (o.k == 'green') {
     gain(10);
+    ev('gate');
     S.gk++;
     o.dead = 1;
     burst(o.x, 1.5, o.z, G, 22);
@@ -233,11 +234,12 @@ function step(dt) {
       o.x += (S.x - o.x) * q;
       o.y += (S.y + 0.9 - o.y) * q;
     }
+    if (o.k == 'dis' || o.k == 'sar') o.x = enine(o);
     if (o.dead) continue;
-    if (o.k == 'sh' || o.k == 'chip') {
+    if (o.k == 'sh' || o.k == 'chip' || o.k == 'mag') {
       if (Math.abs(o.z - S.d) < 0.9 && Math.abs(o.x - S.x) < 1.05 && Math.abs(o.y - 0.9 - S.y) < 1.15) {
         o.dead = 1;
-        burst(o.x, o.y, o.z, o.k == 'sh' ? G : C, o.k == 'sh' ? 5 : 24);
+        burst(o.x, o.y, o.z, o.k == 'sh' ? G : o.k == 'mag' ? R : C, o.k == 'sh' ? 5 : 24);
         if (o.k == 'sh') {
           S.t += PAR.sn;
           S.cr += PAR.kr;
@@ -249,6 +251,12 @@ function step(dt) {
           floats.push({ s: '+' + tp.toFixed(1).replace('.', ','), c: G, k: 0.7, a: 0, x: S.x, sh: tp });
           sfx('sh');
           combo();
+        } else if (o.k == 'mag') {
+          S.mg = MAGT[sv.up.m - 1];
+          pop('Mıknatıs!', C, 1.1);
+          ev('mag');
+          sfx('gate');
+          buzz(40);
         } else {
           sv.chip++;
           save();

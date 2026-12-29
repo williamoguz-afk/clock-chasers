@@ -20,12 +20,14 @@ const on = (id, f) => {
   const e = $(id);
   if (e) e.onclick = f;
 };
+const geceye = () => 864e5 - ((Date.now() - new Date().getTimezoneOffset() * 6e4) % 864e5);
 const PK = [
   ['Hoş Geldin paketi', '119,90', { ch: [2], cr: 25000, chip: 25, sh: 10, noads: 1 }, 'cart'],
   ['Reklamları Kaldır', '59,90', { noads: 1, chip: 15, sh: 20 }, 'film'],
   ['Zaman Lordu Seti', '119,90', { ch: [15], cr: 25000, chip: 15, sh: 10, fz: 5 }, 'glass'],
   ['Kronos Avcısı Paketi', '89,90', { ch: [16], cr: 15000, chip: 10, sh: 8, cap: 3 }, 'man'],
   ['Kuantum ve Glitch İkilisi', '169,90', { ch: [17, 19], cr: 40000, chip: 25, sh: 15 }, 'man'],
+  ['Sonsuzluk Şövalyesi Seti', '119,90', { ch: [18], cr: 25000, chip: 15, sh: 10 }, 'man'],
   ['Acil Kurtarma', '29,90', { chip: 10, sh: 5 }, 'shield'],
   ['Orta Çip Paketi', '79,90', { chip: 50 }, 'bolt'],
   ['Büyük Çip Paketi', '199,90', { chip: 150 }, 'bolt'],
@@ -150,8 +152,21 @@ const SC = {
   task() {
     const q = tasks(),
       c = SKIP[sv.ts.g % 3];
+    const gl = gunluk();
     $('sb').innerHTML =
-      `<p>Üç görevi bitir, kredi çarpanın x${mul()} yerine x${Math.min(MAXMUL, mul() + 1)} olsun. En fazla x${MAXMUL}.</p>` +
+      `<h3>Bugünün görevleri</h3><p>Üçünü de bitirene +1 Kronos Çipi. ${hm(geceye())} sonra yenilenir.</p>` +
+      gl
+        .map((t, i) => {
+          const p = sv.gn.p[i];
+          return it(
+            'cal',
+            nf(t[1]) + ' ' + t[2],
+            nf(p) + ' / ' + nf(t[1]),
+            `<button class="pr f" disabled>${p >= t[1] ? 'Tamam' : '+' + nf(GO[i])}</button>`,
+          ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
+        })
+        .join('') +
+      `<h3>Çarpan görevleri</h3><p>Üç görevi bitir, kredi çarpanın x${mul()} yerine x${Math.min(MAXMUL, mul() + 1)} olsun. En fazla x${MAXMUL}.${sv.own.includes(SOV) ? '' : ` x${MAXMUL} olunca Sonsuzluk Şövalyesi bedava açılır.`}</p>` +
       q
         .map((t, i) => {
           const p = sv.ts.p[i],
@@ -292,7 +307,7 @@ const SC = {
   },
   wheel() {
     $('sb').innerHTML =
-      `<canvas id="wheel" width="660" height="690"></canvas><button class="go ${wheelFree() ? '' : 'ad'}" id="spin">${wheelFree() ? 'Ücretsiz çevir' : 'Reklam izle ve çevir'}</button><p style="text-align:center">${wheelFree() ? 'Günde bir kez ücretsiz.' : 'Sonraki ücretsiz hakka ' + hm(864e5 - ((Date.now() - new Date().getTimezoneOffset() * 6e4) % 864e5)) + ' var.'}</p><div class="odds">${WH.map((w) => `<span>${rs(w[0])}</span><span>%${w[1]}</span>`).join('')}</div>`;
+      `<canvas id="wheel" width="660" height="690"></canvas><button class="go ${wheelFree() ? '' : 'ad'}" id="spin">${wheelFree() ? 'Ücretsiz çevir' : 'Reklam izle ve çevir'}</button><p style="text-align:center">${wheelFree() ? 'Günde bir kez ücretsiz.' : 'Sonraki ücretsiz hakka ' + hm(geceye()) + ' var.'}</p><div class="odds">${WH.map((w) => `<span>${rs(w[0])}</span><span>%${w[1]}</span>`).join('')}</div>`;
     drawWheel();
     on('spin', () => {
       if (wait) return;
@@ -307,6 +322,7 @@ const SC = {
     $('sb').innerHTML =
       `<div class="two"><button class="sec" id="oSnd">Ses: ${sv.snd ? 'açık' : 'kapalı'}</button><button class="sec" id="oTut">Öğretici: ${sv.tut ? 'açık' : 'kapalı'}</button></div>` +
       hesapHtml() +
+      kurHtml() +
       `<h3>Denge ayarları</h3>${sunVar() ? '<p>Bu değerleri değiştirirsen koşuların arkadaş ligine girmez.</p>' : ''}` +
       SL.map(
         ([k, n, a, b, s, u]) =>
@@ -322,6 +338,7 @@ const SC = {
         }),
     );
     hesapBagla();
+    on('kur', kur);
     on('oSnd', () => {
       sv.snd = sv.snd ? 0 : 1;
       save();

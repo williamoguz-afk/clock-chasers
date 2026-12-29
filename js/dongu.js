@@ -185,6 +185,11 @@ function hud() {
     S.fz > 0 ? Math.ceil(S.fz) + ' sn' : sv.fz + ' adet',
     (v) => ($('bF').querySelector('em').textContent = v),
   );
+  put(
+    'nmg',
+    S.mg > 0 ? Math.ceil(S.mg) + ' sn' : '−10 sn',
+    (v) => ($('bM').querySelector('em').textContent = v),
+  );
   put('as', S.sh > 0, (v) => $('bS').classList.toggle('act', v));
   put('af', S.fz > 0, (v) => $('bF').classList.toggle('act', v));
   put('am', S.mg > 0, (v) => $('bM').classList.toggle('act', v));

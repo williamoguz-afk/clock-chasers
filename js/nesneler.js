@@ -31,6 +31,42 @@ function gate(o, z, c, s, sub) {
     );
   if (sub) txt(sub, o.x, 0.75, z, 0.5, '#fff', rgb(mix(c, [0, 0, 0], 0.72)));
 }
+/* hareketli engelin geçiş anında duracağı şerit yolda kırmızı yanar */
+function hedef(o, z) {
+  if (z > 3 && z < 62) flat(lx(o.l) - 0.92, lx(o.l) + 0.92, 0.015, Math.max(1, z - 7), z, rgb(R, 0.22 + 0.12 * Math.sin(T * 14)));
+}
+function carkDis(s, c, ic) {
+  const n = 10;
+  g.fillStyle = c;
+  g.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2,
+      w = Math.PI / n;
+    for (const [d, r] of [
+      [-0.95, 0.78],
+      [-0.5, 1.02],
+      [0.5, 1.02],
+      [0.95, 0.78],
+    ])
+      g.lineTo(Math.cos(a + d * w) * r * s, Math.sin(a + d * w) * r * s);
+  }
+  g.closePath();
+  g.fill();
+  g.lineWidth = s * 0.09;
+  g.lineJoin = 'round';
+  g.strokeStyle = ic;
+  g.stroke();
+  g.fillStyle = ic;
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    g.beginPath();
+    g.arc(Math.cos(a) * 0.47 * s, Math.sin(a) * 0.47 * s, 0.17 * s, 0, 7);
+    g.fill();
+  }
+  g.beginPath();
+  g.arc(0, 0, 0.17 * s, 0, 7);
+  g.fill();
+}
 const D = {
   low(o, z) {
     refl(o, z, R);
@@ -107,13 +143,10 @@ const D = {
   },
   sh(o, z) {
     const p = P(o.x, o.y, z),
-      s = p[2] * 0.42,
-      w = s * 0.72 * (0.35 + 0.65 * Math.abs(Math.cos(T * 3 + o.r)));
-    if (s < 2) return;
-    g.fillStyle = rgb(G, 0.16);
-    g.beginPath();
-    g.arc(p[0], p[1], s * 1.35, 0, 7);
-    g.fill();
+      /* uzakta küçülür: dizideki parçalar ekranda üst üste binmez */
+      s = p[2] * Math.min(0.36, (1.65 * PAR.ara) / (z + PAR.ara)),
+      w = s * 0.72 * (0.45 + 0.55 * Math.abs(Math.cos(T * 3)));
+    if (s < 1.5) return;
     g.fillStyle = rgb([150, 255, 215]);
     g.beginPath();
     g.moveTo(p[0] - w, p[1] - s);
@@ -130,6 +163,75 @@ const D = {
     g.fillStyle = '#fff';
     g.fillRect(p[0] - w * 1.15, p[1] - s * 1.12, w * 2.3, s * 0.24);
     g.fillRect(p[0] - w * 1.15, p[1] + s * 0.9, w * 2.3, s * 0.24);
+  },
+  dis(o, z) {
+    hedef(o, z);
+    refl(o, z, R, 0.6);
+    const p = P(o.x, 0.8, z),
+      s = p[2] * 0.8;
+    if (s < 2) return;
+    g.save();
+    g.translate(p[0], p[1]);
+    g.rotate(o.x / 0.8);
+    carkDis(s, fog([255, 205, 100], z), fog([110, 30, 40], z));
+    g.restore();
+  },
+  sar(o, z) {
+    hedef(o, z);
+    const t = 6.4,
+      k = fog([150, 104, 52], z);
+    box(-3.35, -3.1, 0, t, z, z + 0.25, [92, 60, 34]);
+    box(3.1, 3.35, 0, t, z, z + 0.25, [92, 60, 34]);
+    face(-3.35, 3.35, t - 0.3, t + 0.1, z, k);
+    const a = P(0, t, z),
+      b = P(o.x, 1.5, z),
+      s = b[2];
+    line(a, b, 0.16 * s, fog([226, 170, 80], z));
+    if (s < 3) return;
+    const c = (r, f) => {
+      g.fillStyle = f;
+      g.beginPath();
+      g.arc(b[0], b[1], r * s, 0, 7);
+      g.fill();
+    };
+    c(1.05, rgb(R, 0.25));
+    c(0.82, fog([255, 90, 90], z));
+    c(0.7, fog([226, 170, 80], z));
+    c(0.5, fog([255, 236, 200], z));
+    g.lineCap = 'round';
+    line(b, [b[0], b[1] - 0.36 * s], 0.09 * s, '#3a1c14');
+    line(b, [b[0] + Math.cos(T * 5) * 0.26 * s, b[1] + Math.sin(T * 5) * 0.26 * s], 0.07 * s, '#3a1c14');
+  },
+  mag(o, z) {
+    const p = P(o.x, o.y + 0.2 + Math.sin(T * 4 + o.r) * 0.12, z),
+      s = p[2] * 0.55;
+    if (s < 2) return;
+    g.fillStyle = rgb(R, 0.22);
+    g.beginPath();
+    g.arc(p[0], p[1], s * 1.5, 0, 7);
+    g.fill();
+    g.save();
+    g.translate(p[0], p[1]);
+    g.rotate(Math.sin(T * 2.4 + o.r) * 0.25);
+    g.scale(s, s);
+    g.lineCap = 'butt';
+    for (const [w, c] of [
+      [0.78, '#fff'],
+      [0.56, '#ff4a5c'],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      g.beginPath();
+      g.moveTo(-0.6, -0.9);
+      g.lineTo(-0.6, 0.15);
+      g.arc(0, 0.15, 0.6, Math.PI, 0, true);
+      g.lineTo(0.6, -0.9);
+      g.stroke();
+    }
+    g.fillStyle = '#fff';
+    g.fillRect(-0.88, -0.98, 0.56, 0.4);
+    g.fillRect(0.32, -0.98, 0.56, 0.4);
+    g.restore();
   },
   chip(o, z) {
     const p = P(o.x, o.y + 0.15, z),
