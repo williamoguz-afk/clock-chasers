@@ -2,7 +2,7 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Time Rush</title>
+    <title>Clock Chasers</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
     <link
       rel="stylesheet"
@@ -19,18 +19,18 @@
     <canvas id="c" aria-label="Oyun alanı"></canvas>
     <div id="menu" class="col">
       <div id="bar"></div>
-      <h1 id="logo" aria-label="Time Rush">
+      <h1 id="logo" aria-label="Clock Chasers">
         <svg viewBox="0 0 400 226" aria-hidden="true">
           <defs>
             <linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff" /><stop offset=".55" stop-color="#d9fff0" /><stop offset=".56" stop-color="#7dffc0" /><stop offset="1" stop-color="#35e08d" /></linearGradient>
             <linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fff3c4" /><stop offset=".52" stop-color="#ffd566" /><stop offset=".53" stop-color="#ffb23e" /><stop offset="1" stop-color="#ff7a3c" /></linearGradient>
           </defs>
           <g transform="skewX(-9) translate(22 0)">
-            <g stroke-linecap="round" fill="none"><path class="hz" d="M2 142h52M-14 166h66M8 190h44" stroke="#050918" stroke-width="17" /><path class="hz" d="M2 142h52M-14 166h66M8 190h44" stroke="#4dffa0" stroke-width="7" /></g>
-            <text x="34" y="104" textLength="60" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">T</text><text x="34" y="104" textLength="60" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">T</text><text x="34" y="104" textLength="60" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgA)">T</text>
-            <g transform="translate(122 62)"><path d="M-21 -37h42L4 0l17 37h-42L-4 0z" fill="#0b2a33" stroke="#050918" stroke-width="15" stroke-linejoin="round"/><path d="M-20 -36h40L0 2z" fill="#c9ffe6"/><path d="M-13 -22h26L0 2z" fill="#4dffa0"/><path d="M0 -2l20 38h-40z" fill="#c9ffe6"/><path d="M0 14l13 22h-26z" fill="#18be78"/><path d="M-27 -42h54M-27 42h54" stroke="#ffd566" stroke-width="11" stroke-linecap="round"/></g>
-            <text x="156" y="104" textLength="150" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">ME</text><text x="156" y="104" textLength="150" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">ME</text><text x="156" y="104" textLength="150" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgA)">ME</text>
-            <text x="78" y="208" textLength="292" lengthAdjust="spacingAndGlyphs" font-size="136" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">RUSH</text><text x="78" y="208" textLength="292" lengthAdjust="spacingAndGlyphs" font-size="136" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">RUSH</text><text x="78" y="208" textLength="292" lengthAdjust="spacingAndGlyphs" font-size="136" fill="url(#lgB)">RUSH</text>
+            <g stroke-linecap="round" fill="none"><path class="hz" d="M-6 44h52M-22 68h62M0 92h42" stroke="#050918" stroke-width="17" /><path class="hz" d="M-6 44h52M-22 68h62M0 92h42" stroke="#4dffa0" stroke-width="7" /></g>
+            <text x="72" y="104" textLength="88" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">CL</text><text x="72" y="104" textLength="88" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">CL</text><text x="72" y="104" textLength="88" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgA)">CL</text>
+            <text x="254" y="104" textLength="106" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">CK</text><text x="254" y="104" textLength="106" lengthAdjust="spacingAndGlyphs" font-size="112" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">CK</text><text x="254" y="104" textLength="106" lengthAdjust="spacingAndGlyphs" font-size="112" fill="url(#lgA)">CK</text>
+            <text x="22" y="206" textLength="350" lengthAdjust="spacingAndGlyphs" font-size="122" fill="#050918" stroke="#050918" stroke-width="20" stroke-linejoin="round" transform="translate(0 7)">CHASERS</text><text x="22" y="206" textLength="350" lengthAdjust="spacingAndGlyphs" font-size="122" fill="#050918" stroke="#050918" stroke-width="15" stroke-linejoin="round">CHASERS</text><text x="22" y="206" textLength="350" lengthAdjust="spacingAndGlyphs" font-size="122" fill="url(#lgB)">CHASERS</text>
+            <g transform="skewX(9)"><g transform="translate(196 66) scale(0.93)"><circle r="49" cy="4" fill="#050918"/><circle r="47" fill="#050918"/><path d="M-26 -38L-38 -26M26 -38L38 -26" stroke="#ffb23e" stroke-width="11" stroke-linecap="round"/><circle r="39" fill="#ffb23e"/><circle r="39" cy="-2" fill="#ffd566"/><circle r="32" fill="#fff8e2"/><g stroke="#0d1531" stroke-width="4" stroke-linecap="round"><path d="M0 -29v8" transform="rotate(0)"/><path d="M0 -29v4" transform="rotate(30)"/><path d="M0 -29v4" transform="rotate(60)"/><path d="M0 -29v8" transform="rotate(90)"/><path d="M0 -29v4" transform="rotate(120)"/><path d="M0 -29v4" transform="rotate(150)"/><path d="M0 -29v8" transform="rotate(180)"/><path d="M0 -29v4" transform="rotate(210)"/><path d="M0 -29v4" transform="rotate(240)"/><path d="M0 -29v8" transform="rotate(270)"/><path d="M0 -29v4" transform="rotate(300)"/><path d="M0 -29v4" transform="rotate(330)"/></g><path d="M0 0V-20M0 0L13 9" stroke="#ff4a5c" stroke-width="7" stroke-linecap="round"/><circle r="5.500" fill="#0d1531"/></g></g>
           </g>
         </svg>
       </h1>

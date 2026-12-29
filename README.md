@@ -1,4 +1,4 @@
-# Time Rush (Zaman Koşusu)
+# Clock Chasers (eski adları: Zaman Koşusu, Time Rush)
 
 Tarayıcıda çalışan sonsuz koşu oyunu prototipi. Süren hem canın hem paran: saniye topla, hatanı ömründen öde, sıfıra vurmadan kaç.
 
