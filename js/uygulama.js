@@ -17,7 +17,7 @@ addEventListener('beforeinstallprompt', (e) => {
 });
 addEventListener('appinstalled', () => {
   kurE = null;
-  toast('Zaman Koşusu telefonuna kuruldu');
+  toast('Time Rush telefonuna kuruldu');
 });
 const kurHtml = () =>
   kurulu()

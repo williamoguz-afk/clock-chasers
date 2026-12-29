@@ -24,20 +24,26 @@ const geceye = () => 864e5 - ((Date.now() - new Date().getTimezoneOffset() * 6e4
 const PK = [
   ['Hoş Geldin paketi', '119,90', { ch: [2], cr: 25000, chip: 25, sh: 10, noads: 1 }, 'cart'],
   ['Reklamları Kaldır', '59,90', { noads: 1, chip: 15, sh: 20 }, 'film'],
-  ['Zaman Lordu Seti', '119,90', { ch: [15], cr: 25000, chip: 15, sh: 10, fz: 5 }, 'glass'],
-  ['Kronos Avcısı Paketi', '89,90', { ch: [16], cr: 15000, chip: 10, sh: 8, cap: 3 }, 'man'],
-  ['Kuantum ve Glitch İkilisi', '169,90', { ch: [17, 19], cr: 40000, chip: 25, sh: 15 }, 'man'],
-  ['Sonsuzluk Şövalyesi Seti', '119,90', { ch: [18], cr: 25000, chip: 15, sh: 10 }, 'man'],
   ['Acil Kurtarma', '29,90', { chip: 10, sh: 5 }, 'shield'],
   ['Orta Çip Paketi', '79,90', { chip: 50 }, 'bolt'],
   ['Büyük Çip Paketi', '199,90', { chip: 150 }, 'bolt'],
+];
+/* özel karakter paketleri: önce tekler, sonra birlikte daha ucuza gelenler */
+const OZP = [
+  ['Zaman Lordu Seti', '119,90', { ch: [15], cr: 50000, chip: 15, sh: 10, fz: 5 }, 'Zamanın efendisi. Altın iz bırakır.'],
+  ['Kronos Avcısı Paketi', '89,90', { ch: [16], cr: 30000, chip: 10, sh: 8, cap: 3 }, 'Lazer gözlü takipçi. Kırmızı iz bırakır.'],
+  ['Kuantum Sürgünü Paketi', '99,90', { ch: [17], cr: 40000, chip: 12, fz: 6 }, 'Halkalarla çevrili gezgin. Buz mavisi iz bırakır.'],
+  ['Glitch Paketi', '99,90', { ch: [19], cr: 40000, chip: 12, cap: 6 }, 'Yayını bozan karakter. Pembe iz bırakır.'],
+  ['Sonsuzluk Şövalyesi Seti', '119,90', { ch: [18], cr: 50000, chip: 15, sh: 10 }, 'Zırhlı son savunma. Ateş rengi iz bırakır.'],
+  ['Kuantum ve Glitch İkilisi', '169,90', { ch: [17, 19], cr: 90000, chip: 30, sh: 15 }, 'İki paket birlikte.'],
+  ['Efsane Koleksiyonu', '349,90', { ch: [15, 16, 17, 18, 19], cr: 250000, chip: 80, sh: 40, noads: 1 }, 'Beş özel karakterin hepsi birlikte.'],
 ];
 const BO = [
     ['sh', 'Zaman Kalkanı', 'Koşuda çift dokun, bir çarpışmadan korur', 1000, 'shield'],
     ['cap', 'Başlangıç Kapsülü', 'Koşuya +15 sn ekler, en çok 3 tane', 2000, 'caps'],
     ['fz', 'Kronos Dondurucusu', 'Geri sayımı 10 sn dondurur', 2500, 'ice'],
   ],
-  UP = [3000, 7500, 15000, 30000];
+  UP = [5000, 15000, 40000, 90000];
 const IZ = [
   { cr: 1000 },
   { sh: 1 },
@@ -103,6 +109,19 @@ const SC = {
           '',
         );
       PK.forEach((p, i) => on('p' + i, () => pay(p[0], p[1], p[2])));
+    } else if (tab == 2) {
+      const tl = (t) => +t.replace(',', '.'),
+        tek = (i) => tl(OZP.find((p) => p[2].ch.length == 1 && p[2].ch[0] == i)[1]);
+      b.innerHTML =
+        '<p>Özel karakterler her koşuda %25 fazla kredi kazandırır. Fiyatlar deneme amaçlı, gerçek ödeme yok.</p>' +
+        OZP.map((p, i) => {
+          const y = p[2].ch.filter((c) => !sv.own.includes(c)),
+            top = p[2].ch.reduce((t, c) => t + tek(c), 0),
+            kar = y.length == p[2].ch.length && y.length > 1 ? Math.round((1 - tl(p[1]) / top) * 100) : 0;
+          return `<div class="oz${y.length ? '' : ' var'}"><div class="ozr">${p[2].ch.map((c) => `<canvas data-p="${c}"></canvas>`).join('')}</div><b>${p[0]}</b>${kar ? `<em>Ayrı ayrı almaktan %${kar} ucuz</em>` : ''}<i>${p[3]}</i><i>${rs({ ...p[2], ch: [] })}</i>${p[2].ch.includes(SOV) && p[2].ch.length == 1 && y.length ? `<i>Bedava yolu: ${SOVG} görev üçlüsü bitir (${Math.min(SOVG, sv.ts.g)} / ${SOVG}).</i>` : ''}<button class="go buy" id="oz${i}" ${y.length ? '' : 'disabled'}>${y.length ? '₺' + p[1] : 'Sende var'}</button></div>`;
+        }).join('');
+      document.querySelectorAll('[data-p]').forEach((e) => portrait(e, +e.dataset.p));
+      OZP.forEach((p, i) => on('oz' + i, () => pay(p[0], p[1], p[2])));
     } else {
       b.innerHTML =
         BO.map((q) =>
@@ -166,7 +185,7 @@ const SC = {
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
         })
         .join('') +
-      `<h3>Çarpan görevleri</h3><p>Üç görevi bitir, kredi çarpanın x${mul()} yerine x${Math.min(MAXMUL, mul() + 1)} olsun. En fazla x${MAXMUL}.${sv.own.includes(SOV) ? '' : ` x${MAXMUL} olunca Sonsuzluk Şövalyesi bedava açılır.`}</p>` +
+      `<h3>Çarpan görevleri</h3><p>Üç görevi bitir, kredi çarpanın ${mul() < MAXMUL ? mulY() + ' yerine ' + mulY(Math.min(MAXMUL, mul() + ADIM)) + ' olsun' : 'en üstte: ' + mulY()}. En fazla ${mulY(MAXMUL)}. Günde bir görevi krediyle geçebilirsin.${sv.own.includes(SOV) ? '' : ` ${SOVG} üçlü bitirene Sonsuzluk Şövalyesi bedava (${sv.ts.g} / ${SOVG}).`}</p>` +
       q
         .map((t, i) => {
           const p = sv.ts.p[i],
@@ -177,13 +196,14 @@ const SC = {
             nf(p) + ' / ' + nf(t[1]),
             d
               ? '<button class="pr f" disabled>Tamam</button>'
-              : `<button class="pr" id="t${i}" ${sv.cr < c ? 'disabled' : ''}>${nf(c)} krediye geç</button>`,
+              : `<button class="pr" id="t${i}" ${sv.cr < c || sv.atla == today() ? 'disabled' : ''}>${sv.atla == today() ? 'Yarın geçilir' : nf(c) + ' krediye geç'}</button>`,
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
         })
         .join('');
     q.forEach((t, i) =>
       on('t' + i, () => {
         sv.cr -= c;
+        sv.atla = today();
         sv.ts.p[i] = t[1];
         audio();
         sfx('gate');
@@ -401,8 +421,12 @@ function redraw() {
   $('wal').innerHTML =
     `<span>${I('coin', 18)}${nf(sv.cr)}</span><span>${I('bolt', 18)}${nf(sv.chip)}</span><span>${I('shield', 18)}${sv.sh}</span><span>${I('tick', 18)}${sv.tk}</span>`;
   $('tabs').hidden = cur != 'shop';
-  $('tabs').innerHTML = ['Teklifler', 'Takviyeler']
-    .map((t, i) => `<button class="${i == tab ? 'on' : ''}" data-s="shop:${i}">${t}</button>`)
+  $('tabs').innerHTML = [
+    [2, 'Karakterler'],
+    [0, 'Teklifler'],
+    [1, 'Takviyeler'],
+  ]
+    .map(([i, t]) => `<button class="${i == tab ? 'on' : ''}" data-s="shop:${i}">${t}</button>`)
     .join('');
   SC[cur]();
   $('sb').scrollTop = y;

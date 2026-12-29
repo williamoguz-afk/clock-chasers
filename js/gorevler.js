@@ -16,7 +16,7 @@ const TK = [
     ['clean', 500, 'm çarpmadan koş'],
   ],
 ];
-const tasks = () => TK[sv.ts.g % 3].map((t) => [t[0], t[1] * (1 + Math.floor(sv.ts.g / 3)), t[2]]),
+const tasks = () => TK[sv.ts.g % 3].map((t) => [t[0], t[1] * Math.min(t[0] == 'panic' || t[0] == 'clean' ? 2 : 6, 1 + Math.floor(sv.ts.g / 3)), t[2]]),
   SKIP = [1000, 1500, 2500];
 /* ---------- günlük görevler: her gün havuzdan 3 tane, herkese aynı ---------- */
 const GH = [
@@ -75,19 +75,25 @@ function ev(k, n = 1, mx) {
   p[i] = Math.min(q[1], mx ? Math.max(p[i], n) : p[i] + n);
   if (p[i] >= q[1]) done(q);
 }
-/* büyük ödül: çarpan en üst sınıra çıkınca Sonsuzluk Şövalyesi bedava açılır */
-const SOV = 18;
+/* büyük ödül: SOVG görev üçlüsünü bitirene Sonsuzluk Şövalyesi bedava açılır */
+const SOV = 18,
+  SOVG = 25;
 function sovalye() {
-  if (mul() < MAXMUL || sv.own.includes(SOV)) return false;
+  if (sv.ts.g < SOVG || sv.own.includes(SOV)) return false;
   sv.own.push(SOV);
   return true;
 }
 if (sovalye()) save();
+/* hedefler küçültülünce eski kayıtta üçü de dolmuş kalmışsa sıradaki üçlüye geç */
+if (tasks().every((t, i) => sv.ts.p[i] >= t[1])) {
+  sv.ts = { g: sv.ts.g + 1, p: [0, 0, 0] };
+  save();
+}
 function done(q) {
   toast('Görev tamam: ' + nf(q[1]) + ' ' + q[2]);
   if (tasks().every((t, i) => sv.ts.p[i] >= t[1])) {
     sv.ts = { g: sv.ts.g + 1, p: [0, 0, 0] };
-    setTimeout(() => toast('Üç görev bitti. Kredi çarpanın artık x' + mul()), 1500);
+    setTimeout(() => toast('Üç görev bitti. Kredi çarpanın ' + mulY()), 1500);
     if (sovalye()) setTimeout(() => toast('Büyük ödül: Sonsuzluk Şövalyesi artık senin!'), 4500);
   }
   save();

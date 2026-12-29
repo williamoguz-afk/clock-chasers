@@ -40,6 +40,9 @@ function end() {
     if (!nb && sv.best > m) $('oP').textContent += ' Rekoruna ' + nf(sv.best - m) + ' m kaldı.';
     $('oP').textContent += rakip();
     $('dav').hidden = !ben;
+    /* deneme koşusundan sonra karakterin paketi önerilir */
+    $('ozp').hidden = trial < 0 || sv.own.includes(trial);
+    if (trial >= 0) $('ozp').textContent = CH[trial].n + ' senin olsun';
     overUI();
     show('over');
     girSor();
@@ -51,7 +54,7 @@ function overUI() {
   $('stats').innerHTML = [
     [nf(m) + ' m', 'mesafe'],
     [nf(sv.best) + ' m', 'rekor'],
-    ['+' + nf(S.tot), 'kredi, x' + mul()],
+    ['+' + nf(S.tot), 'kredi, ' + mulY()],
   ]
     .map((a) => `<div><b class="n">${a[0]}</b><span>${a[1]}</span></div>`)
     .join('');
@@ -124,6 +127,8 @@ $('go').onclick = () => {
   }
   if (c.iap)
     return ad(() => {
+      if (sv.dn.d != today()) sv.dn = { d: today(), l: [] };
+      sv.dn.l.push(sv.who);
       trial = sv.who;
       start();
     });
@@ -182,6 +187,7 @@ $('again').onclick = () =>
     start();
   });
 $('home').onclick = $('quit').onclick = () => finish(home);
+$('ozp').onclick = () => finish(() => open('shop', 2));
 $('dav').onclick = () => davetEt();
 $('pause').onclick = () => pause(1);
 $('res').onclick = () => pause(0);

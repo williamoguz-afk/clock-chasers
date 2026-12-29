@@ -69,7 +69,7 @@ function fresh(tut) {
     sn: 0,
     adil: adil(),
     kay: 0,
-    mul: mul() * (CH[who()].iap ? 1.1 : 1),
+    mul: mul() * (CH[who()].iap ? OZEL : 1),
   };
   if (tut) {
     for (let i = 0; i < 5; i++) add('sh', 2, 16 + i * 2.4);

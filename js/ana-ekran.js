@@ -7,12 +7,15 @@ const wheelFree = () => sv.wd != today(),
   };
 const left = () => Math.max(0, sv.tr0 + 1728e5 - Date.now()),
   hm = (ms) => Math.floor(ms / 36e5) + ' sa ' + Math.floor((ms % 36e5) / 6e4) + ' dk';
+/* özel karakter günde bir kez reklamla denenir */
+const denedi = (i) => sv.dn.d == today() && sv.dn.l.includes(i);
+$('pkt').onclick = () => open('shop', 2);
 function lab() {
   const c = CH[sv.who],
     own = can(),
     go = $('go');
   $('bar').innerHTML =
-    `<button data-s="shop:0" aria-label="Kronos Çipi">${I('bolt', 20)}${nf(sv.chip)}</button><button data-s="shop:0" aria-label="Kredi">${I('coin', 20)}${sv.cr >= 1e6 ? (sv.cr / 1e6).toFixed(1).replace('.', ',') + ' Mn' : nf(sv.cr)}</button><button data-s="shop:1" aria-label="Kalkan">${I('shield', 20)}${sv.sh}</button><span class="sp"></span><button data-s="task" class="mx" aria-label="Kredi çarpanı">x${mul()}</button><button data-s="set" aria-label="Ayarlar">${I('gear', 24)}</button>`;
+    `<button data-s="shop:0" aria-label="Kronos Çipi">${I('bolt', 20)}${nf(sv.chip)}</button><button data-s="shop:0" aria-label="Kredi">${I('coin', 20)}${sv.cr >= 1e6 ? (sv.cr / 1e6).toFixed(1).replace('.', ',') + ' Mn' : nf(sv.cr)}</button><button data-s="shop:1" aria-label="Kalkan">${I('shield', 20)}${sv.sh}</button><span class="sp"></span><button data-s="task" class="mx" aria-label="Kredi çarpanı">${mulY()}</button><button data-s="set" aria-label="Ayarlar">${I('gear', 24)}</button>`;
   $('mL').innerHTML =
     `<button data-s="lig">${I('cup', 26)}Rekor<small>${nf(sv.best)} m</small></button><button data-s="cal" class="${calOpen() ? 'dot' : ''}">${I('cal', 26)}30 Gün<small>${sv.cl.length}/30</small></button><button data-s="wheel" class="${wheelFree() ? 'dot' : ''}">${I('wheel', 26)}Çark<small>${wheelFree() ? 'Ücretsiz' : 'Reklamla'}</small></button>`;
   $('mR').innerHTML =
@@ -20,7 +23,7 @@ function lab() {
   $('nav').innerHTML = [
     ['task', 'list', 'Görev'],
     ['me', 'man', 'Ben'],
-    ['shop:0', 'cart', 'Mağaza'],
+    ['shop:2', 'cart', 'Mağaza'],
     ['lig', 'cup', 'Lig'],
   ]
     .map((a) => `<button data-s="${a[0]}">${I(a[1], 26)}${a[2]}</button>`)
@@ -40,18 +43,24 @@ function lab() {
   };
   $('who').innerHTML =
     c.n +
-    `<span>${own ? (c.iap ? 'Özel, +%10 kredi' : 'Hazır') : c.iap ? (sv.who == SOV ? 'x' + MAXMUL + ' çarpanda bedava, +%10 kredi' : 'Özel karakter, +%10 kredi') : c.p < 0 ? '30 gün girişle açılır' : nf(c.p) + ' kredi'}</span>`;
+    `<span>${own ? (c.iap ? 'Özel, +%25 kredi' : 'Hazır') : c.iap ? 'Özel karakter, +%25 kredi' : c.p < 0 ? '30 gün girişle açılır' : nf(c.p) + ' kredi'}</span>`;
   go.textContent = own
     ? 'Koş'
     : c.iap
-      ? 'Reklam izle, bu koşuda dene'
+      ? denedi(sv.who)
+        ? 'Bugünkü denemeni yaptın'
+        : 'Reklam izle, bu koşuda dene'
       : c.p < 0
         ? 'Takvimde ' + sv.cl.length + ' / 30 gün'
         : sv.cr >= c.p
           ? nf(c.p) + ' krediye aç'
           : nf(c.p - sv.cr) + ' kredi daha gerek';
+  const pb = $('pkt');
+  pb.hidden = own || !c.iap;
+  if (!pb.hidden) pb.textContent = 'Paketi gör, ₺' + OZP.find((p) => p[2].ch.length == 1 && p[2].ch[0] == sv.who)[1];
   go.className = 'go' + (own ? '' : c.iap ? ' ad' : ' buy');
-  go.disabled = !own && !c.iap && (c.p < 0 || sv.cr < c.p);
+  go.disabled = !own && (c.iap ? denedi(sv.who) : c.p < 0 || sv.cr < c.p);
+  place();
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-s]');

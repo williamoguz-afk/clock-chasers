@@ -3,7 +3,9 @@ const DEF = { start: 60, hit: 15, speed: 100, drain: 100 },
   KEY = 'zaman-kosusu';
 /* yoldaki zaman parçaları: verdiği süre, verdiği kredi, aşırı yüklenme için gereken adet, aralarındaki metre */
 const PAR = { sn: 0.3, kr: 0.3, asiri: 90, ara: 4.2 },
-  MAXMUL = 10;
+  MAXMUL = 3,
+  ADIM = 0.25,
+  OZEL = 1.25;
 const NEW = () => ({
   cr: 0,
   best: 0,
@@ -33,6 +35,8 @@ const NEW = () => ({
   ads: 0,
   pk: [],
   v2: 1,
+  atla: 0,
+  dn: { d: 0, l: [] },
   gn: { d: 0, p: [0, 0, 0], b: 0 },
 });
 let sv = NEW();
@@ -51,4 +55,6 @@ const save = () => {
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + sv.off;
 if (!sv.day0) sv.day0 = today();
 if (!sv.tr0) sv.tr0 = Date.now();
-const mul = () => Math.min(MAXMUL, 1 + sv.ts.g);
+/* her görev üçlüsü çarpanı ADIM kadar artırır; özel karakter krediyi ayrıca OZEL ile çarpar */
+const mul = () => Math.min(MAXMUL, 1 + sv.ts.g * ADIM),
+  mulY = (n = mul()) => 'x' + String(n).replace('.', ',');

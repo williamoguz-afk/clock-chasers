@@ -1,4 +1,4 @@
-# Zaman Koşusu (Time Rush)
+# Time Rush (Zaman Koşusu)
 
 Tarayıcıda çalışan sonsuz koşu oyunu prototipi. Süren hem canın hem paran: saniye topla, hatanı ömründen öde, sıfıra vurmadan kaç.
 
@@ -70,7 +70,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - **Karakter adı, fiyatı, rengi:** `veri.js` içinde `CH`
 - **Görevler:** `gorevler.js` içinde `TK`, günlük görevler `GH`, ödülleri `GO`
 - **Dişli ve sarkaç:** `parkur.js` içinde `gen()` (sıklık) ve `enine()` (hareket)
-- **Paketler, çark oranları, takvim ödülleri:** `ekranlar.js` içinde `PK`, `WH`, `D30`
+- **Paketler, çark oranları, takvim ödülleri:** `ekranlar.js` içinde `PK`, `OZP` (özel karakterler), `WH`, `D30`
 
 ### Kısa değişken adları
 
@@ -97,7 +97,7 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 
 ## Tasarımda açık kalan sorular
 
-1. Çözüldü: kredi çarpanı x30 yerine en fazla x10.
-2. Çözüldü: Sonsuzluk Şövalyesi x10 çarpana ulaşınca bedava açılır, mağazada da paketi var.
+1. Çözüldü: kredi çarpanı x30 yerine en fazla x3 (her görev üçlüsü +0,25).
+2. Çözüldü: Sonsuzluk Şövalyesi 25 görev üçlüsü bitince bedava açılır, mağazada da paketi var.
 3. Çözüldü: mıknatıs yolda bedava çıkar, düğmeyle 10 saniyeye de açılır.
 4. Çözüldü: sunucudaki hız / mesafe sınırı Solucan Deliği'ni hesaba katar.

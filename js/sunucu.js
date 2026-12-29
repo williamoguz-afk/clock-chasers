@@ -171,9 +171,9 @@ async function davetGoster() {
 async function davetEt() {
   if (!ben) return girGoster();
   const url = location.origin + location.pathname + '?davet=' + ben.kod,
-    text = (ben.rekor ? "Zaman Koşusu'nda " + nf(ben.rekor) + ' m koştum. ' : "Zaman Koşusu'nda yarışalım. ") + 'Geçebilir misin?';
+    text = (ben.rekor ? "Time Rush'ta " + nf(ben.rekor) + ' m koştum. ' : "Time Rush'ta yarışalım. ") + 'Geçebilir misin?';
   try {
-    if (navigator.share) await navigator.share({ title: 'Zaman Koşusu', text, url });
+    if (navigator.share) await navigator.share({ title: 'Time Rush', text, url });
     else {
       await navigator.clipboard.writeText(text + ' ' + url);
       toast('Davet linki kopyalandı');
