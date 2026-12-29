@@ -117,3 +117,4 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - Hız kademeleri `KD` (kaç metrede bir) ve `KH` (her kademenin hızı), js/parkur.js içindedir.
 - Kod içinde `tax` adını taşıyan turuncu panel turbodur: süre vermez, 5 sn hız ve engel kırma verir.
 - Sunucu yokken davet, `?meydan=metre` linkiyle çalışır; linkte sadece rekor vardır.
+- Arkadaş listesi sunucusuzdur (js/sunucu.js): link `#m=metre&k=kimlik&a=ad` taşır, arkadaşlar telefondaki kayıtta (`sv.ark`) durur. `havai()` arkadaş geçilince çalışır.

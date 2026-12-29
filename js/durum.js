@@ -46,6 +46,8 @@ function fresh(tut) {
     ogr: tut,
     hk: 1,
     itme: 0,
+    gec: [],
+    fis: [],
     step: 0,
     rev: 0,
     rc: 0,

@@ -106,7 +106,7 @@ async function donus() {
     ask('Meydan okuma', 'Arkadaşın ' + nf(rkHedef) + ' m koştu. Onu geçebilir misin?', 'Koşmaya hazırım', () => {});
   }
   if (dv || kod || hata || my) history.replaceState(null, '', location.pathname);
-  if (!sunVar()) return;
+  if (!sunVar()) return arkLink();
   const v = oku(PKK);
   if (kod && v) {
     yaz(PKK, null);
@@ -173,22 +173,79 @@ async function davetGoster() {
     else ask('Meydan okuma', r, 'Koşmaya hazırım', () => {});
   } catch (e) {}
 }
-/* sunucu yokken de çalışan meydan okuma: linkte yalnızca metre vardır */
+/* ---------- sunucusuz arkadaş listesi ----------
+   Link: #m=metre&k=kimlik&a=takma ad. '#' sonrası internete gönderilmez, yalnızca linki açan telefonda okunur */
 let rkHedef = 0;
+const ADK = /^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ _.-]{3,16}$/;
+let adSonra = null;
 async function davetEt() {
   if (sunVar() && !ben) return girGoster();
-  const rk = ben ? ben.rekor : Math.max(sv.best, Math.floor(mode == 'dead' ? S.d : 0)),
-    url = location.origin + location.pathname + (ben ? '?davet=' + ben.kod : rk ? '?meydan=' + rk : ''),
-    text = (rk ? "Clock Chasers'ta " + nf(rk) + ' m koştum. ' : "Clock Chasers'ta yarışalım. ") + 'Geçebilir misin?';
+  if (!ben && !sv.ad) {
+    adSonra = davetEt;
+    return adSor();
+  }
+  const rk = ben ? ben.rekor : Math.max(sv.best, Math.floor(mode == 'dead' ? S.d : 0));
+  if (!ben && !sv.kim) {
+    sv.kim = Array.from({ length: 6 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[ri(32)]).join('');
+    save();
+  }
+  const url = location.origin + location.pathname + (ben ? '?davet=' + ben.kod : '#' + new URLSearchParams({ m: rk, k: sv.kim, a: sv.ad })),
+    text = rk ? "Clock Chasers'ta " + nf(rk) + ' m koştum, önündeyim! Beni geçebilir misin?' : "Clock Chasers'ta yarışalım. Beni geçebilir misin?";
   try {
     if (navigator.share) await navigator.share({ title: 'Clock Chasers', text, url });
     else {
       await navigator.clipboard.writeText(text + ' ' + url);
-      toast('Davet linki kopyalandı');
+      toast('Link kopyalandı, arkadaşına yapıştır');
     }
   } catch (e) {
     if (e.name != 'AbortError') toast('Paylaşım açılamadı.');
   }
+}
+/* arkadaşın linki açıldı: listeye ekle ya da rekorunu yenile */
+function arkLink() {
+  if (sunVar() || mode == 'run') return;
+  const q = new URLSearchParams(location.hash.slice(1)),
+    m = +q.get('m'),
+    k = q.get('k') || '',
+    ad = (q.get('a') || '').trim();
+  if (!location.hash) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!(m >= 0 && m < 1e5) || m % 1 || !/^[a-z0-9]{6}$/.test(k) || !ADK.test(ad)) return;
+  if (k == sv.kim) return toast('Bu senin linkin, arkadaşına gönder.');
+  const e = sv.ark.find((r) => r.k == k);
+  if (!e && sv.ark.length >= 50) return toast('Listen dolu, önce birini çıkar.');
+  const yaz2 = () => {
+    if (e) Object.assign(e, { ad, m, d: today() });
+    else sv.ark.push({ k, ad, m, d: today() });
+    save();
+    toast(ad + (e ? ' güncellendi: ' : ' listene eklendi: ') + nf(m) + ' m');
+    open('lig');
+  };
+  if (e) return yaz2();
+  ask(ad + ' sana meydan okuyor', (m ? nf(m) + ' m koştu. ' : '') + 'Listene ekle, onun önüne geç!', 'Listeme ekle', yaz2);
+}
+addEventListener('hashchange', arkLink);
+/* koşuda arkadaşın rekoru geçilince havai fişek */
+function arkGec() {
+  for (const r of sv.ark)
+    if (r.m > 0 && S.d > r.m && !S.gec.includes(r.k)) {
+      S.gec.push(r.k);
+      pop(r.ad + ' geride kaldı!', Y, 1.15);
+      havai();
+    }
+  if (rkHedef && !S.hg && S.d > rkHedef) {
+    S.hg = 1;
+    pop('Arkadaşını geçtin!', Y, 1.2);
+    havai();
+  }
+}
+/* sıradaki çizgi: kendi rekorun ya da önündeki en yakın arkadaş */
+function siradaki() {
+  let m = S.rec && S.rec > S.d - 5 ? S.rec : 0,
+    ad = '';
+  if (mode == 'menu') return { m: 0, ad };
+  for (const r of sv.ark) if (r.m > S.d - 5 && (!m || r.m < m)) (m = r.m), (ad = r.ad);
+  return { m, ad };
 }
 
 /* ---------- ekranlar ---------- */
@@ -209,9 +266,9 @@ $('gG').onclick = () => gir('google');
 $('gA').onclick = () => gir('apple');
 $('gN').onclick = () => ($('gir').hidden = true);
 function adSor() {
-  $('aI').value = ben ? ben.ad : '';
+  $('aI').value = ben ? ben.ad : sv.ad;
   $('aH').textContent = '';
-  $('aN').textContent = ben ? 'Vazgeç' : 'Çıkış yap';
+  $('aN').textContent = ben || !sunVar() ? 'Vazgeç' : 'Çıkış yap';
   $('adi').hidden = false;
 }
 $('aI').addEventListener('keydown', (e) => {
@@ -220,11 +277,21 @@ $('aI').addEventListener('keydown', (e) => {
 });
 $('aN').onclick = () => {
   $('adi').hidden = true;
-  if (!ben) cikis();
+  adSonra = null;
+  if (!ben && sunVar()) cikis();
 };
 $('aY').onclick = async () => {
   const a = $('aI').value.trim().replace(/\s+/g, ' ');
-  if (!/^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ _.-]{3,16}$/.test(a)) return ($('aH').textContent = '3 ile 16 karakter arası harf veya rakam yaz.');
+  if (!ADK.test(a)) return ($('aH').textContent = '3 ile 16 karakter arası harf veya rakam yaz.');
+  if (!sunVar()) {
+    sv.ad = a;
+    save();
+    $('adi').hidden = true;
+    const f = adSonra;
+    adSonra = null;
+    if (cur == 'lig') redraw();
+    return f && f();
+  }
   $('aY').disabled = true;
   try {
     ben = await cagir('ad_sec', { p_ad: a });
@@ -275,7 +342,20 @@ async function ligAl() {
 }
 function ligHtml() {
   if (!sunVar())
-    return `<div class="rekor"><canvas data-p="${sv.own.includes(sv.who) ? sv.who : 0}"></canvas><div><small>En iyi koşun</small><b class="num">${nf(sv.best)} m</b><i>${rkHedef ? 'Arkadaşının rekoru: ' + nf(rkHedef) + ' m' : 'Rekorunu arkadaşına gönder, geçebilecek mi gör.'}</i><button class="go" id="lD">Arkadaşına meydan oku</button></div></div><h3>${I('cup', 24)}En iyi 10 koşu</h3>`;
+    return (
+      `<div class="rekor"><canvas data-p="${sv.own.includes(sv.who) ? sv.who : 0}"></canvas><div><small>En iyi koşun</small><b class="num">${nf(sv.best)} m</b><i>Rekorunu arkadaşına gönder, onun önünde ol!</i><button class="go" id="lD">Rekorunu gönder</button></div></div>` +
+      `<h3>${I('man', 24)}Arkadaşların</h3>` +
+      (sv.ark.length
+        ? [...sv.ark, { ben: 1, ad: sv.ad || 'Sen', m: sv.best }]
+            .sort((x, y) => y.m - x.m || (x.ben ? -1 : 1))
+            .map(
+              (r, i) =>
+                `<div class="it kosu k${i}${r.ben ? ' me' : ''}"><span class="md num">${i + 1}</span><div><b>${esc(r.ad)}${r.ben && sv.ad ? ' (sen)' : ''}</b><i>${nf(r.m)} m${r.ben ? '' : r.m > sv.best ? ', önünde ' + nf(r.m - sv.best) + ' m var' : ', onu geçtin'}</i></div>${r.ben ? '' : `<button class="sec cks" data-ark="${esc(r.k)}" aria-label="${esc(r.ad)} listeden çıkar">Çıkar</button>`}</div>`,
+            )
+            .join('') + '<p>Arkadaşın yeni linkini gönderince rekoru burada yenilenir.</p>'
+        : '<p>Liste boş. Linkini gönder; arkadaşın da kendi linkini sana atsın, açınca burada görünür.</p>') +
+      `${sv.ad ? `<button class="sec" id="lA">Takma adın: ${esc(sv.ad)}</button>` : ''}<h3>${I('cup', 24)}En iyi 10 koşu</h3>`
+    );
   if (!ben)
     return '<p>Giriş yap, arkadaşlarını davet et ve aynı listede yarışın.</p><button class="go" id="lG">Giriş yap</button>';
   return (
@@ -294,6 +374,21 @@ function ligHtml() {
 function ligBagla() {
   on('lG', girGoster);
   on('lD', davetEt);
+  on('lA', () => {
+    adSonra = null;
+    adSor();
+  });
+  document.querySelectorAll('[data-ark]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const r = sv.ark.find((q) => q.k == b.dataset.ark);
+        ask('Listeden çıkar', r.ad + ' listenden silinir. Linkini tekrar açarsan geri gelir.', 'Çıkar', () => {
+          sv.ark = sv.ark.filter((q) => q != r);
+          save();
+          redraw();
+        });
+      }),
+  );
   document.querySelectorAll('[data-sil]').forEach(
     (b) =>
       (b.onclick = () => {

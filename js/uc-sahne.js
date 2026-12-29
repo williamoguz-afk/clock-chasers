@@ -254,7 +254,7 @@ function ucYukselt() {
 const ucTaban = () => (sv.gfx == 1 ? 3 : matchMedia('(pointer:coarse)').matches ? 1 : 0);
 
 /* ilk koşuda takılma olmasın: bütün modeller açılışta bir kez çizilip hazırlanır */
-const UCS = { low: 9, high: 9, red: 9, green: 3, tax: 3, q: 3, dis: 4, sar: 4, mag: 2 };
+const UCS = { low: 9, high: 9, red: 11, green: 5, tax: 3, q: 4, dis: 4, sar: 4, mag: 2 };
 function ucIsit() {
   uc.hazir = false;
   const bitir = () => {

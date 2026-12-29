@@ -72,11 +72,19 @@ function ucNesneKur() {
   };
   const yap = (UCH.yap = {});
   /* alçak engel */
+  /* kendi ışığı olan parlak kırmızı-beyaz şerit: her bölümde uzaktan seçilir */
+  const parlak = new T.ShaderMaterial({
+    vertexShader: 'varying vec3 p,n;void main(){p=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 p,n;void main(){float q=step(.5,fract((p.x+p.y)*1.55));vec3 c=mix(vec3(1.25,.04,.07),vec3(1.5,1.45,1.35),q)*(.72+.28*abs(n.z));gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }`,
+  });
   yap.low = () =>
     grup(
-      [koyu, [[kup(1.9, 0.16, 0.62), 0, 0.09, 0], [kup(0.16, 0.8, 0.5), -0.9, 0.42, 0], [kup(0.16, 0.8, 0.5), 0.9, 0.42, 0]]],
-      [serit, [[kup(1.68, 0.46, 0.26), 0, 0.45, 0.02]]],
-      [kirm, [[new T.BoxGeometry(1.86, 0.045, 0.06), 0, 0.77, 0.16], [new T.BoxGeometry(1.86, 0.03, 0.05), 0, 0.19, 0.3], ...[-0.9, 0.9].map((x) => [new T.SphereGeometry(0.075, 12, 8), x, 0.87, 0])]],
+      [koyu, [[kup(1.96, 0.16, 0.66), 0, 0.09, 0], [kup(0.17, 0.92, 0.52), -0.93, 0.48, 0], [kup(0.17, 0.92, 0.52), 0.93, 0.48, 0]]],
+      [parlak, [[kup(1.74, 0.6, 0.28), 0, 0.5, 0.02]]],
+      [kirm, [[new T.BoxGeometry(1.92, 0.07, 0.08), 0, 0.86, 0.16], [new T.BoxGeometry(1.92, 0.045, 0.06), 0, 0.17, 0.33], ...[-0.93, 0.93].map((x) => [new T.SphereGeometry(0.12, 14, 10), x, 1.03, 0])]],
     );
   /* yüksek engel: lazer kapısı */
   const laz = new T.MeshBasicMaterial({ color: ucR([255, 60, 80]).multiplyScalar(2.6) }),
@@ -321,8 +329,9 @@ function ucNesneKur() {
   }
   /* parçacıklar */
   {
-    const n = 420,
+    const n = 640,
       g = new T.BufferGeometry();
+    g.setAttribute('boy', new T.BufferAttribute(new Float32Array(n), 1));
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute('renk', new T.BufferAttribute(new Float32Array(n * 4), 4));
     uc.par = new T.Points(
@@ -332,7 +341,7 @@ function ucNesneKur() {
         depthWrite: false,
         blending: T.AdditiveBlending,
         uniforms: { h: { value: 800 } },
-        vertexShader: 'attribute vec4 renk;varying vec4 r;uniform float h;void main(){r=renk;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(.27*(.35+renk.a)*h/-p.z,1.,70.);gl_Position=projectionMatrix*p;}',
+        vertexShader: 'attribute vec4 renk;attribute float boy;varying vec4 r;uniform float h;void main(){r=renk;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(.27*boy*(.35+renk.a)*h/-p.z,1.,70.);gl_Position=projectionMatrix*p;}',
         fragmentShader: 'varying vec4 r;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),1.6);gl_FragColor=vec4(mix(r.rgb,vec3(1.),a*a*.7)*a*r.a*2.4,1.);}',
       }),
     );
@@ -480,28 +489,33 @@ function ucNesneKare(tunel) {
   UCH.laz.color.copy(ucR([255, 60, 80])).multiplyScalar(2.1 + Math.sin(t * 34) * 0.6);
   /* rekor çizgisi */
   const r = uc.rek;
-  r.visible = !tunel && !!S.rec && S.rec > S.d - 5 && S.rec < S.d + 120;
+  const sr = siradaki();
+  r.visible = !tunel && !!sr.m && sr.m < S.d + 120;
   if (r.visible) {
-    r.position.z = S.d - S.rec;
-    if (r.userData.m != S.rec) {
-      r.userData.m = S.rec;
-      if (r.userData.l) r.remove(r.userData.l);
-      r.userData.l = ucLev(ucYazi('REKORUN  ' + nf(S.rec) + ' m', [120, 230, 255], 1024, 160, 118), 6.6, 1.03);
+    r.position.z = S.d - sr.m;
+    if (r.userData.m != sr.ad + sr.m) {
+      r.userData.m = sr.ad + sr.m;
+      if (r.userData.l) {
+        r.remove(r.userData.l);
+        r.userData.l.material.map.dispose();
+      }
+      r.userData.l = ucLev(ucYazi((sr.ad ? sr.ad.toLocaleUpperCase('tr') : 'REKORUN') + '  ' + nf(sr.m) + ' m', sr.ad ? [255, 206, 90] : [120, 230, 255], 1024, 160, 118), 6.6, 1.03);
       r.userData.l.position.set(0, 4.4, 0.08);
       r.add(r.userData.l);
     }
   }
   /* parçacıklar */
   const a = uc.par.geometry.attributes,
-    np = Math.min(420, parts.length);
+    np = Math.min(640, parts.length);
   for (let i = 0; i < np; i++) {
     const q = parts[i];
     a.position.array.set([q.x, q.y, S.d - q.z], i * 3);
     const c = q.rr || (q.rr = ucR(q.c));
     a.renk.array.set([c.r, c.g, c.b, cl(q.a * 1.8)], i * 4);
+    a.boy.array[i] = q.b || 1;
   }
   uc.par.geometry.setDrawRange(0, np);
-  a.position.needsUpdate = a.renk.needsUpdate = true;
+  a.position.needsUpdate = a.renk.needsUpdate = a.boy.needsUpdate = true;
   uc.tun.visible = tunel;
 }
 

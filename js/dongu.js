@@ -91,8 +91,9 @@ function draw() {
       .map((o) => ({ z: o.z - S.d + CB, f: D[o.k], o }))
       .filter((a) => (a.z > 0.7 && a.z < 104) || a.o.k == 'tax');
     if (mode != 'menu') L.push({ z: CB, f: runner }, { z: CB - S.hd, f: hunter });
-    if (S.rec && S.rec > S.d - 5 && S.rec < S.d + 95) {
-      const z = S.rec - S.d + CB;
+    const sr = siradaki();
+    if (sr.m && sr.m < S.d + 95) {
+      const z = sr.m - S.d + CB;
       L.push({
         z,
         f() {
@@ -104,7 +105,7 @@ function draw() {
             line(p, P(s * 3.5, 4.4, z), 0.1 * p[2], rgb(c));
           }
           face(-3.5, 3.5, 3.9, 4.9, z, rgb([10, 50, 66], 0.85));
-          txt('Rekorun: ' + S.rec + ' m', 0, 4.38, z, 0.78, rgb(c));
+          txt((sr.ad || 'Rekorun') + ': ' + sr.m + ' m', 0, 4.38, z, 0.78, rgb(c));
         },
       });
     }
@@ -271,7 +272,7 @@ function tick(dt) {
       a.x += a.vx * dt;
       a.y += a.vy * dt;
       a.z += (a.vz + (mode == 'run' ? S.v * 0.7 : 0)) * dt;
-      a.vy -= 14 * dt;
+      a.vy -= (a.g ?? 14) * dt;
     }
     parts = parts.filter((a) => a.a > 0);
     for (const f of floats) f.a += dt;

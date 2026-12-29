@@ -2,7 +2,7 @@
 const DEF = { start: 60, hit: 15, speed: 100, drain: 100 },
   KEY = 'zaman-kosusu';
 /* yoldaki zaman parçaları: verdiği süre, verdiği kredi, aşırı yüklenme için gereken adet, aralarındaki metre */
-const PAR = { sn: 0.3, kr: 0.3, asiri: 90, ara: 4.2 },
+const PAR = { sn: 0.2, kr: 0.2, asiri: 90, ara: 4.2 },
   MAXMUL = 3,
   ADIM = 0.25,
   OZEL = 1.25;
@@ -38,6 +38,10 @@ const NEW = () => ({
   atla: 0,
   cvr: 0,
   kd: 0,
+  /* sunucusuz arkadaş listesi: takma ad, rastgele kimlik, arkadaşlar {k,ad,m,d} */
+  ad: '',
+  kim: '',
+  ark: [],
   dn: { d: 0, l: [] },
   gn: { d: 0, p: [0, 0, 0], b: 0 },
 });

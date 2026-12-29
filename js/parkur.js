@@ -14,8 +14,10 @@ function rowOf(z, hard) {
     .forEach((l, i) => add(i == 0 && Math.random() < 0.45 ? 'red' : ob(), l, z));
 }
 /* engel araları, saniye: ard arda sıralar, iki bölüm arası (başta, uzakta) */
-const ARA = { sira: 1.15, bas: 1.4, son: 0.95, siraSon: 0.82 },
+const ARA = { sira: 1.15, bas: 1.15, son: 0.85, siraSon: 0.82 },
   araS = () => lerp(ARA.sira, ARA.siraSon, zor());
+/* ara sıralardaki yeşil panel payı ve uzaklaştıkça azalması */
+const PANEL = { yesil: 0.24, azal: 0.12 };
 function gen() {
   while (S.nz < S.d + 150) {
     const z = S.nz,
@@ -37,7 +39,7 @@ function gen() {
           [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5][ri(13)]
         ];
         /* uzaklaştıkça süre veren bölümler seyrekleşir */
-        if (k == 'drone' && Math.random() < zor() * 0.75) k = 'rows';
+        if (k == 'drone' && Math.random() < 0.35 + zor() * 0.5) k = 'rows';
         /* saat temalı hareketli engeller: dişli 60 m, sarkaç 200 m sonrasında, mesafeyle sıklaşır ve hızlanır */
         if (S.d > 60 && Math.random() < 0.2 + 0.16 * h) k = S.d > 200 && Math.random() < 0.5 ? 'sarkac' : 'disli';
       } while (k == S.last);
@@ -97,7 +99,7 @@ function gen() {
           a = (k == 'disli') == (i % 2 == 0) ? 'dis' : 'sar',
           sr = a == 'sar',
           zz = z + v * 0.55 + i * st * 1.35;
-        add(a, sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: (2.1 + zor()) / v });
+        add(a, sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: (2.9 + 1.3 * zor()) / v });
         /* kaçış payı: üçüncü şerit çoğu zaman boş; sarkacın yanına kırmızı kapı konmaz */
         if (Math.random() < 0.3 + 0.25 * zor()) add(!sr && Math.random() < 0.3 + 0.3 * h ? 'red' : sr ? 'low' : 'high', sol ? 0 : 2, zz);
       }
@@ -109,6 +111,19 @@ function gen() {
       add('high', L[1], zz);
       if (h > 0.4) add('red', L[2], zz);
       len = v * 0.72;
+    }
+    /* boş kalan aralara bizim panellerden bir sıra: kırmızı, yanında yeşil, mor ya da turbo; en az bir şerit açık kalır */
+    if (k != 'gates' && k != 'worm' && Math.random() < 0.85) {
+      const p = shuf([0, 1, 2]),
+        y = z + len + st,
+        q = Math.random(),
+        ye = PANEL.yesil - zor() * PANEL.azal;
+      add('red', p[0], y);
+      if (q < ye) add('green', p[1], y);
+      else if (q < ye + 0.2) add('q', p[1], y);
+      else if (q < ye + 0.28 && k != 'tax') add('tax', p[1], y, { len: v * 0.5 });
+      else if (q < 0.8) add('red', p[1], y);
+      len += st;
     }
     S.nz += len + v * lerp(ARA.bas, ARA.son, zor());
     if (S.nz > S.nc) {

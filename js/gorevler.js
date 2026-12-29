@@ -16,8 +16,7 @@ const TK = [
     ['clean', 500, 'm çarpmadan koş'],
   ],
 ];
-const tasks = () => TK[sv.ts.g % 3].map((t) => [t[0], t[1] * Math.min(t[0] == 'panic' || t[0] == 'clean' ? 2 : 6, 1 + Math.floor(sv.ts.g / 3)), t[2]]),
-  SKIP = [1000, 1500, 2500];
+const tasks = () => TK[sv.ts.g % 3].map((t) => [t[0], t[1] * Math.min(t[0] == 'panic' || t[0] == 'clean' ? 2 : 6, 1 + Math.floor(sv.ts.g / 3)), t[2]]);
 /* ---------- günlük görevler: her gün havuzdan 3 tane, herkese aynı ---------- */
 const GH = [
     [

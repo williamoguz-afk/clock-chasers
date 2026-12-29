@@ -206,8 +206,7 @@ const SC = {
     }
   },
   task() {
-    const q = tasks(),
-      c = SKIP[sv.ts.g % 3];
+    const q = tasks();
     const gl = gunluk();
     $('sb').innerHTML =
       `<h3>Bugünün görevleri</h3><p>Üçünü de bitirene +1 Kronos Çipi. ${hm(geceye())} sonra yenilenir.</p>` +
@@ -222,7 +221,7 @@ const SC = {
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
         })
         .join('') +
-      `<h3>Çarpan görevleri</h3><p>Üç görevi bitir, kredi çarpanın ${mul() < MAXMUL ? mulY() + ' yerine ' + mulY(Math.min(MAXMUL, mul() + ADIM)) + ' olsun' : 'en üstte: ' + mulY()}. En fazla ${mulY(MAXMUL)}. Günde bir görevi krediyle geçebilirsin.${sv.own.includes(SOV) ? '' : ` ${SOVG} üçlü bitirene Sonsuzluk Şövalyesi bedava (${sv.ts.g} / ${SOVG}).`}</p>` +
+      `<h3>Çarpan görevleri</h3><p>Üç görevi bitir, kredi çarpanın ${mul() < MAXMUL ? mulY() + ' yerine ' + mulY(Math.min(MAXMUL, mul() + ADIM)) + ' olsun' : 'en üstte: ' + mulY()}. En fazla ${mulY(MAXMUL)}.${sv.own.includes(SOV) ? '' : ` ${SOVG} üçlü bitirene Sonsuzluk Şövalyesi bedava (${sv.ts.g} / ${SOVG}).`}</p>` +
       q
         .map((t, i) => {
           const p = sv.ts.p[i],
@@ -233,21 +232,13 @@ const SC = {
             nf(p) + ' / ' + nf(t[1]),
             d
               ? `<span class="odl ok">${I('onay', 26)}Tamam</span>`
-              : `<button class="pr" id="t${i}" ${sv.cr < c || sv.atla == today() ? 'disabled' : ''}>${sv.atla == today() ? 'Yarın geçilir' : nf(c) + ' krediye geç'}</button>`,
+              : /* kalkanı ya da dondurucusu bitene mağaza yolu */
+                (t[0] == 'shield' && !sv.sh) || (t[0] == 'freeze' && !sv.fz)
+                ? '<button class="pr" data-s="shop:1">Mağazadan al</button>'
+                : '',
           ).replace(/<\/i>/, `</i><div class="pg"><u style="width:${(p / t[1]) * 100}%"></u></div>`);
         })
         .join('');
-    q.forEach((t, i) =>
-      on('t' + i, () => {
-        sv.cr -= c;
-        sv.atla = today();
-        sv.ts.p[i] = t[1];
-        audio();
-        sfx('gate');
-        done(t);
-        redraw();
-      }),
-    );
   },
   me() {
     $('sb').innerHTML =

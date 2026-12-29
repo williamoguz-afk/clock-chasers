@@ -38,6 +38,26 @@ function burst(x, y, z, c, n = 14) {
   for (let i = 0; i < n; i++)
     parts.push({ x, y, z, vx: rnd(-4, 4), vy: rnd(-1, 7), vz: rnd(2, 12), c, a: rnd(0.4, 0.9) });
 }
+/* havai fişek: 1,8 saniyeye yayılan yedi patlama, koşucunun önünde gökyüzünde açılır */
+function havai() {
+  S.fz2 = 0;
+  S.fis = Array.from({ length: calm ? 2 : 7 }, (_, i) => [i * 0.3, (i % 2 ? 1 : -1) * rnd(5, 2), rnd(9.4, 6.6), [G, Y, V, C, R][(i + ri(2)) % 5]]);
+}
+function fisek([, x, y, c]) {
+  /* iki halka: dışta renkli büyük küre, içte beyaz parıltı */
+  const z = S.d + rnd(17, 12),
+    n = 56,
+    pr = c.map((v) => v * 1.08);
+  for (let i = 0; i < n; i++) {
+    const u = 1 - (2 * (i + 0.5)) / n,
+      q = Math.sqrt(1 - u * u),
+      a = i * 2.39996,
+      ic = i % 4 == 0,
+      h = ic ? rnd(4, 2) : rnd(9.5, 8);
+    parts.push({ x: x + Math.cos(a) * q * h * 0.13, y: y + u * h * 0.13, z, vx: Math.cos(a) * q * h, vy: u * h + 1.5, vz: S.v * 0.3 + Math.sin(a) * q * h * 0.4, c: ic ? [215, 205, 185] : pr, a: rnd(1.1, 0.7), g: 6, b: ic ? 1.1 : 1.95 });
+  }
+  sfx('fisek');
+}
 function buzz(p) {
   try {
     navigator.vibrate && navigator.vibrate(p);
@@ -162,7 +182,7 @@ function wormOut() {
   S.inv = 1.2;
   flash('#fff', 0.6);
   if (S.win) {
-    S.cr += 100;
+    S.cr += 50;
     pop('+300 m', G, 1.3);
     sfx('fever');
   } else if (Math.random() < 0.5) {
@@ -196,7 +216,7 @@ function step(dt) {
   if (S.wt > 0) {
     S.wt -= dt;
     S.d += S.wv * dt;
-    S.cr += S.wv * dt * 0.9;
+    S.cr += S.wv * dt * 0.45;
     S.v = vel();
     S.x += (lx(S.lane) - S.x) * 0.2;
     S.ph += dt * 9;
@@ -218,7 +238,7 @@ function step(dt) {
   const d0 = S.d;
   S.d += v * dt;
   /* kredi koşulan süreye göredir: hız arttıkça karakterler çabucak açılmasın */
-  S.cr += (v / vel()) * 17 * dt * (S.fv > 0 ? 2 : 1);
+  S.cr += (v / vel()) * 12 * dt * (S.fv > 0 ? 2 : 1);
   S.ph += v * dt * 0.78;
   S.clean += v * dt;
   ev('clean', Math.floor(S.clean), 1);
@@ -313,12 +333,12 @@ function step(dt) {
     pop('HIZ ' + S.hk, C, 1.25);
     flash('#4fd4ff', 0.22);
     sfx('hiz');
-    buzz(50);
   }
-  if (rkHedef && !S.hg && S.d > rkHedef) {
-    S.hg = 1;
-    pop('Arkadaşını geçtin!', Y, 1.2);
-    sfx('fever');
+  arkGec();
+  /* sıradaki havai fişekler */
+  if (S.fis.length) {
+    S.fz2 = (S.fz2 || 0) + dt;
+    while (S.fis.length && S.fz2 >= S.fis[0][0]) fisek(S.fis.shift());
   }
   const b = Math.floor(S.d / BL);
   if (b != S.b) {

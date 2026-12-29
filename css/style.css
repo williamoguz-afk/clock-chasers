@@ -2129,3 +2129,8 @@ b.n,
   stroke-linejoin: round;
   filter: drop-shadow(0 0 5px #4dffa0);
 }
+.cks {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+}

@@ -74,10 +74,13 @@ function sfx(k) {
     tone(80, t, 1.6, 'sawtooth', 0.25, 900);
     hiss(t, 1.5, 0.4, 700);
   }
-  if (k == 'hiz') {
-    tone(180, t, 0.45, 'sawtooth', 0.16, 900);
-    hiss(t, 0.5, 0.3, 1800);
+  /* hız kademesi: yumuşak, yükselen üç nota (çarpma sesine benzemesin) */
+  if (k == 'fisek') {
+    hiss(t, 0.5, 0.35, 700);
+    hiss(t + 0.06, 0.35, 0.2, 5200);
+    tone(110, t, 0.3, 'sine', 0.35, 45);
   }
+  if (k == 'hiz') [440, 587, 880].forEach((f, i) => tone(f, t + i * 0.07, 0.28, 'sine', 0.16, f * 1.02));
   if (k == 'fever')
     [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.3, 'sawtooth', 0.12));
   if (k == 'dead') {
