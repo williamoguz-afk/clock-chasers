@@ -75,7 +75,7 @@ function gen() {
       add(ob(), L[1], z);
       add(ob(), L[2], z);
     }
-    /* altın yol: girişteki panel +15 sn verir, arkasındaki şerit boştur; nadir çıkar */
+    /* turbo: turuncu panel 5 sn hız ve kırma gücü verir (yeşil süre verir); nadir çıkar */
     if (k == 'tax') {
       const n = 3,
         l = (n - 1) * st + v * 0.5;

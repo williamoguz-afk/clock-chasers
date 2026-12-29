@@ -91,7 +91,7 @@ function combo() {
   if (S.fv <= 0 && (S.sk >= PAR.asiri || S.gk >= 5)) {
     S.fv = 5;
     S.sk = S.gk = 0;
-    pop('AŞIRI YÜKLENME', Y, 1.2);
+    pop('TURBO', Y, 1.2);
     flash('#ffd566', 0.5);
     sfx('fever');
     buzz(60);
@@ -122,8 +122,10 @@ function touch(o) {
     if (!w) shake = 0.7;
   }
   if (o.k == 'tax') {
-    gain(15);
-    ev('gate');
+    /* turbo: süre vermez; 5 sn boyunca hızlanır, engelleri kırar, kredi iki katı */
+    S.fv = 5;
+    S.itme = 1;
+    pop('TURBO', Y, 1.35);
     burst(o.x, 1.5, o.z, Y, 34);
     flash('#ffcf52', 0.35);
     sfx('fever');

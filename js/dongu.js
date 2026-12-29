@@ -219,7 +219,7 @@ function hud() {
     S.fz > 0
       ? 'Süre donduruldu: ' + Math.ceil(S.fz) + ' sn'
       : S.fv > 0
-        ? 'Aşırı yüklenme: her şeyi kır!'
+        ? 'Turbo: her şeyi kır!'
         : '',
     (v) => ($('rate').lastElementChild.textContent = v),
   );

@@ -115,5 +115,5 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 - Engel araları saniye cinsindendir (`ARA`, js/parkur.js). Hız arttıkça mesafe kendiliğinden açılır.
 - Her yayında index.html içindeki `?v=` sayısını bir artır; telefonlar böylece eski dosyayı kullanmaz.
 - Hız kademeleri `KD` (kaç metrede bir) ve `KH` (her kademenin hızı), js/parkur.js içindedir.
-- Kod içinde `tax` adını taşıyan panel artık altın yoldur: +15 sn verir.
+- Kod içinde `tax` adını taşıyan turuncu panel turbodur: süre vermez, 5 sn hız ve engel kırma verir.
 - Sunucu yokken davet, `?meydan=metre` linkiyle çalışır; linkte sadece rekor vardır.

@@ -119,10 +119,10 @@ function ucNesneKur() {
     g.userData.hit = sv.cfg.hit;
     return g;
   };
-  /* altın yol */
+  /* turbo paneli */
   yap.tax = () => {
     const g = new T.Group(),
-      k = kapi([255, 190, 50], '+15', 'altın yol')(),
+      k = kapi([255, 190, 50], 'TURBO', 'kır geç')(),
       y = new T.Mesh(
         new T.PlaneGeometry(1.86, 1).rotateX(-Math.PI / 2).translate(0, 0.02, -0.5),
         new T.ShaderMaterial({
