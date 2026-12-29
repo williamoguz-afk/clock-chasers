@@ -1,3 +1,59 @@
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('../yazi/chakra-petch-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+300-323,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('../yazi/chakra-petch-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 700 900;
+  font-display: swap;
+  src: url('../yazi/chakra-petch-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+300-323,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 700 900;
+  font-display: swap;
+  src: url('../yazi/chakra-petch-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-weight: 300 500;
+  font-display: swap;
+  src: url('../yazi/exo-2-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+300-323,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0;
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-weight: 300 500;
+  font-display: swap;
+  src: url('../yazi/exo-2-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('../yazi/exo-2-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+300-323,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0;
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('../yazi/exo-2-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;
+}
 :root {
   color-scheme: dark;
   --bg: #0a1026;
@@ -25,7 +81,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.45 Saira,
+    16px/1.45 'Exo 2',
     'Segoe UI',
     system-ui,
     sans-serif;
@@ -37,13 +93,13 @@ h1,
 h2,
 b.n,
 .num {
-  font-family: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-family: 'Chakra Petch', 'Arial Narrow', Impact, sans-serif;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 button {
   font:
-    600 16px/1.2 Saira,
+    600 16px/1.2 'Exo 2',
     system-ui,
     sans-serif;
   color: inherit;
@@ -120,7 +176,7 @@ canvas#c {
 #bar .mx {
   color: var(--gold);
   font:
-    800 21px/1 'Saira Extra Condensed',
+    800 21px/1 'Chakra Petch',
     sans-serif;
 }
 #menu h1 {
@@ -199,7 +255,7 @@ canvas#c {
 #pick span {
   display: block;
   font:
-    400 14px/1.3 Saira,
+    400 14px/1.3 'Exo 2',
     sans-serif;
   color: #d5def2;
 }
@@ -305,7 +361,7 @@ canvas#c {
 #hud .side i {
   display: block;
   font:
-    400 14px/1.2 Saira,
+    400 14px/1.2 'Exo 2',
     sans-serif;
   color: #d5def2;
 }
@@ -370,7 +426,7 @@ canvas#c {
 #pw em {
   display: block;
   font:
-    800 19px/1 'Saira Extra Condensed',
+    800 19px/1 'Chakra Petch',
     sans-serif;
   color: var(--gold);
 }
@@ -767,7 +823,7 @@ a {
 }
 #aI {
   font:
-    600 20px/1.2 Saira,
+    600 20px/1.2 'Exo 2',
     sans-serif;
   width: 100%;
   min-height: 52px;
@@ -844,7 +900,7 @@ a {
   filter: drop-shadow(0 6px 14px #0009);
 }
 #logo text {
-  font-family: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+  font-family: 'Chakra Petch', 'Arial Narrow', Impact, sans-serif;
   font-weight: 800;
 }
 .hz {
@@ -870,4 +926,224 @@ a {
   #nav {
     margin-top: 8px;
   }
+}
+
+/* ---------- futuristik görünüm ---------- */
+:root {
+  --cam: linear-gradient(160deg, #1b2a5ecc, #0a1130d9 60%);
+  --cizgi: #7fd8ff55;
+  --kes: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+canvas#c3 {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.num,
+h1,
+h2,
+b.n,
+#sb h3 {
+  letter-spacing: 0.01em;
+}
+.panel h2,
+#sheet h2 {
+  font-size: 32px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 30%, #8fe9ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px #3df2ff66);
+}
+#clock {
+  font-size: 58px;
+  letter-spacing: -0.01em;
+  text-shadow:
+    0 0 4px #fff8,
+    0 0 18px #3df2ffcc,
+    0 0 40px #3d9cff88;
+}
+#clock small {
+  font-size: 0.5em;
+  color: #a9f3ff;
+}
+#clock.low {
+  color: #ffd9dd;
+  text-shadow:
+    0 0 6px #ff3049,
+    0 0 26px #ff3049;
+}
+#clock.ice {
+  color: #e6fbff;
+}
+#hud .side {
+  font-size: 22px;
+  text-shadow: 0 0 12px #3df2ff99;
+}
+#hud .side i {
+  font-size: 13px;
+  color: #ffe2a3;
+}
+#fv {
+  top: 74px;
+  height: 7px;
+  border-radius: 0;
+  background: #050a20b0;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+#fv div {
+  background: linear-gradient(90deg, #ff9d2e, #ffe58a);
+}
+#rate {
+  top: 88px;
+  font-size: 13px;
+  color: #dff6ff;
+}
+#pause,
+#bar button,
+#mid button,
+#pick button,
+#pw button {
+  background: var(--cam);
+  border: 1px solid var(--cizgi);
+  box-shadow: inset 0 0 14px #58c8ff22;
+}
+#bar button,
+#pause,
+#mid button,
+#pw button {
+  border-radius: 4px 12px 4px 12px;
+}
+#pw button {
+  border-width: 1.5px;
+}
+#pw em {
+  font-size: 16px;
+}
+#pw button.act {
+  border-color: var(--plus);
+  background: linear-gradient(160deg, #0f5c50e0, #08302fe0);
+  box-shadow:
+    inset 0 0 18px #4dffa044,
+    0 0 16px #4dffa066;
+}
+#bar .mx {
+  font-size: 18px;
+}
+#pick div {
+  font-size: 23px;
+  text-shadow: 0 0 14px #3df2ff99;
+}
+.go {
+  border-radius: 0;
+  clip-path: var(--kes);
+  box-shadow: none;
+  background: linear-gradient(180deg, #b8ffdc, #3dffa0 45%, #12c878);
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.go:active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+.go.buy {
+  box-shadow: none;
+  background: linear-gradient(180deg, #fff0bd, #ffcf52 45%, #f09a1c);
+}
+.go.ad {
+  box-shadow: none;
+  background: linear-gradient(180deg, #efe0ff, #bf93ff 45%, #8a55ee);
+}
+.go.gg {
+  box-shadow: none;
+  background: #fff;
+}
+.go:disabled {
+  box-shadow: none;
+  background: #5b678f;
+}
+.sec {
+  border-radius: 3px 12px 3px 12px;
+  background: linear-gradient(160deg, #33457fcc, #1b2756e0);
+  border: 1px solid #7fb8ff40;
+}
+.sec.v {
+  background: linear-gradient(180deg, #e2ccff, #b186ff);
+}
+.panel {
+  background: #03061499;
+}
+.panel > div {
+  border-radius: 4px 24px 4px 24px;
+  border: 1px solid var(--cizgi);
+  background: linear-gradient(165deg, #162350f2, #070c24f7 65%);
+  box-shadow:
+    0 0 44px #2aa8ff33,
+    inset 0 0 40px #3d8cff1a;
+}
+#sheet {
+  background: linear-gradient(170deg, #121c46, #060a1e 55%);
+}
+#sheet header button,
+#tabs button,
+.it,
+.oz,
+#cal button,
+#roster button {
+  background: linear-gradient(160deg, #22305fd9, #111a3cf0);
+  border: 1px solid #7fb8ff2e;
+}
+.it,
+.oz,
+#roster button {
+  border-radius: 4px 18px 4px 18px;
+}
+#cal button {
+  border-radius: 3px 11px 3px 11px;
+}
+#tabs button {
+  border-radius: 3px 11px 3px 11px;
+  font-size: 14px;
+}
+#tabs button.on {
+  background: linear-gradient(180deg, #e9fbff, #8fe4ff);
+}
+#cal .ok {
+  background: linear-gradient(160deg, #1c6a56, #0f3d38);
+}
+#cal .now {
+  background: linear-gradient(180deg, #b8ffdc, #3dffa0);
+}
+#cal .miss {
+  background: linear-gradient(160deg, #7a55c0, #45307c);
+}
+.pr {
+  border-radius: 3px 10px 3px 10px;
+}
+#stats b {
+  font-size: 24px;
+}
+#toast {
+  border-radius: 3px 14px 3px 14px;
+  background: linear-gradient(180deg, #f2fcff, #bfeaff);
+  box-shadow: 0 0 26px #3df2ff66;
+}
+#roster canvas {
+  height: auto;
+  aspect-ratio: 330 / 390;
+}
+.ozr canvas {
+  aspect-ratio: 330 / 390;
+  flex-basis: 190px;
+}
+#logo text {
+  font-family: 'Chakra Petch', 'Arial Narrow', sans-serif;
+}
+#hint {
+  font-size: 36px;
+  text-shadow: 0 0 18px #4dffa0;
 }

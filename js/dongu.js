@@ -1,5 +1,65 @@
 /* ---------- kare ---------- */
+/* havada beliren yazılar */
+function yazilar(u) {
+  for (const f of floats) {
+    const p = uc.ok ? ucP(f.x * 0.7, 2.75 + f.a * 1.7, 0) : P(f.x * 0.7, 2.9 + f.a * 1.9, CB),
+      k = f.a < 0.12 ? (f.a / 0.12) * 1.25 : 1.25 - cl((f.a - 0.12) / 0.1) * 0.25;
+    let px = H * (uc.ok ? 0.05 : 0.062) * f.k * k;
+    g.font = `800 ${px}px ${FN}`;
+    const w = g.measureText(f.s).width;
+    if (w > u * 0.9) {
+      px *= (u * 0.9) / w;
+      g.font = `800 ${px}px ${FN}`;
+    }
+    const hw = Math.min(w, u * 0.9) / 2 + 8,
+      x = cl(p[0], hw, W - hw);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.globalAlpha = cl((1.1 - f.a) * 3);
+    g.lineWidth = px * 0.16;
+    g.lineJoin = 'round';
+    g.save();
+    g.translate(x, p[1]);
+    g.transform(1, 0, -0.14, 1, 0, 0);
+    g.shadowColor = rgb(f.c);
+    g.shadowBlur = px * 0.55;
+    g.strokeStyle = rgb(mix(f.c, [4, 8, 24], 0.78), 0.9);
+    g.strokeText(f.s, 0, 0);
+    g.shadowBlur = 0;
+    const q = g.createLinearGradient(0, -px * 0.4, 0, px * 0.42);
+    q.addColorStop(0, '#fff');
+    q.addColorStop(0.45, rgb(mix(f.c, [255, 255, 255], 0.55)));
+    q.addColorStop(1, rgb(f.c));
+    g.fillStyle = q;
+    g.fillText(f.s, 0, 0);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+}
 function draw() {
+  if (uc.ok) {
+    ucCiz();
+    g.clearRect(0, 0, W, H);
+    if (mode == 'menu') {
+      const t = g.createLinearGradient(0, 0, 0, H * 0.36);
+      t.addColorStop(0, 'rgba(4,6,22,.78)');
+      t.addColorStop(0.6, 'rgba(4,6,22,.4)');
+      t.addColorStop(1, 'rgba(4,6,22,0)');
+      g.fillStyle = t;
+      g.fillRect(0, 0, W, H * 0.36);
+      const q = g.createLinearGradient(0, H * 0.66, 0, H);
+      q.addColorStop(0, 'rgba(4,6,22,0)');
+      q.addColorStop(1, 'rgba(4,6,22,.88)');
+      g.fillStyle = q;
+      g.fillRect(0, H * 0.66, W, H * 0.34);
+    }
+    yazilar(Math.min(W, H * 0.62));
+    if (mode == 'dead') {
+      g.fillStyle = `rgba(20,2,8,${cl(S.catch * 0.5, 0, 0.55)})`;
+      g.fillRect(0, 0, W, H);
+    }
+    return;
+  }
   const sh = calm ? 0 : shake;
   cx = W / 2 + (Math.random() - 0.5) * sh * W * 0.05;
   hz = H * 0.35 + (Math.random() - 0.5) * sh * H * 0.02;
@@ -96,29 +156,7 @@ function draw() {
     g.strokeStyle = S.fv > 0 ? rgb(Y, 0.65) : bt == 'a' ? 'rgba(255,150,140,.35)' : 'rgba(200,240,240,.33)';
     g.stroke();
   }
-  for (const f of floats) {
-    const p = P(f.x * 0.7, 2.9 + f.a * 1.9, CB),
-      k = f.a < 0.12 ? (f.a / 0.12) * 1.25 : 1.25 - cl((f.a - 0.12) / 0.1) * 0.25;
-    let px = H * 0.062 * f.k * k;
-    g.font = `800 ${px}px ${FN}`;
-    const w = g.measureText(f.s).width;
-    if (w > u * 0.9) {
-      px *= (u * 0.9) / w;
-      g.font = `800 ${px}px ${FN}`;
-    }
-    const hw = Math.min(w, u * 0.9) / 2 + 8,
-      x = cl(p[0], hw, W - hw);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.globalAlpha = cl((1.1 - f.a) * 3);
-    g.lineWidth = px * 0.16;
-    g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(4,16,20,.85)';
-    g.strokeText(f.s, x, p[1]);
-    g.fillStyle = rgb(f.c);
-    g.fillText(f.s, x, p[1]);
-    g.globalAlpha = 1;
-  }
+  yazilar(u);
   if (mode == 'menu') {
     const t = g.createLinearGradient(0, 0, 0, H * 0.4);
     t.addColorStop(0, 'rgba(6,10,26,.95)');
@@ -236,6 +274,7 @@ function size() {
   cv.height = H * r;
   g.setTransform(r, 0, 0, r, 0, 0);
   F = Math.min(H * 0.6, W * 1.18);
+  ucBoyut();
 }
 addEventListener('resize', () => {
   size();
@@ -243,6 +282,12 @@ addEventListener('resize', () => {
 });
 document.fonts && document.fonts.ready.then(place);
 for (let i = 0; i < 70; i++) rain.push([Math.random(), Math.random(), Math.random()]);
+/* sv.gfx: 2 yüksek, 1 orta, 0 eski 2B çizim */
+if (sv.gfx !== 0) {
+  uc.kal = sv.gfx || 2;
+  ucKur();
+}
+$('c3').hidden = !uc.ok;
 size();
 home();
 let tp = 0;
@@ -254,8 +299,12 @@ function loop(t) {
     draw();
     if (raw > 0.024 && raw < 0.2) slow++;
     else slow = Math.max(0, slow - 1);
-    if (slow > 50 && ps > 0.5) {
-      ps *= 0.8;
+    if (slow > 50 && (ps > 0.5 || (uc.ok && uc.kal > 1))) {
+      /* yavaş telefonda önce çözünürlük, sonra ışıma ve yansıma kalitesi düşer */
+      if (uc.ok && uc.kal > 1 && ps < 0.7) {
+        uc.kal = 1;
+        ps = 0.9;
+      } else ps *= 0.8;
       slow = 0;
       size();
     }

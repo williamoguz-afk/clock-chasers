@@ -678,6 +678,7 @@ function personX(c, J, o) {
   person(c, J, o);
 }
 function portrait(e, i) {
+  if (uc.ok) return ucPortre(e, i);
   const w = (e.width = 220),
     h = (e.height = 260),
     k = 112;

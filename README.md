@@ -2,7 +2,7 @@
 
 Tarayıcıda çalışan sonsuz koşu oyunu prototipi. Süren hem canın hem paran: saniye topla, hatanı ömründen öde, sıfıra vurmadan kaç.
 
-Kurulum, derleme ve bağımlılık yok. Düz HTML, CSS ve JavaScript; görüntü Canvas 2D ile çiziliyor. Tek dış kaynak Google Fonts yazı tipi, internet yoksa sistem yazı tipine düşer.
+Kurulum, derleme ve bağımlılık yok. Düz HTML, CSS ve JavaScript; görüntü 3B (WebGL, three.js) çiziliyor. 3B açılmayan cihazda eski Canvas 2D çizime döner. Ayarlar > Grafik ile de seçilir.
 
 ## Çalıştırma
 
@@ -52,6 +52,11 @@ Dosyalar modül değil, sırayla yüklenen düz script'ler ve ortak değişkenle
 | `js/oduller.js` | Ödül verme, reklam ve satın alma yer tutucuları |
 | `js/ana-ekran.js` | Ana ekran |
 | `js/ekranlar.js` | Mağaza, görev, takvim, çark, Zaman İzi, ayarlar |
+| `js/three-paket.js` | three.js 3B kütüphanesi (MIT), hazır paket, elle değiştirme |
+| `js/uc-sahne.js` | 3B motor: gökyüzü, şehir, ıslak yol, bitkiler, panolar, renk ayarı. Ortam renkleri `UCB` |
+| `js/uc-karakter.js` | 20 karakterin 3B modeli, duruşlar, Zaman Avcısı, mağaza resimleri |
+| `js/uc-nesne.js` | 3B engeller, kapılar, parçalar, tünel, kamera |
+| `yazi/` | Yazı tipleri: Chakra Petch ve Exo 2 (açık lisans) |
 | `js/uygulama.js`, `manifest.json`, `ikon/` | Telefona kurulum. Oyun internetle açılır |
 | `js/sunucu-ayar.js` | Sunucu adresi ve herkese açık anahtar. Boşken giriş, davet ve lig görünmez |
 | `js/sunucu.js` | Google / Apple girişi, takma ad, davet, arkadaş ligi |

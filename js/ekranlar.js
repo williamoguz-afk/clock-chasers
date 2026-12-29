@@ -341,6 +341,7 @@ const SC = {
   set() {
     $('sb').innerHTML =
       `<div class="two"><button class="sec" id="oSnd">Ses: ${sv.snd ? 'açık' : 'kapalı'}</button><button class="sec" id="oTut">Öğretici: ${sv.tut ? 'açık' : 'kapalı'}</button></div>` +
+      `<h3>Görüntü</h3><button class="sec" id="oGfx">Grafik: ${['eski 2B', 'orta', 'yüksek'][sv.gfx ?? 2]}</button>` +
       hesapHtml() +
       kurHtml() +
       `<h3>Denge ayarları</h3>${sunVar() ? '<p>Bu değerleri değiştirirsen koşuların arkadaş ligine girmez.</p>' : ''}` +
@@ -358,6 +359,11 @@ const SC = {
         }),
     );
     hesapBagla();
+    on('oGfx', () => {
+      sv.gfx = [2, 0, 1][sv.gfx ?? 2];
+      save();
+      location.reload();
+    });
     on('kur', kur);
     on('oSnd', () => {
       sv.snd = sv.snd ? 0 : 1;
