@@ -15,13 +15,23 @@ function rowOf(z, hard) {
 }
 /* engel araları, saniye: ard arda sıralar, iki bölüm arası (başta, uzakta) */
 const ARA = { sira: 1.15, bas: 1.15, son: 0.85, siraSon: 0.82 },
-  /* her 10 hız kademesinde sıralar %10 sıklaşır */
-  sik = () => 1 + 0.1 * Math.floor(kademe() / 10),
+  /* 10. ve 20. hız kademesinde sıralar %10 sıklaşır. Daha fazlası olmaz: zıplayıp inmek 0,72 sn sürer, art arda alçak engele yetişilemez */
+  sik = () => 1 + 0.1 * Math.min(2, Math.floor(kademe() / 10)),
   araS = () => lerp(ARA.sira, ARA.siraSon, zor()) / sik();
 /* ara sıralardaki yeşil panel payı ve uzaklaştıkça azalması */
 const PANEL = { yesil: 0.24, azal: 0.12 };
 function gen() {
   while (S.nz < S.d + 150) {
+    /* usta bölgesi: 10.000 m'den sonra her 2.500 m'de bir üst üste dolu sıralar gelir */
+    if (S.nz > S.dl) {
+      const n = Math.min(8, 5 + Math.floor((S.dl - 10000) / 7500)),
+        a = vel() * 0.76;
+      for (let i = 0; i < n; i++) rowOf(S.nz + i * a, 1);
+      S.nz += (n + 0.6) * a;
+      S.dl += 2500;
+      pop('Zor dalga!', R, 1.2);
+      sfx('hit');
+    }
     const z = S.nz,
       v = vel(),
       h = cl(S.d / 2200),
@@ -32,7 +42,7 @@ function gen() {
     if (z > S.nw) {
       k = 'worm';
       S.nw = z + rnd(440, 560);
-    } else if (S.since >= 4 + Math.round(Math.min(14, S.d / 560))) {
+    } else if (S.since >= 4 + Math.round(Math.min(14, S.d / 560) + (azal() - 1) * 6)) {
       k = 'gates';
       S.since = 0;
     } else
@@ -43,7 +53,7 @@ function gen() {
         /* uzaklaştıkça süre veren bölümler seyrekleşir */
         if (k == 'drone' && Math.random() < 0.35 + zor() * 0.5) k = 'rows';
         /* saat temalı hareketli engeller: dişli 60 m, sarkaç 200 m sonrasında, mesafeyle sıklaşır ve hızlanır */
-        if (S.d > 60 && Math.random() < 0.2 + 0.16 * h) k = S.d > 200 && Math.random() < 0.5 ? 'sarkac' : 'disli';
+        if (S.d > 60 && Math.random() < 0.2 + 0.16 * h + 0.12 * usta()) k = S.d > 200 && Math.random() < 0.5 ? 'sarkac' : 'disli';
       } while (k == S.last);
     S.last = k;
     const L = shuf([0, 1, 2]);
@@ -103,7 +113,7 @@ function gen() {
           sr = a == 'sar',
           zz = z + v * 0.55 + i * st * 1.35;
         /* sarkaç yolun üç şeridinde birden ve daha hızlı sallanır, yanına sabit engel konmaz */
-        add(a, sr ? ri(3) : sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: ((sr ? 4.8 : 2.9) + (sr ? 1.55 : 1.3) * zor()) / v });
+        add(a, sr ? ri(3) : sol + ri(2), zz, { sol, yon: Math.random() < 0.5 ? -1 : 1, hiz: ((sr ? 4.8 : 2.9) + (sr ? 1.55 : 1.3) * zor() + (sr ? 1 : 0.6) * usta()) / v });
         /* kaçış payı: üçüncü şerit çoğu zaman boş; sarkacın yanına kırmızı kapı konmaz */
         if (!sr && Math.random() < 0.3 + 0.25 * zor()) add(Math.random() < 0.3 + 0.3 * h ? 'red' : 'high', sol ? 0 : 2, zz);
       }
@@ -121,7 +131,7 @@ function gen() {
       const p = shuf([0, 1, 2]),
         y = z + len + st,
         q = Math.random(),
-        ye = PANEL.yesil - zor() * PANEL.azal;
+        ye = (PANEL.yesil - zor() * PANEL.azal) / azal();
       add('red', p[0], y);
       if (q < ye) add('green', p[1], y);
       else if (q < ye + 0.2) add('q', p[1], y);
@@ -154,7 +164,7 @@ function dizi() {
       );
   while (S.cz < S.nz - 6) {
     if (S.cn <= 0) {
-      S.cz += v * rnd(0.7, 0.35) * (1 + Math.min(9, S.d / 850));
+      S.cz += v * rnd(0.7, 0.35) * (1 + Math.min(9, S.d / 850)) * azal();
       const b = shuf([0, 1, 2]).filter((l) => Math.abs(l - S.cl) < 2 && !dolu(l, S.cz));
       if (!b.length) continue;
       S.cl = b[0];
@@ -192,10 +202,14 @@ const enine = (o) => {
    Süre hep normal akar; oyunu zorlaştıran hız, sıklaşan engeller ve seyrekleşen zaman parçalarıdır */
 const KD = 350,
   KH = Array.from({ length: 24 }, (_, i) => 19 + 31 * (1 - Math.pow(0.915, i)) + i * 0.15);
-const kademe = () => Math.min(KH.length, Math.floor(S.d / KD) + 1);
+/* 24. kademeden sonra durmaz: her KU metrede bir kademe daha, hız giderek azalan adımlarla artar */
+const KU = 600,
+  UB = 24 * KD;
+const kademe = () => (S.d < UB ? Math.floor(S.d / KD) + 1 : 25 + Math.floor((S.d - UB) / KU));
+const kHiz = (k) => (k <= 24 ? KH[k - 1] : KH[23] + 13 * (1 - Math.pow(0.94, k - 24)));
 const vel = () => {
-  const k = kademe() - 1,
-    v = k ? lerp(KH[k - 1], KH[k], cl((S.d - k * KD) / 45)) : KH[0];
+  const k = kademe(),
+    v = k > 1 ? lerp(kHiz(k - 1), kHiz(k), cl((S.d - (k <= 24 ? (k - 1) * KD : UB + (k - 25) * KU)) / 45)) : KH[0];
   if (S.tut) return 14;
   return ((S.ogr ? Math.min(v, 13 + Math.max(0, S.d - 128) / 12) : v) * sv.cfg.speed) / 100;
 };
@@ -203,3 +217,6 @@ const vel = () => {
 const drain = () => sv.cfg.drain / 100;
 /* zorluk: 0 başlangıç, 1 yaklaşık 14. kademe */
 const zor = () => cl(S.d / 4800);
+/* usta bölgesi (8.400 m sonrası): hareketli engeller 0'dan 1'e sıklaşır; süre kazandıranlar azal() kadar seyrekleşir ve bu hiç durmaz */
+const usta = () => cl((S.d - UB) / 16000),
+  azal = () => 1 + Math.max(0, S.d - UB) / 18000;

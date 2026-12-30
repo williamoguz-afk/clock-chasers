@@ -66,6 +66,7 @@ function fresh(tut) {
     since: 0,
     catch: 0,
     wt: 0,
+    dl: 10000,
     nw: rnd(420, 540),
     nc: rnd(2600, 3400),
     nm: rnd(260, 420),

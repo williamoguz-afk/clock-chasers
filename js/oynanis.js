@@ -203,8 +203,10 @@ function dusGok() {
   S.nz = S.cz = S.d + v * (DUS.sure + 1.5);
   S.cn = 0;
   S.nw = Math.max(S.nw, S.nz + 380);
-  for (let i = 0; i < 34; i++) {
-    const q = (i + 4) / 39,
+  /* usta bölgesinde gökyüzündeki kum saatleri de seyrekleşir */
+  const adet = Math.max(14, Math.round(34 / azal()));
+  for (let i = 0; i < adet; i++) {
+    const q = (4 + (i * 34) / adet) / 39,
       f = q * (yol.length - 1),
       a = Math.floor(f),
       o = add('sh', yol[a], S.d + v * DUS.sure * q, { y: dusY(q) + 0.9 });
