@@ -45,6 +45,66 @@ const OZP = [
   ['Yıldız Gezgini Seti', '119,90', { ch: [29], cr: 50000, chip: 15, fz: 8 }, 'Saçlarında galaksi taşır. Yıldız tozu izi bırakır.'],
   ['Kraliçeler Koleksiyonu', '359,90', { ch: [25, 26, 27, 28, 29], cr: 250000, chip: 80, sh: 40, noads: 1 }, 'Beş yeni özel kadın karakterin hepsi birlikte.'],
 ];
+/* Zaman Atlatıcı paketleri: [adet, fiyat] */
+const ATP = [
+  [10, '49,90'],
+  [25, '99,90'],
+  [60, '199,90'],
+];
+/* Zaman Kasası: krediyle ya da günde bir kez reklamla açılır. [ödül, yüzde]; yk: yeni karakter */
+const KSF = 3000,
+  KS = [
+    [{ cr: 1500 }, 28],
+    [{ cr: 2500 }, 22],
+    [{ sh: 2 }, 14],
+    [{ fz: 1 }, 9],
+    [{ cap: 2 }, 9],
+    [{ cr: 5000 }, 8],
+    [{ chip: 3 }, 6],
+    [{ at: 2 }, 2],
+    [{ cr: 10000 }, 1],
+    [{ yk: 1 }, 1],
+  ];
+const kasaHak = () => sv.kg != today();
+/* karakter: krediyle açılanlardan henüz alınmamış en ucuz üçünden biri; hepsi varsa 25.000 kredi */
+const kasaKar = () =>
+  CH.map((_, j) => j)
+    .filter((j) => CH[j].p > 0 && !sv.own.includes(j))
+    .sort((a, b) => CH[a].p - CH[b].p)
+    .slice(0, 3);
+function kasaCek() {
+  let r = Math.random() * 100,
+    i = 0;
+  while (i < KS.length - 1 && (r -= KS[i][1]) >= 0) i++;
+  if (!KS[i][0].yk) return KS[i][0];
+  const l = kasaKar();
+  return l.length ? { ch: [l[ri(l.length)]] } : { cr: 25000 };
+}
+/* kasa sarsılır, açılır, ödül çıkar */
+function kasaAc() {
+  if (wait) return;
+  wait = 1;
+  redraw();
+  audio();
+  const e = $('kasaR'),
+    D = calm ? 300 : 1300,
+    t0 = performance.now();
+  e.className = 'sars';
+  let s = 0;
+  (function f() {
+    const t = performance.now() - t0;
+    if (t > s * 130) {
+      s++;
+      sfx('tick');
+      buzz(8);
+    }
+    if (t < D) return requestAnimationFrame(f);
+    wait = 0;
+    give(kasaCek());
+    const r = $('kasaR');
+    if (r) r.className = 'acik';
+  })();
+}
 const BO = [
     ['sh', 'Zaman Kalkanı', 'Koşuda çift dokun, bir çarpışmadan korur', 1000, 'shield'],
     ['cap', 'Başlangıç Kapsülü', 'Koşuya +15 sn ekler, en çok 3 tane', 2000, 'caps'],
@@ -75,7 +135,7 @@ const D30 = [
   { tk: 1 },
   { chip: 3, cr: 2000 },
   { cr: 2000 },
-  { cap: 2 },
+  { at: 2 },
   { cr: 2250 },
   { sh: 2 },
   { chip: 3 },
@@ -85,7 +145,7 @@ const D30 = [
   { cap: 2 },
   { chip: 4, cr: 3000 },
   { cr: 3000 },
-  { sh: 3 },
+  { at: 3 },
   { cr: 3250 },
   { tk: 1 },
   { chip: 4 },
@@ -126,14 +186,47 @@ function ucDene() {
   trial = gunKar();
   start();
 }
+/* ses satırı: simgeye basınca açılır kapanır, oklar ve çubuk düzeyi değiştirir */
+const sesYaz = (v) => (v ? 'Açık, %' + v : 'Kapalı');
+const sesSatir = (k, ad, ic) =>
+  `<div class="it ses${sv[k] ? '' : ' kpl'}" id="r-${k}"><button class="plk" id="d-${k}" style="--k:${sv[k] ? '#3fb6ff' : '#5b6688'}" aria-label="${ad} aç kapa">${I(ic, 36)}</button><div><b>${ad}</b><i id="y-${k}">${sesYaz(sv[k])}</i><div class="cbk"><button id="e-${k}" aria-label="${ad} kıs">‹</button><input type="range" id="s-${k}" min="0" max="100" step="10" value="${sv[k]}" aria-label="${ad} düzeyi"><button id="a-${k}" aria-label="${ad} aç">›</button></div></div></div>`;
+/* seçmeli satır: telefonun kendi listesi açılır */
+const secSatir = (k, ad, ic, l, v, not) =>
+  `<label class="it sec2"><span class="plk" style="--k:#3fb6ff">${I(ic, 36)}</span><div><b>${ad}</b><select id="c-${k}">${l}</select>${not ? `<i>${not}</i>` : ''}</div></label>`;
+function sesBagla(k, ornek) {
+  const c = $('s-' + k),
+    yaz = (v, cal) => {
+      sv[k] = cl(v, 0, 100);
+      c.value = sv[k];
+      $('y-' + k).textContent = sesYaz(sv[k]);
+      $('r-' + k).classList.toggle('kpl', !sv[k]);
+      $('d-' + k).style.setProperty('--k', sv[k] ? '#3fb6ff' : '#5b6688');
+      save();
+      audio();
+      if (cal) ornek();
+    };
+  c.oninput = () => yaz(+c.value);
+  c.onchange = () => yaz(+c.value, 1);
+  on('e-' + k, () => yaz(sv[k] - 10, 1));
+  on('a-' + k, () => yaz(sv[k] + 10, 1));
+  on('d-' + k, () => yaz(sv[k] ? 0 : 100, 1));
+}
+/* yenilikler: en yeni sürüm başta; yeni yazılar diller.js'e de eklenir */
+const YNL = [
+  { v: 30, m: ['Yerdeki solucan deliğine düş, gökyüzünden süzülerek in', 'Zaman Kasası açıldı', 'Zaman Atlatıcı ile reklamları geç', 'Müzik ve ses efektleri ayrı ayrı ayarlanıyor', '13 dil ve ülke seçimi geldi', 'Yeni oyunculara adım adım öğretici', 'Hız arttıkça engeller sıklaşıyor'] },
+];
+const yeniVar = () => sv.n > 0 && sv.yg < YNL[0].v;
 const SC = {
   shop() {
     const b = $('sb');
     if (tab == 0) {
       b.innerHTML =
+        `<div class="tk" style="--k:#4dffa0">${kasaHak() ? '<span class="rz">Bugün reklamla</span>' : ''}<div class="tb">${I('kasa', 84)}</div><div><b>Zaman Kasası</b><i>Kredi, çip, kalkan ya da yeni bir karakter</i><button class="go" data-s="kasa">${I('coin', 22)}${nf(KSF)}</button></div></div>` +
         PK.map((p, i) =>
             i == 0 && (sv.pk.includes('hg') || sv.own.includes(p[2].ch[0])) ? '' : `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Bir kez alınır'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
-        ).join('') + '<p>Fiyatlar deneme amaçlı. Bu sürümde gerçek ödeme yok.</p>';
+        ).join('') + `<h3>${I('atla', 24)}Zaman Atlatıcılar (${sv.at})</h3><p>Bir tane harca, reklam izlemeden ödülünü al.</p><div class="atg">${ATP.map((p, i) => `<div class="att"><b class="num">${p[0]}</b>${I('atla', 62)}<button class="go buy" id="at${i}">₺${p[1]}</button></div>`).join('')}</div>` +
+        '<p>Fiyatlar deneme amaçlı. Bu sürümde gerçek ödeme yok.</p>';
+      ATP.forEach((p, i) => on('at' + i, () => pay('Zaman Atlatıcı', p[1], { at: p[0] })));
       PK.forEach((p, i) =>
         on('p' + i, () =>
           pay(p[0], p[1], p[2], () => {
@@ -342,7 +435,7 @@ const by = n % 10 == 0;
     const ode = sv.trs > 3,
       l = ode ? 1 : left();
     $('sb').innerHTML =
-      `<p>${sv.trs > 9 ? 'On adımın hepsini açtın.' : ode ? 'Kilidi açtın, süre sınırı kalktı. Kalan adımları istediğin zaman al.' : l ? 'Adımları sırayla aç. Kalan süre: ' + hm(l) + '.' : '48 saatlik süre doldu.'}</p>${l ? '' : '<button class="sec" id="zR">Test için baştan başlat</button>'}` +
+      `<p>${sv.trs > 9 ? 'On adımın hepsini açtın.' : ode ? 'Kilidi açtın, süre sınırı kalktı. Kalan adımları istediğin zaman al.' : l ? 'Adımları sırayla aç. Kalan süre: ' + hm(l) + '.' : '48 saatlik süre doldu.'}</p>` +
       IZ.map((o, i) => {
         const q = o || { ch: [sv.own.includes(16) ? 15 : 16], noads: 1 },
           d = i < sv.trs;
@@ -353,12 +446,6 @@ const by = n % 10 == 0;
           `<button class="pr ${i == 3 ? '' : 'f'}" id="z${i}" ${i != sv.trs || !l ? 'disabled' : ''}>${d ? 'Alındı' : i == 3 ? '₺59,90' : 'Al'}</button>`,
         );
       }).join('');
-    on('zR', () => {
-      sv.trs = 0;
-      sv.tr0 = Date.now();
-      save();
-      redraw();
-    });
     const i = sv.trs;
     on('z' + i, () => {
       const n = () => {
@@ -390,26 +477,55 @@ const by = n % 10 == 0;
       } else ad(spin);
     });
   },
+  kasa() {
+    const g = kasaHak();
+    $('sb').innerHTML =
+      `<div id="kasaR">${I('kasa', 190)}</div><button class="go buy" id="kA" ${sv.cr < KSF || wait ? 'disabled' : ''}>${nf(KSF)} krediye aç</button><button class="go ad" id="kR" ${g && !wait ? '' : 'disabled'}>${g ? 'Reklam izle ve aç' : 'Bugünkü hakkını kullandın'}</button><p style="text-align:center">Reklamla günde bir kasa açılır.</p>` +
+      `<h3>İçindekiler ve şansın</h3><div class="sans">${KS.map((w, i) => `<div class="${i > 7 ? 'by' : ''}" style="--k:${WR[i % 8][0]}">${w[0].yk && kasaKar().length ? `<span>${I('man', 26)}</span><small>Yeni karakter</small>` : cip(w[0].yk ? { cr: 25000 } : w[0], 26)}<b class="num">%${w[1]}</b></div>`).join('')}</div>`;
+    on('kA', () => {
+      if (sv.cr < KSF || wait) return;
+      sv.cr -= KSF;
+      save();
+      kasaAc();
+    });
+    on('kR', () => {
+      if (!kasaHak() || wait) return;
+      ad(() => {
+        sv.kg = today();
+        save();
+        kasaAc();
+      });
+    });
+  },
+  yeni() {
+    sv.yg = YNL[0].v;
+    save();
+    $('sb').innerHTML = YNL.map((y) => `<div class="it yn"><div><b>Sürüm ${y.v}</b>${y.m.map((q) => `<i>${q}</i>`).join('')}</div></div>`).join('');
+  },
   set() {
     $('sb').innerHTML =
-      `<div class="two"><button class="sec" id="oSnd">Ses: ${sv.snd ? 'açık' : 'kapalı'}</button><button class="sec" id="oTut">Öğretici: ${sv.tut ? 'açık' : 'kapalı'}</button></div>` +
+      sesSatir('ms', 'Müzik', 'nota') +
+      sesSatir('fx', 'Ses Efektleri', 'ses') +
+      `<h3>Oyun</h3><button class="sec" id="oTut">Öğretici: ${sv.tut ? 'açık' : 'kapalı'}</button>` +
       `<h3>Görüntü</h3><button class="sec" id="oGfx">Grafik: ${['eski 2B', 'orta', 'yüksek'][sv.gfx ?? 2]}</button>` +
+      secSatir('ulke', 'Ülke/Bölge', 'dunya', `<option value="">${ce('Seçilmedi')}</option>` + ULK.map((k) => [ulkeAd(k), k]).sort((a, b) => a[0].localeCompare(b[0], dil)).map((q) => `<option value="${q[1]}">${q[0]}</option>`).join(''), sv.ulke, 'Ligde adının yanında görünür') +
+      secSatir('dil', 'Dil', 'konus', Object.keys(DILLER).map((k) => `<option value="${k}">${DILLER[k]}</option>`).join(''), dil) +
       hesapHtml() +
       kurHtml() +
-      `<h3>Denge ayarları</h3>${sunVar() ? '<p>Bu değerleri değiştirirsen koşuların arkadaş ligine girmez.</p>' : ''}` +
-      SL.map(
-        ([k, n, a, b, s, u]) =>
-          `<label>${n}<output id="o-${k}">${sv.cfg[k]}${u}</output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}" value="${sv.cfg[k]}"></label>`,
-      ).join('') +
-      `<button class="sec" id="sDef">Dokümandaki değerlere dön</button><h3>Test araçları</h3><p>Mağazayı ve takvimi beklemeden denemek için.</p><button class="sec" id="tC">100.000 kredi ve 50 çip ekle</button><button class="sec" id="tD">Takvimi 1 gün ilerlet</button><button class="sec" id="tR">Her şeyi sıfırla</button>`;
-    SL.forEach(
-      ([k, , , , , u]) =>
-        ($('s-' + k).oninput = (e) => {
-          sv.cfg[k] = +e.target.value;
-          $('o-' + k).textContent = sv.cfg[k] + u;
-          save();
-        }),
-    );
+      `<button class="sec${yeniVar() ? ' dot' : ''}" data-s="yeni">Yenilikler</button><p class="alt">Doktor Bilişim A.Ş. tarafından geliştirilmiştir</p>`;
+    $('c-ulke').value = sv.ulke;
+    $('c-dil').value = dil;
+    $('c-ulke').onchange = (e) => {
+      sv.ulke = e.target.value;
+      save();
+    };
+    $('c-dil').onchange = (e) => {
+      sv.dil = e.target.value;
+      save();
+      location.reload();
+    };
+    sesBagla('ms', muzikOrnek);
+    sesBagla('fx', () => sfx('gate'));
     hesapBagla();
     on('oGfx', () => {
       sv.gfx = [2, 0, 1][sv.gfx ?? 2];
@@ -418,51 +534,13 @@ const by = n % 10 == 0;
       location.reload();
     });
     on('kur', kur);
-    on('oSnd', () => {
-      sv.snd = sv.snd ? 0 : 1;
-      save();
-      audio();
-      redraw();
-    });
     on('oTut', () => {
       sv.tut = sv.tut ? 0 : 1;
       save();
       redraw();
     });
-    on('sDef', () => {
-      sv.cfg = { ...DEF };
-      save();
-      redraw();
-    });
-    on('tC', () => give({ cr: 100000, chip: 50 }));
-    on('tD', () => {
-      sv.off++;
-      save();
-      toast('Takvimde ' + Math.min(30, dayN()) + '. gün');
-    });
-    on('tR', () =>
-      ask(
-        'Sıfırlansın mı?',
-        'Bu cihazdaki kredi, karakter, rekor ve ayarların hepsi silinir.',
-        'Evet, sıfırla',
-        () => {
-          sv = NEW();
-          sv.day0 = today();
-          sv.tr0 = Date.now();
-          save();
-          cur = '';
-          home();
-        },
-      ),
-    );
   },
 };
-const SL = [
-  ['start', 'Başlangıç süresi', 30, 120, 5, ' sn'],
-  ['hit', 'Çarpma cezası', 5, 30, 1, ' sn'],
-  ['speed', 'Koşu hızı', 70, 150, 5, '%'],
-  ['drain', 'Sürenin akış hızı', 50, 200, 10, '%'],
-];
 const TT = {
   shop: 'Mağaza',
   task: 'Görevler',
@@ -472,13 +550,15 @@ const TT = {
   iz: 'Zaman İzi',
   wheel: 'Zaman Çarkı',
   set: 'Ayarlar',
+  yeni: 'Yenilikler',
+  kasa: 'Zaman Kasası',
 };
 function redraw() {
   if (!cur || $('sheet').hidden) return;
   const y = $('sb').scrollTop;
   $('sT').textContent = TT[cur];
   $('wal').innerHTML =
-    `<span>${I('coin', 22)}${nf(sv.cr)}</span><span>${I('bolt', 22)}${nf(sv.chip)}</span><span>${I('shield', 22)}${sv.sh}</span><span>${I('tick', 22)}${sv.tk}</span>`;
+    `<span>${I('coin', 22)}${nf(sv.cr)}</span><span>${I('bolt', 22)}${nf(sv.chip)}</span><span>${I('shield', 22)}${sv.sh}</span><span>${I('tick', 22)}${sv.tk}</span><span>${I('atla', 22)}${sv.at}</span>`;
   $('tabs').hidden = cur != 'shop';
   $('tabs').innerHTML = [
     [2, 'Karakterler', 'tac'],
@@ -563,7 +643,7 @@ function carkDisk() {
     q.textAlign = 'center';
     q.textBaseline = 'middle';
     q.lineJoin = 'round';
-    const s = n > 1 ? nf(o.cr) : nf(o[k[0]]);
+    const s = ce(n > 1 ? nf(o.cr) : nf(o[k[0]]));
     q.font = `800 ${s.length > 3 ? 38 : 46}px ${FN}`;
     q.lineWidth = 9;
     q.strokeStyle = 'rgba(6,8,30,.75)';
@@ -574,8 +654,8 @@ function carkDisk() {
     if (n > 1) {
       q.font = `800 27px ${FN}`;
       q.lineWidth = 7;
-      q.strokeText('+2 çip', 0, -112);
-      q.fillText('+2 çip', 0, -112);
+      q.strokeText(ce('+2 çip'), 0, -112);
+      q.fillText(ce('+2 çip'), 0, -112);
     }
     q.restore();
   });

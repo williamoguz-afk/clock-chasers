@@ -122,7 +122,7 @@ function finish(cb) {
   rekorYolla();
   S.d = S.d || 0;
   trial = -1;
-  if (!sv.noads && sv.n > 3 && sv.n % 3 == 0) ad(cb);
+  if (!sv.noads && sv.n > 3 && sv.n % 3 == 0) ad(cb, 1);
   else cb();
 }
 function home() {
@@ -241,5 +241,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause(1);
     ac && ac.suspend();
-  } else ac && sv.snd && ac.resume();
+  } else ac && (sv.ms || sv.fx) && ac.resume();
 });

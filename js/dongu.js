@@ -4,7 +4,8 @@ let ucKirli = true;
 /* yazı bir kez hazırlanır, sonra resim olarak basılır: parlama efekti her karede hesaplanmaz */
 const yzC = new Map();
 function yaziResmi(f) {
-  const k = f.s + f.c;
+  const s = ce(f.s),
+    k = f.s + f.c;
   let c = yzC.get(k);
   if (c) return c;
   const px = 64,
@@ -12,7 +13,7 @@ function yaziResmi(f) {
     q = x.getContext('2d'),
     ft = `800 ${px}px ${FN}`;
   q.font = ft;
-  c = { x, w: q.measureText(f.s).width / px };
+  c = { x, w: q.measureText(s).width / px };
   x.width = Math.ceil((c.w + 1.2) * px);
   x.height = px * 2;
   q.font = ft;
@@ -26,14 +27,14 @@ function yaziResmi(f) {
     q.shadowBlur = px * 0.4;
   }
   q.strokeStyle = rgb(mix(f.c, [4, 8, 24], 0.78), 0.9);
-  q.strokeText(f.s, 0, 0);
+  q.strokeText(s, 0, 0);
   q.shadowBlur = 0;
   const d = q.createLinearGradient(0, -px * 0.4, 0, px * 0.42);
   d.addColorStop(0, '#fff');
   d.addColorStop(0.45, rgb(mix(f.c, [255, 255, 255], 0.55)));
   d.addColorStop(1, rgb(f.c));
   q.fillStyle = d;
-  q.fillText(f.s, 0, 0);
+  q.fillText(s, 0, 0);
   if (yzC.size > 60) yzC.delete(yzC.keys().next().value);
   yzC.set(k, c);
   return c;
@@ -49,8 +50,9 @@ function yazilar(u) {
       px = Math.min(H * (uc.ok ? 0.05 : 0.062) * f.k * k, (u * 0.9) / r.w);
     if (px < 1) continue;
     const hw = (r.w * px) / 2 + 8,
-      x = cl(p[0], hw, W - hw),
-      y = f.sh ? p[1] + H * 0.045 : Math.min(p[1], ust, H * (S.tut ? 0.37 : 0.29)),
+      /* kum saati yazısı süre sayacının altında çıkar: yoldaki panellerin üstüne denk gelmez */
+      x = f.sh ? W / 2 : cl(p[0], hw, W - hw),
+      y = f.sh ? (S.tut ? H * 0.37 : 132) : Math.min(p[1], ust, H * (S.tut ? 0.37 : 0.29)),
       o = px / 64;
     if (!f.sh) ust = y - px * 1.15;
     g.globalAlpha = cl((1.1 - f.a) * 3);

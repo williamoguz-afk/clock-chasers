@@ -20,6 +20,7 @@ const ucEnerji = (c, tip = 0, k = 1) =>
   });
 /* yazı dokusu: gövdesi beyaz, kenarı renkli parlayan hologram yazı */
 function ucYazi(y, c, en = 512, boy = 256, px = 190) {
+  y = ce(y);
   const k = document.createElement('canvas');
   k.width = en;
   k.height = boy;
@@ -192,6 +193,23 @@ function ucNesneKur() {
     const h = [0, 1, 2].map((i) => {
       const m = new T.Mesh(new T.TorusGeometry(1.1 + i * 0.05, 0.018, 6, 60, 4.3), ucIsi(i % 2 ? [255, 255, 255] : V, 1.8));
       m.position.y = 1.3;
+      g.add(m);
+      return m;
+    });
+    g.add(v);
+    g.userData.h = h;
+    return g;
+  };
+  /* yerdeki solucan deliği: içine düşülür, gökyüzünden inilir */
+  yap.cuk = () => {
+    const g = new T.Group(),
+      v = girdap([10, 2, 44], [120, 225, 255], 1.0);
+    v.rotation.x = -Math.PI / 2;
+    v.position.y = 0.05;
+    const h = [0, 1, 2].map((i) => {
+      const m = new T.Mesh(new T.TorusGeometry(1.0 + i * 0.12, 0.03, 6, 60, 4.6), ucIsi(i % 2 ? [255, 255, 255] : V, 2));
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = 0.12 + i * 0.28;
       g.add(m);
       return m;
     });
@@ -461,7 +479,7 @@ function ucNesneKare(tunel) {
         u.y2.visible = o.y < 2;
       } else if (o.k == 'q') {
         u.l.scale.setScalar(1.5 + Math.sin(t * 4) * 0.08);
-      } else if (o.k == 'worm') u.h.forEach((m, i) => (m.rotation.z = t * (i % 2 ? -2.2 : 1.7) + i * 2));
+      } else if (o.k == 'worm' || o.k == 'cuk') u.h.forEach((m, i) => (m.rotation.z = t * (i % 2 ? -2.2 : 1.7) + i * 2));
       else if (o.k == 'tax') {
         u.y.scale.z = o.len;
         u.y.material.uniforms.l.value = o.len;
@@ -482,7 +500,7 @@ function ucNesneKare(tunel) {
         h.visible = true;
         h.position.set(lx(o.l), 0.022, z + 3.4);
       }
-      if (gn < 50 && z > -70 && o.k != 'tax' && o.k != 'worm') {
+      if (gn < 50 && z > -70 && o.k != 'tax' && o.k != 'worm' && o.k != 'cuk') {
         M.makeTranslation(o.x, 0.014, z);
         uc.gol.setMatrixAt(gn++, M);
       }
@@ -566,9 +584,12 @@ function ucCiz() {
     cam.aspect = W / H;
     const q = calm ? 0 : shake,
       ka = lx(S.lane) - S.x;
-    cam.position.set(S.x * 0.64 + (Math.random() - 0.5) * q * 0.4, 4.35 + S.y * 0.16 + (Math.random() - 0.5) * q * 0.25, 6.5);
+    /* düşüş: kamera koşucuyla iner, aşağı bakar, yere yaklaşınca normale döner */
+    const du = S.dus ? cl(S.y / 14) : 0,
+      sy = Math.max(0, S.y);
+    cam.position.set(S.x * 0.64 + (Math.random() - 0.5) * q * 0.4, 4.35 + lerp(sy * 0.16, sy + 3.2, du) + (Math.random() - 0.5) * q * 0.25, lerp(6.5, 5.2, du));
     cam.up.set(calm ? 0 : ka * 0.012, 1, 0);
-    cam.lookAt(S.x * 0.74, 1.35 + S.y * 0.14, -9);
+    cam.lookAt(S.x * 0.74, lerp(1.35 + sy * 0.14, sy - 6.5, du), lerp(-9, -7, du));
     cam.updateProjectionMatrix();
   }
   uc.par.material.uniforms.h.value = (H * uc.R.getPixelRatio()) / (2 * Math.tan((cam.fov * Math.PI) / 360));

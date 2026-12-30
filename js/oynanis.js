@@ -1,6 +1,6 @@
 /* ---------- hareket ---------- */
 function act(a) {
-  if (mode != 'run' || S.wt > 0) return;
+  if (mode != 'run' || S.wt > 0 || (S.dus && a != 'l' && a != 'r')) return;
   if ((a == 'l' && S.lane > 0) || (a == 'r' && S.lane < 2)) {
     S.lane += a == 'l' ? -1 : 1;
     sfx('sw');
@@ -108,7 +108,7 @@ function flash(c, a) {
 }
 /* 90 zaman parçası toplayınca açılan güç. Panellerle karışmasın: yanında bir panel varken bekler, yeşil panel bunu açmaz */
 function combo() {
-  if (S.fv > 0 || S.sk < PAR.asiri || S.d - S.pan < S.v) return;
+  if (S.dus || S.fv > 0 || S.sk < PAR.asiri || S.d - S.pan < S.v) return;
   if (S.o.some((o) => ['green', 'red', 'q', 'tax', 'worm'].includes(o.k) && Math.abs(o.z - S.d) < S.v * 0.9)) return;
   S.fv = 5;
   S.sk = 0;
@@ -157,6 +157,7 @@ function touch(o) {
     sfx('gate');
   }
   if (o.k == 'worm') worm();
+  if (o.k == 'cuk' && S.y < 0.5) dusBas();
 }
 /* Solucan Deliği: %60 +300 m, %40 +150 m ve ceza */
 function worm() {
@@ -175,6 +176,67 @@ function worm() {
   sfx('worm');
   buzz(200);
   flash('#c9a6ff', 0.7);
+}
+/* ---------- yerdeki delik: içine düş, gökyüzünden çık, kum saati toplayarak in ---------- */
+const DUS = { sure: 3.6, boy: 52, ic: 0.5 };
+function dusBas() {
+  S.dus = { t: 0, v: 9 };
+  S.sl = S.vy = S.y = 0;
+  ev('worm');
+  sfx('worm');
+  buzz(120);
+  flash('#7fe4ff', 0.5);
+}
+/* yükseklik: hızla başlar, yere yaklaşınca yavaşlar */
+const dusY = (q) => DUS.boy * (1 - q) ** 1.25;
+function dusGok() {
+  const v = vel(),
+    yol = [S.lane];
+  /* kum saatleri komşu şeritler arasında kıvrılarak iner */
+  while (yol.length < 12) {
+    const l = yol[yol.length - 1];
+    yol.push(yol.length % 2 ? l : l == 1 ? (Math.random() < 0.5 ? 0 : 2) : 1);
+  }
+  S.dus = { t: 0, v, u: 1 };
+  S.y = DUS.boy;
+  S.o = [];
+  S.nz = S.cz = S.d + v * (DUS.sure + 1.5);
+  S.cn = 0;
+  S.nw = Math.max(S.nw, S.nz + 380);
+  for (let i = 0; i < 34; i++) {
+    const q = (i + 4) / 39,
+      f = q * (yol.length - 1),
+      a = Math.floor(f),
+      o = add('sh', yol[a], S.d + v * DUS.sure * q, { y: dusY(q) + 0.9 });
+    o.x = lerp(lx(yol[a]), lx(yol[a + 1] ?? yol[a]), f - a);
+  }
+  flash('#ffffff', 0.9);
+  pop('AAAAA!', C, 1.5);
+  sfx('dus');
+}
+function dus(dt) {
+  const D = S.dus;
+  D.t += dt;
+  S.vy = 0;
+  if (!D.u) {
+    S.y = -4.5 * (D.t / DUS.ic) ** 2;
+    if (D.t >= DUS.ic) dusGok();
+    return;
+  }
+  const q = Math.min(1, D.t / DUS.sure);
+  S.y = dusY(q);
+  /* yukarı akan rüzgâr çizgileri */
+  if (S.y > 5 && !calm) for (let i = 0; i < 2; i++) parts.push({ x: S.x + rnd(7, -7), y: S.y + rnd(1, -9), z: S.d + rnd(9, -2), vx: 0, vy: rnd(30, 18), vz: 0, g: 0, c: i ? [255, 255, 255] : [127, 228, 255], a: 0.5, b: 0.5 });
+  if (q >= 1) {
+    S.y = 0;
+    S.dus = null;
+    S.sl = 0.35;
+    S.inv = 1;
+    shake = 0.8;
+    burst(S.x, 0.3, S.d, [127, 228, 255], 34);
+    sfx('smash');
+    buzz(80);
+  }
 }
 function wormOut() {
   S.inv = 1.2;
@@ -233,7 +295,7 @@ function step(dt) {
   const wasF = S.fv > 0;
   S.fv = Math.max(0, S.fv - dt);
   if (wasF && !S.fv) S.inv = Math.max(S.inv, 0.8);
-  const v = vel() * (S.fv > 0 ? 1.45 : 1) * (1 - (0.3 * S.hurt) / 0.9);
+  const v = S.dus ? S.dus.v : vel() * (S.fv > 0 ? 1.45 : 1) * (1 - (0.3 * S.hurt) / 0.9);
   S.v = v;
   const d0 = S.d;
   S.d += v * dt;
@@ -249,7 +311,8 @@ function step(dt) {
     sfx('gate');
   }
   S.x += cl(lx(S.lane) - S.x, -1, 1) * Math.min(1, dt * 17);
-  if (S.y > 0) {
+  if (S.dus) dus(dt);
+  else if (S.y > 0) {
     S.vy -= 27 * dt;
     S.y += S.vy * dt;
     if (S.y <= 0) {
@@ -347,6 +410,8 @@ function step(dt) {
     pop(BI[b % 4].n, [255, 255, 255], 0.8);
   }
   if (S.fz <= 0 && !S.tut) S.t -= drain() * dt;
+  /* havadayken yakalanılmaz */
+  if (S.dus) S.t = Math.max(S.t, 1);
   S.near = Math.max(0, S.near - dt);
   if (S.t < 10 && S.t > 0) {
     S.pt += dt;
@@ -461,8 +526,21 @@ const DERS = [
     },
     bitti: () => S.solu && S.wt <= 0,
   },
+  {
+    uc: 1,
+    b: 'Yerdeki solucan deliği',
+    y: 'İçine düş, gökyüzünden kum saati toplayarak in',
+    kur(z) {
+      const l = yanSerit();
+      add('cuk', l, z);
+      return l;
+    },
+    bitti: () => S.solu && !S.dus,
+  },
   { b: 'Hazırsın!', y: 'Süren biterse Zaman Avcısı yakalar. Şimdi gerçek koşu!', son: 3 },
 ];
+/* yerdeki delik yalnız 3B çizimde var */
+const dersler = () => DERS.filter((q) => !q.uc || uc.ok);
 function ogrBitir(f) {
   sv.tut = 0;
   save();
@@ -475,7 +553,7 @@ function ogrKos() {
   S.ogr = 1;
 }
 function dersKur() {
-  const D = DERS[S.step];
+  const D = dersler()[S.step];
   S.o = [];
   S.dz = S.d + 34;
   S.dh = S.hits;
@@ -486,7 +564,7 @@ function dersKur() {
   S.ds = 0;
 }
 function tutor(dt) {
-  const D = DERS[S.step];
+  const D = dersler()[S.step];
   S.slow = 1;
   /* öğreticide süre akmaz, ceza birikmez */
   S.t = Math.max(S.t, 40);
@@ -506,7 +584,7 @@ function tutor(dt) {
     if (S.ds > D.son) ogrBitir(ogrKos);
     return;
   }
-  if (S.wt > 0) {
+  if (S.wt > 0 || S.dus) {
     S.solu = 1;
     return hint('');
   }
@@ -533,7 +611,7 @@ function tutor(dt) {
 }
 /* ders kartı: kaçıncı ders, el hareketi, renkli etiketler, başlık ve açıklama */
 const dersKart = (D, ok = '') =>
-  `<div class="dk"><small>${S.step + 1} / ${DERS.length}</small>` +
+  `<div class="dk"><small>${S.step + 1} / ${dersler().length}</small>` +
   (ok ? `<svg class="ok ${ok}" width="64" height="40" viewBox="0 0 64 40"><g transform="rotate(${{ l: 180, r: 0, u: -90, d: 90 }[ok]} 32 20)"><path d="M14 14h20V4l18 16-18 16V26H14z" fill="#4dffa0"/></g></svg>` : '') +
   (D.r ? `<p>${D.r.map((q) => `<i style="--k:${q[1]}">${q[0]}</i>`).join('')}</p>` : '') +
   `<b>${D.b}</b><span>${D.y}</span></div>`;

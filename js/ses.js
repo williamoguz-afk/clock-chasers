@@ -1,6 +1,10 @@
 /* ---------- ses ---------- */
+/* mg: müzik ve efekt kanallarının toplandığı yer, hat: o an çalınan kanal */
 let ac,
   mg,
+  mz,
+  ef,
+  hat,
   nb,
   nx = 0,
   sn = 0;
@@ -12,16 +16,28 @@ function audio() {
       const cp = ac.createDynamicsCompressor();
       mg.connect(cp);
       cp.connect(ac.destination);
+      mg.gain.value = 0.5;
+      mz = ac.createGain();
+      ef = ac.createGain();
+      mz.connect(mg);
+      ef.connect(mg);
+      hat = ef;
       nb = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate);
       const q = nb.getChannelData(0);
       for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1;
     }
-    mg.gain.value = sv.snd ? 0.5 : 0;
+    sesAyar();
     ac.resume().catch(() => {});
     nx = ac.currentTime + 0.05;
   } catch (e) {
     ac = null;
   }
+}
+/* ses düzeyleri: 0-100, kulak küçük değerleri de ayırsın diye karesi alınır */
+function sesAyar() {
+  if (!ac) return;
+  mz.gain.value = (sv.ms / 100) ** 2;
+  ef.gain.value = (sv.fx / 100) ** 2;
 }
 function tone(f, t, l, ty = 'square', v = 0.2, f2) {
   const o = ac.createOscillator(),
@@ -32,7 +48,7 @@ function tone(f, t, l, ty = 'square', v = 0.2, f2) {
   a.gain.setValueAtTime(v, t);
   a.gain.exponentialRampToValueAtTime(0.001, t + l);
   o.connect(a);
-  a.connect(mg);
+  a.connect(hat);
   o.start(t);
   o.stop(t + l);
 }
@@ -47,13 +63,14 @@ function hiss(t, l, v, f) {
   a.gain.exponentialRampToValueAtTime(0.001, t + l);
   s.connect(q);
   q.connect(a);
-  a.connect(mg);
+  a.connect(hat);
   s.start(t);
   s.stop(t + l);
 }
 let up = 0;
 function sfx(k) {
-  if (!ac || !sv.snd) return;
+  if (!ac || !sv.fx) return;
+  hat = ef;
   const t = ac.currentTime;
   if (k == 'sh') {
     up = (up + 1) % 8;
@@ -70,6 +87,12 @@ function sfx(k) {
   }
   if (k == 'smash') hiss(t, 0.25, 0.5, 1600);
   if (k == 'tick') tone(1500, t, 0.03, 'square', 0.12);
+  /* düşüş: alçalan ıslık ve rüzgâr */
+  if (k == 'dus') {
+    tone(1250, t, 3.2, 'sine', 0.13, 230);
+    hiss(t, 0.5, 0.4, 1100);
+    for (let i = 1; i < 7; i++) hiss(t + i * 0.45, 0.5, 0.16 + i * 0.03, 700 + i * 160);
+  }
   if (k == 'worm') {
     tone(80, t, 1.6, 'sawtooth', 0.25, 900);
     hiss(t, 1.5, 0.4, 700);
@@ -89,7 +112,8 @@ function sfx(k) {
   }
 }
 function music() {
-  if (!ac || !sv.snd || mode != 'run') return;
+  if (!ac || !sv.ms || mode != 'run') return;
+  hat = mz;
   const t0 = ac.currentTime;
   if (nx < t0) nx = t0 + 0.02;
   const pn = S.t < 10,
@@ -106,4 +130,15 @@ function music() {
     if (pn && (q % 8 == 0 || q % 8 == 2)) tone(68, nx, 0.14, 'sine', 0.8, 38);
     nx += 60 / bp / 4;
   }
+}
+/* ayarlarda müzik düzeyi değişince kısa bir örnek çalar */
+function muzikOrnek() {
+  if (!ac || !sv.ms) return;
+  hat = mz;
+  const t = ac.currentTime + 0.02;
+  [0, 1, 2, 3].forEach((i) => {
+    tone(130, t + i * 0.25, 0.16, 'sine', 0.55, 42);
+    tone(55 * [1, 1.2, 1.5, 2][i], t + i * 0.25, 0.17, 'sawtooth', 0.16);
+    tone(220 * [1, 1.2, 1.5, 2][i], t + i * 0.25 + 0.125, 0.09, 'square', 0.06);
+  });
 }

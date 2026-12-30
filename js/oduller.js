@@ -6,8 +6,9 @@ const RN = {
     cap: 'Kapsül',
     fz: 'Dondurucu',
     tk: 'x2 bileti',
+    at: 'Zaman Atlatıcı',
   },
-  RI = { cr: 'coin', chip: 'bolt', sh: 'shield', cap: 'caps', fz: 'ice', tk: 'tick' };
+  RI = { cr: 'coin', chip: 'bolt', sh: 'shield', cap: 'caps', fz: 'ice', tk: 'tick', at: 'atla' };
 const rs = (o) =>
   [
     ...(o.ch || []).map((i) => CH[i].n),
@@ -61,7 +62,24 @@ function odulGoster(o) {
   ogT = setTimeout(() => (e.className = ''), 2300);
 }
 let adT;
-function ad(cb) {
+/* ödül reklamı: Zaman Atlatıcısı olan reklam izlemeden geçebilir. zor: koşu arasındaki zorunlu reklam, sorulmaz */
+function ad(cb, zor) {
+  if (zor || sv.at < 1) return reklam(cb);
+  ask('Reklamı atla?', `Reklam izlemek yerine bir Zaman Atlatıcı harcayabilirsin. Sende ${sv.at} tane var.`, 'Zaman Atlatıcı kullan', () => {
+    sv.at--;
+    save();
+    audio();
+    sfx('gate');
+    cb();
+    redraw();
+  });
+  $('dN').textContent = 'Reklam izle';
+  $('dN').onclick = () => {
+    $('dlg').hidden = true;
+    reklam(cb);
+  };
+}
+function reklam(cb) {
   const e = $('ad');
   e.hidden = false;
   let n = 2;
@@ -80,6 +98,8 @@ function ask(t, p, y, cb) {
   $('dT').textContent = t;
   $('dP').textContent = p;
   $('dY').textContent = y;
+  $('dN').textContent = 'Vazgeç';
+  $('dN').onclick = () => ($('dlg').hidden = true);
   $('dlg').hidden = false;
   $('dY').onclick = () => {
     $('dlg').hidden = true;

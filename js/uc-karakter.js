@@ -548,6 +548,29 @@ function ucPoz(k, o, t, dt = 0.016) {
       h(bc[1], -0.16, 0.3, 0.05);
       h(bc[1].d, 0.26, 0, 0);
     }
+  } else if (o.dus != null) {
+    /* düşüş: -1 deliğe girerken, 0 başta çırpınma, 1 yere iniş */
+    const p = o.dus,
+      pan = p < 0 ? 1 : 1 - cl((p - 0.24) / 0.14),
+      inis = cl((p - 0.8) / 0.14),
+      a = t * 17,
+      kr = (x, s, i) => lerp(lerp(s, x, pan), i, inis);
+    h(gv, kr(0.1 + Math.sin(a * 0.6) * 0.18, -0.24, 0.3), kr(Math.sin(a * 0.45) * 0.3, 0, 0), 0);
+    h(bas, kr(-0.3 + Math.sin(a * 0.5) * 0.3, -0.62, 0.05), kr(Math.sin(a * 0.7) * 0.5, 0, 0), 0);
+    kl.forEach((b, i) => {
+      const y1 = i ? 1 : -1,
+        q = a + i * 2.3;
+      /* kollar: değirmen gibi çırpınır, sonra yana açılıp süzülür, inişte yukarı kalkar */
+      h(b, kr(Math.cos(q) * 1.1, -0.3 + Math.sin(t * 21 + i) * 0.06, -0.3), 0, y1 * kr(1.95 + Math.sin(q) * 0.75, 1.42 + Math.sin(t * 23 + i * 2) * 0.07, 2.1));
+      h(b.d, kr(-0.5 + Math.sin(q * 1.3) * 0.5, -0.85, -0.35), 0, 0);
+    });
+    bc.forEach((b, i) => {
+      const y1 = i ? 1 : -1,
+        q = a * 0.9 + i * Math.PI;
+      /* bacaklar: havada tekme atar, süzülürken açılır, inişte öne toplanır */
+      h(b, kr(-0.25 + Math.sin(q) * 0.95, 0.42 + Math.sin(t * 11 + i * Math.PI) * 0.24, i ? -0.75 : -1.15), 0, y1 * kr(0.18, 0.36, 0.1));
+      h(b.d, kr(0.95 + Math.cos(q) * 0.7, 0.95 + Math.sin(t * 11 + i * Math.PI + 1) * 0.35, 0.95), 0, 0);
+    });
   } else if (o.sl) {
     h(gv, -0.72, 0.15, 0);
     h(bas, 0.55, 0, 0);
@@ -604,7 +627,7 @@ function ucPoz(k, o, t, dt = 0.016) {
       b.d.rotation.x = -1.42 - s * 0.32;
     });
   }
-  if (o.idle || o.sl || o.air || u.kay) kal.rotation.y *= 1 - y;
+  if (o.idle || o.sl || o.air || u.kay || o.dus != null) kal.rotation.y *= 1 - y;
   if (!o.idle) kal.rotation.z *= 1 - y;
   kal.position.y += (ky + (u.kay ? 0.06 : 0) - kal.position.y) * (o.idle || o.sl || o.air ? y : 1);
   for (const [m, e, v] of u.don) m.rotation[e] += v * dt;
@@ -797,12 +820,13 @@ function ucKarakterKare(dt, menu) {
     uc.kos.add(k);
     uc.sim = i;
   }
-  const air = !menu && S.y > 0,
+  const dus = !menu && S.dus ? (S.dus.u ? S.dus.t / DUS.sure : -1) : null,
+    air = !menu && S.y > 0,
     sl = !menu && S.sl > 0 && !air,
     ka = lx(S.lane) - S.x,
     kos = uc.kos,
     t = uc.t;
-  ucPoz(k, { idle: menu, air, sl, ph: S.ph }, t, dt);
+  ucPoz(k, { idle: menu, air, sl, dus, ph: S.ph }, t, dt);
   kos.scale.setScalar(1.24);
   if (menu) {
     kos.position.set(0, 0.17, 0);
@@ -818,6 +842,14 @@ function ucKarakterKare(dt, menu) {
     kos.position.set(S.x, S.y, 0);
     const h = calm ? 0 : Math.sin(S.hurt * 24) * S.hurt * 0.18;
     kos.rotation.set(0, Math.PI - ka * 0.3, ka * -0.13 + h);
+    if (dus != null && dus >= 0) {
+      /* önce bir takla, sonra yüzüstü süzülme; yere yaklaşınca doğrulur. Beden ortasından döner */
+      const e = 1.18 * cl((1 - dus) / 0.2),
+        a = calm ? e : dus < 0.26 ? lerp(0, Math.PI * 2 + e, 1 - (1 - dus / 0.26) ** 2) : e;
+      kos.rotation.set(a, Math.PI - ka * 0.3, ka * -0.45 + Math.sin(t * 5) * 0.07, 'YXZ');
+      kos.position.y += 1.25 * (1 - Math.cos(a));
+      kos.position.z = 1.25 * Math.sin(a);
+    } else kos.rotation.order = 'XYZ';
     uc.isik.position.set(S.x, 2.7 + S.y, 1.5);
     uc.isik.intensity = S.fv > 0 ? 9 : 2.2;
   }

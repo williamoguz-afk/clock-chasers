@@ -48,7 +48,8 @@ function gen() {
     S.last = k;
     const L = shuf([0, 1, 2]);
     if (k == 'worm') {
-      add('worm', L[0], z);
+      /* beş delikten ikisi yerdedir: düşen gökyüzünden iner (eski 2B çizimde yoktur) */
+      add(uc.ok && Math.random() < 0.4 ? 'cuk' : 'worm', L[0], z);
       add(ob(), L[1], z);
       if (h > 0.4) add('red', L[2], z);
     }
@@ -147,7 +148,7 @@ function dizi() {
       S.o.some(
         (o) =>
           o.l == l &&
-          (o.k == 'red' || o.k == 'q' || o.k == 'worm' || o.k == 'tax' || o.k == 'dis' || o.k == 'sar') &&
+          (o.k == 'red' || o.k == 'q' || o.k == 'worm' || o.k == 'cuk' || o.k == 'tax' || o.k == 'dis' || o.k == 'sar') &&
           z > o.z - 4 &&
           z < o.z + (o.len || 0) + 2,
       );

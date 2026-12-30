@@ -9,6 +9,18 @@ const IC = {
     '<path d="M2 8h28" stroke="url(#iR)" stroke-width="3" stroke-linecap="round"/><path d="M6 8v-5M13 8V3M20 8V3M27 8V3" stroke="url(#iR)" stroke-width="2"/><circle cx="8" cy="17" r="3.600" fill="url(#iW)"/><path d="M11 20.500l8 3.500 9 3M12 21l-3 6M19 24l5-6 5 2" stroke="url(#iN)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   kapi:
     '<path d="M4 30V5l3-3h18l3 3v25h-4.500V6.500h-15V30z" fill="url(#iM)"/><path d="M8.500 6.500h15V30h-15z" fill="#4dffa0" opacity=".35"/><path d="M16 12v11M10.500 17.500h11" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/>',
+  nota:
+    '<path d="M12 7l15-4v18.500a4.500 4 0 11-3-3.700V9.500l-9 2.400v13.600a4.500 4 0 11-3-3.700z" fill="url(#iW)"/>',
+  ses:
+    '<path d="M3 12h6l8-7v22l-8-7H3z" fill="url(#iW)"/><path d="M20.500 11.500c2.500 2.500 2.500 6.500 0 9M24.500 8c4.300 4.300 4.300 11.700 0 16" stroke="#fff" stroke-width="2.600" fill="none" stroke-linecap="round"/>',
+  atla:
+    '<circle cx="12.500" cy="16" r="10.500" fill="url(#iN)"/><circle cx="12.500" cy="16" r="7.800" fill="url(#iW)"/><path d="M12.500 11.200v5l3.200 2" stroke="#1a1446" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 7.500l7 6.200V7.500l7.500 8.500L24 24.500v-6.200l-7 6.200z" fill="url(#iG)" stroke="#5a2a04" stroke-width="1.100" stroke-linejoin="round"/>',
+  kasa:
+    '<path d="M6 28h5v2.500H6zM21 28h5v2.500h-5z" fill="#08102e"/><rect x="2.500" y="3" width="27" height="26" rx="4.500" fill="url(#iG)"/><rect x="5" y="5.500" width="22" height="21" rx="3" fill="url(#iK)"/><path d="M5 9.500H3.200v4H5M5 18.500H3.200v4H5" fill="#7a3d04"/><circle cx="16.500" cy="16" r="8.200" fill="url(#iM)"/><circle cx="16.500" cy="16" r="6.300" fill="#071a34"/><path d="M16.500 11v1.600M16.500 19.400V21M11.500 16h1.600M19.900 16h1.600" stroke="#8fe4ff" stroke-width="1.300" stroke-linecap="round"/><path d="M16.500 16V12.600M16.500 16l2.700 1.700" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/><circle cx="16.500" cy="16" r="1.300" fill="#ffcf52"/><path d="M7 7.500l4-1M7 9.800l1.500-.4" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".5"/>',
+  dunya:
+    '<circle cx="16" cy="16" r="12.500" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M3.500 16h25M16 3.500c-8 7.500-8 17.500 0 25M16 3.500c8 7.500 8 17.500 0 25M5.500 9.500h21M5.500 22.500h21" stroke="#fff" stroke-width="2" fill="none"/>',
+  konus:
+    '<path d="M6 5h20a3 3 0 013 3v12a3 3 0 01-3 3H16l-7 6v-6H6a3 3 0 01-3-3V8a3 3 0 013-3z" fill="url(#iW)"/><path d="M10 18l4-9h.6l4 9M11.500 15h6M20.500 12.500h4.500M22.700 10.500v2c0 3-1.200 5-2.700 6M21 14c1 2.500 2.500 4 4.200 4.500" stroke="#14235c" stroke-width="1.700" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   kumar:
     '<circle cx="16" cy="16" r="14.500" fill="url(#iP)"/><circle cx="16" cy="16" r="11.500" fill="#25104f"/><path d="M11 12.500a5 5 0 119 3c-1.500 1.500-4 2-4 5" stroke="url(#iG)" stroke-width="3.600" fill="none" stroke-linecap="round"/><circle cx="16" cy="25" r="2" fill="#ffcf52"/>',
   yol:

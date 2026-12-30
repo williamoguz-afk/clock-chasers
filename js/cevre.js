@@ -63,7 +63,7 @@ function bg() {
     }
   }
 }
-const SG = ['SAAT', 'TAMİR', 'BORÇ', 'GECE', '24', 'METRO', 'OTEL', 'REHİN'];
+const SG = ['SAAT', 'TAMİR', 'BORÇ', 'GECE', '24', 'METRO', 'OTEL', 'REHİN'].map(ce);
 function side(i, z) {
   const wz = i * 12,
     b = bio(wz),

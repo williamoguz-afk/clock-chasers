@@ -12,13 +12,23 @@ const NEW = () => ({
   own: [0],
   who: 0,
   tut: 1,
-  snd: 1,
+  /* müzik ve ses efektleri düzeyi, 0 kapalı */
+  ms: 100,
+  fx: 100,
+  /* dil boşsa telefonun dili; ülke iki harfli kod, boşsa seçilmemiş */
+  dil: '',
+  ulke: '',
+  /* okunan son yenilik sürümü */
+  yg: 0,
   cfg: { ...DEF },
   chip: 0,
   sh: 2,
   cap: 1,
   fz: 1,
   tk: 0,
+  /* Zaman Atlatıcı adedi, kasanın reklamla açıldığı son gün */
+  at: 1,
+  kg: -1,
   noads: 0,
   trail: 0,
   up: { m: 1, k: 1 },
@@ -48,10 +58,17 @@ const NEW = () => ({
   dn: { d: 0, l: [] },
   gn: { d: 0, p: [0, 0, 0], b: 0 },
 });
+/* kaydı açar: denge ayarları kalktı, herkes aynı değerlerle oynar; eski tek ses düğmesi iki düzeye taşınır */
+const kayitAc = (o) => {
+  const y = { ...NEW(), ...o, cfg: { ...DEF } };
+  if (o.snd === 0 && o.ms == null) y.ms = y.fx = 0;
+  delete y.snd;
+  return y;
+};
 let sv = NEW();
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}');
-  sv = { ...sv, ...o, cfg: { ...DEF, ...o.cfg } };
+  sv = kayitAc(o);
   /* parça görevi 50'den 250'ye çıktı: eski kayıttaki ilerleme aynı oranda taşınır */
   if (o.ts && !o.v2 && sv.ts.g % 3 == 0) sv.ts.p[0] *= 5;
   sv.v2 = 1;
@@ -67,7 +84,7 @@ const kayitAl = () => {
     const y = localStorage.getItem(KEY);
     if (!y || y == JSON.stringify(sv)) return;
     const o = JSON.parse(y);
-    sv = { ...NEW(), ...o, cfg: { ...DEF, ...o.cfg } };
+    sv = kayitAc(o);
     if (mode == 'menu') $('sheet').hidden ? lab() : redraw();
   } catch (e) {}
 };

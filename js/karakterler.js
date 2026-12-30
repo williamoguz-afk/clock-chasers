@@ -273,7 +273,7 @@ function person(c, J0, o = {}) {
           g.textAlign = 'center';
           g.textBaseline = 'middle';
           g.fillStyle = '#20222c';
-          g.fillText(Math.max(0, S.t | 0) + ' sn', mx - 0.035 * k, b[1] + 0.065 * k);
+          g.fillText(ce(Math.max(0, S.t | 0) + ' sn'), mx - 0.035 * k, b[1] + 0.065 * k);
         } else g.fillRect(mx - 0.19 * k, b[1] + 0.18 * k, 0.31 * k, 0.04 * k);
       } else if (!c.lines && !c.eq && !c.cape) {
         line([mx - 0.13 * k, y(0.6)], [mx + 0.13 * k, y(0.6)], 0.05 * k, rgb(c.acc));

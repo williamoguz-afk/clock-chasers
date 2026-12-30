@@ -189,8 +189,8 @@ async function davetEt() {
     sv.kim = Array.from({ length: 6 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[ri(32)]).join('');
     save();
   }
-  const url = location.origin + location.pathname + (ben ? '?davet=' + ben.kod : '#' + new URLSearchParams({ m: rk, k: sv.kim, a: sv.ad })),
-    text = rk ? "Clock Chasers'ta " + nf(rk) + ' m koştum, önündeyim! Beni geçebilir misin?' : "Clock Chasers'ta yarışalım. Beni geçebilir misin?";
+  const url = location.origin + location.pathname + (ben ? '?davet=' + ben.kod : '#' + new URLSearchParams({ m: rk, k: sv.kim, a: sv.ad, ...(sv.ulke ? { u: sv.ulke } : {}) })),
+    text = ce(rk ? "Clock Chasers'ta " + nf(rk) + ' m koştum, önündeyim! Beni geçebilir misin?' : "Clock Chasers'ta yarışalım. Beni geçebilir misin?");
   try {
     if (navigator.share) await navigator.share({ title: 'Clock Chasers', text, url });
     else {
@@ -207,7 +207,8 @@ function arkLink() {
   const q = new URLSearchParams(location.hash.slice(1)),
     m = +q.get('m'),
     k = q.get('k') || '',
-    ad = (q.get('a') || '').trim();
+    ad = (q.get('a') || '').trim(),
+    u = ulkeVar(q.get('u')) ? q.get('u') : '';
   if (!location.hash) return;
   history.replaceState(null, '', location.pathname + location.search);
   if (!(m >= 0 && m < 1e5) || m % 1 || !/^[a-z0-9]{6}$/.test(k) || !ADK.test(ad)) return;
@@ -215,8 +216,8 @@ function arkLink() {
   const e = sv.ark.find((r) => r.k == k);
   if (!e && sv.ark.length >= 50) return toast('Listen dolu, önce birini çıkar.');
   const yaz2 = () => {
-    if (e) Object.assign(e, { ad, m, d: today() });
-    else sv.ark.push({ k, ad, m, d: today() });
+    if (e) Object.assign(e, { ad, m, u, d: today() });
+    else sv.ark.push({ k, ad, m, u, d: today() });
     save();
     toast(ad + (e ? ' güncellendi: ' : ' listene eklendi: ') + nf(m) + ' m');
     open('lig');
@@ -346,11 +347,11 @@ function ligHtml() {
       `<div class="rekor"><canvas data-p="${sv.own.includes(sv.who) ? sv.who : 0}"></canvas><div><small>En iyi koşun</small><b class="num">${nf(sv.best)} m</b><i>Rekorunu arkadaşına gönder, onun önünde ol!</i><button class="go" id="lD">Rekorunu gönder</button></div></div>` +
       `<h3>${I('man', 24)}Arkadaşların</h3>` +
       (sv.ark.length
-        ? [...sv.ark, { ben: 1, ad: sv.ad || 'Sen', m: sv.best }]
+        ? [...sv.ark, { ben: 1, ad: sv.ad || 'Sen', m: sv.best, u: sv.ulke }]
             .sort((x, y) => y.m - x.m || (x.ben ? -1 : 1))
             .map(
               (r, i) =>
-                `<div class="it kosu k${i}${r.ben ? ' me' : ''}"><span class="md num">${i + 1}</span><div><b>${esc(r.ad)}${r.ben && sv.ad ? ' (sen)' : ''}</b><i>${nf(r.m)} m${r.ben ? '' : r.m > sv.best ? ', önünde ' + nf(r.m - sv.best) + ' m var' : ', onu geçtin'}</i></div>${r.ben ? '' : `<button class="sec cks" data-ark="${esc(r.k)}" aria-label="${esc(r.ad)} listeden çıkar">Çıkar</button>`}</div>`,
+                `<div class="it kosu k${i}${r.ben ? ' me' : ''}"><span class="md num">${i + 1}</span><div><b>${esc(r.ad)}${r.ben && sv.ad ? ' (sen)' : ''}</b>${bayrak(r.u)}<i>${nf(r.m)} m${r.ben ? '' : r.m > sv.best ? ', önünde ' + nf(r.m - sv.best) + ' m var' : ', onu geçtin'}</i></div>${r.ben ? '' : `<button class="sec cks" data-ark="${esc(r.k)}" aria-label="${esc(r.ad)} listeden çıkar">Çıkar</button>`}</div>`,
             )
             .join('') + '<p>Arkadaşın yeni linkini gönderince rekoru burada yenilenir.</p>'
         : '<p>Liste boş. Linkini gönder; arkadaşın da kendi linkini sana atsın, açınca burada görünür.</p>') +

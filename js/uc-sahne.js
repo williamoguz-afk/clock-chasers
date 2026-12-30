@@ -254,7 +254,7 @@ function ucYukselt() {
 const ucTaban = () => (sv.gfx == 1 ? 3 : matchMedia('(pointer:coarse)').matches ? 1 : 0);
 
 /* ilk koşuda takılma olmasın: bütün modeller açılışta bir kez çizilip hazırlanır */
-const UCS = { low: 9, high: 9, red: 11, green: 5, tax: 3, q: 4, dis: 4, sar: 4, mag: 2 };
+const UCS = { low: 9, high: 9, red: 11, green: 5, tax: 3, q: 4, dis: 4, sar: 4, mag: 2, cuk: 1 };
 function ucIsit() {
   uc.hazir = false;
   const bitir = () => {
@@ -596,7 +596,7 @@ function ucSehir(rn) {
     q.fillStyle = '#fff';
     q.textAlign = 'center';
     q.textBaseline = 'middle';
-    const s = y.split('\n');
+    const s = y.split('\n').map(ce);
     s.forEach((r, j) => {
       let p = 74;
       q.font = `700 ${p}px ${FN}`;
