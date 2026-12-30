@@ -57,7 +57,7 @@ function fresh(tut) {
     slow: 1,
     buf: 0,
     b: 0,
-    rec: sv.best > 60 ? sv.best : 0,
+    rec: sv.best > 60 && !tut ? sv.best : 0,
     rd: 0,
     hs: 1.7,
     tot: 0,
@@ -77,17 +77,6 @@ function fresh(tut) {
     kay: 0,
     mul: mul() * (CH[who()].iap ? OZEL : 1),
   };
-  if (tut) {
-    for (let i = 0; i < 5; i++) add('sh', 2, 16 + i * 2.4);
-    for (let i = 0; i < 5; i++) add('sh', 0, 32 + i * 2.4);
-    for (let l = 0; l < 3; l++) {
-      add('low', l, 64);
-      add('high', l, 94);
-    }
-    add('green', 0, 126);
-    add('red', 1, 126);
-    add('red', 2, 126);
-  }
   parts = [];
   floats = [];
   trl = [];

@@ -195,6 +195,7 @@ const kademe = () => Math.min(KH.length, Math.floor(S.d / KD) + 1);
 const vel = () => {
   const k = kademe() - 1,
     v = k ? lerp(KH[k - 1], KH[k], cl((S.d - k * KD) / 45)) : KH[0];
+  if (S.tut) return 14;
   return ((S.ogr ? Math.min(v, 13 + Math.max(0, S.d - 128) / 12) : v) * sv.cfg.speed) / 100;
 };
 /* süre her zaman normal akar (saniyede 1 sn); yalnız denge ayarındaki yüzde değiştirir */

@@ -118,7 +118,7 @@ const D = {
         pv = p;
       }
     }
-    if (z > 0.7) gate(o, z, [255, 190, 50], 'TURBO', 'kır geç');
+    if (z > 0.7) gate(o, z, [255, 190, 50], 'TURBO');
   },
   q(o, z) {
     refl(o, z, V);

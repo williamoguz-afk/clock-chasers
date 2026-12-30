@@ -243,7 +243,7 @@ function arkGec() {
 function siradaki() {
   let m = S.rec && S.rec > S.d - 5 ? S.rec : 0,
     ad = '';
-  if (mode == 'menu') return { m: 0, ad };
+  if (mode == 'menu' || S.tut) return { m: 0, ad };
   for (const r of sv.ark) if (r.m > S.d - 5 && (!m || r.m < m)) (m = r.m), (ad = r.ad);
   return { m, ad };
 }

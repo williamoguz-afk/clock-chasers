@@ -50,7 +50,7 @@ function yazilar(u) {
     if (px < 1) continue;
     const hw = (r.w * px) / 2 + 8,
       x = cl(p[0], hw, W - hw),
-      y = f.sh ? p[1] + H * 0.045 : Math.min(p[1], ust, H * 0.29),
+      y = f.sh ? p[1] + H * 0.045 : Math.min(p[1], ust, H * (S.tut ? 0.37 : 0.29)),
       o = px / 64;
     if (!f.sh) ust = y - px * 1.15;
     g.globalAlpha = cl((1.1 - f.a) * 3);

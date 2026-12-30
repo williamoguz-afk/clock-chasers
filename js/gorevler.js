@@ -67,6 +67,7 @@ function evGun(k, n, mx) {
   save();
 }
 function ev(k, n = 1, mx) {
+  if (S && S.tut) return;
   evGun(k, n, mx);
   const i = tasks().findIndex((t) => t[0] == k);
   if (i < 0) return;

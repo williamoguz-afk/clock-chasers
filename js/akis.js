@@ -1,7 +1,7 @@
 /* ---------- akış ---------- */
 const show = (...a) => ['hud', 'menu', 'over', 'pau', 'sheet'].forEach((i) => ($(i).hidden = !a.includes(i)));
 function start() {
-  const n = Math.min(sv.use, sv.cap);
+  const n = sv.tut ? 0 : Math.min(sv.use, sv.cap);
   fresh(sv.tut);
   sv.cap -= n;
   sv.use = Math.min(sv.use, sv.cap);
@@ -213,7 +213,9 @@ $('again').onclick = () =>
     if (!can()) sv.who = 0;
     start();
   });
-$('home').onclick = $('quit').onclick = () => finish(home);
+$('home').onclick = () => finish(home);
+$('quit').onclick = () => (S.tut ? ogrBitir(home) : finish(home));
+$('ogrG').onclick = () => S.tut && mode == 'run' && ogrBitir(ogrKos);
 $('ozp').onclick = () => {
   const i = +$('ozp').dataset.i,
     d = $('ozp').dataset.t == 'dene';

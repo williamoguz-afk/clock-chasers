@@ -4,7 +4,6 @@ function act(a) {
   if ((a == 'l' && S.lane > 0) || (a == 'r' && S.lane < 2)) {
     S.lane += a == 'l' ? -1 : 1;
     sfx('sw');
-    if (S.step == 0) S.did = 1;
   }
   if (a == 'u') {
     if (S.y <= 0) {
@@ -161,7 +160,7 @@ function touch(o) {
 }
 /* Solucan Deliği: %60 +300 m, %40 +150 m ve ceza */
 function worm() {
-  const w = Math.random() < 0.6;
+  const w = S.tut || Math.random() < 0.6;
   S.win = w;
   S.wt = 1.7;
   S.wv = (w ? 300 : 150) / 1.7;
@@ -210,8 +209,10 @@ function droneY(o) {
 }
 function step(dt) {
   S.sn += dt;
-  if (S.tut) tutor();
-  else S.slow = 1;
+  if (S.tut) {
+    tutor(dt);
+    if (!S.tut) return;
+  } else S.slow = 1;
   if (S.wt > 0) {
     S.wt -= dt;
     S.d += S.wv * dt;
@@ -318,7 +319,7 @@ function step(dt) {
   }
   combo();
   S.o = S.o.filter((o) => !o.dead && o.z + (o.len || 0) > S.d - 7);
-  gen();
+  if (!S.tut) gen();
   if (S.rec && !S.rd && S.d > S.rec) {
     S.rd = 1;
     pop('Yeni rekor!', Y, 1.3);
@@ -327,25 +328,25 @@ function step(dt) {
   }
   /* yeni hız kademesi */
   S.itme = Math.max(0, S.itme - dt * 0.7);
-  if (kademe() > S.hk) {
+  if (!S.tut && kademe() > S.hk) {
     S.hk = kademe();
     S.itme = 1;
     pop('HIZ ' + S.hk, C, 1.25);
     flash('#4fd4ff', 0.22);
     sfx('hiz');
   }
-  arkGec();
+  if (!S.tut) arkGec();
   /* sıradaki havai fişekler */
   if (S.fis.length) {
     S.fz2 = (S.fz2 || 0) + dt;
     while (S.fis.length && S.fz2 >= S.fis[0][0]) fisek(S.fis.shift());
   }
   const b = Math.floor(S.d / BL);
-  if (b != S.b) {
+  if (b != S.b && !S.tut) {
     S.b = b;
     pop(BI[b % 4].n, [255, 255, 255], 0.8);
   }
-  if (S.fz <= 0) S.t -= drain() * dt;
+  if (S.fz <= 0 && !S.tut) S.t -= drain() * dt;
   S.near = Math.max(0, S.near - dt);
   if (S.t < 10 && S.t > 0) {
     S.pt += dt;
@@ -359,43 +360,191 @@ function step(dt) {
     end();
   }
 }
-function tutor() {
-  const d = S.d;
-  S.slow = 1;
-  let h = '';
-  if (d < 46) {
-    h = S.did && d > 22 && d < 28 ? '' : 'lr';
-  } else if (d < 64.4) {
-    h = 'up';
-    if (d > 57 && S.y <= 0) S.slow = 0.22;
-  } else if (d > 72 && d < 94.4) {
-    h = 'dn';
-    if (d > 89 && S.sl <= 0 && S.y <= 0) S.slow = 0.22;
-  } else if (d > 100 && d < 126) h = 'gt';
-  else if (d >= 128) {
-    S.tut = 0;
-    sv.tut = 0;
-    save();
-  }
-  hint(h);
+/* ---------- öğretici: yalnız ilk açılışta, dersler tek tek gelir ----------
+   b: başlık, y: açıklama, r: renkli etiket [yazı, renk], ok: el hareketi, kur(z): dersin nesneleri, hedef şeridi döndürebilir
+   gerek: engelin önünde beklenen hareket, bitti: ders tamam mı. Yanlış yapan ceza almaz, ders yeniden gelir */
+const yanSerit = () => (S.lane == 1 ? (Math.random() < 0.5 ? 0 : 2) : 1);
+const DERS = [
+  { b: 'Sola kaydır', y: 'Parmağını sola kaydır, şerit değiştir', ok: 'l', bitti: () => S.lane < 1 },
+  { b: 'Sağa kaydır', y: 'Şimdi de sağa', ok: 'r', bitti: () => S.lane > 0 },
+  {
+    b: 'Kum saatlerini topla',
+    y: 'Her biri süreni uzatır',
+    kur(z) {
+      const l = yanSerit();
+      for (let i = 0; i < 8; i++) add('sh', l, z + i * 2.4);
+      S.dz = z + 18;
+      return l;
+    },
+    once: 25,
+    bitti: () => S.sk > 3,
+  },
+  {
+    b: 'Zıpla',
+    y: 'Alçak engelde yukarı kaydır',
+    ok: 'u',
+    kur(z) {
+      for (let l = 0; l < 3; l++) add('low', l, z);
+    },
+    gerek: () => S.y > 0,
+  },
+  {
+    b: 'Eğil',
+    y: 'Yüksek engelde aşağı kaydır',
+    ok: 'd',
+    kur(z) {
+      for (let l = 0; l < 3; l++) add('high', l, z);
+    },
+    gerek: () => S.sl > 0,
+  },
+  {
+    b: 'Dişli',
+    y: 'Üstünden zıpla ya da boş şeride geç',
+    ok: 'u',
+    kur(z) {
+      add('dis', S.lane, z, { sol: Math.min(S.lane, 1), yon: 1, hiz: 0.2 });
+    },
+    gerek: (o) => S.y > 0 || S.lane != o.l,
+  },
+  {
+    b: 'Sarkaç',
+    y: 'Altından eğil ya da boş şeride geç',
+    ok: 'd',
+    kur(z) {
+      add('sar', S.lane, z, { yon: 1, hiz: 0.2 });
+    },
+    gerek: (o) => S.sl > 0 || S.lane != o.l,
+  },
+  {
+    b: 'Yeşil iyi, kırmızı kötü',
+    y: 'Yeşil süre verir, kırmızı süre alır',
+    r: [
+      ['+10', '#2fe08d'],
+      ['−15', '#ff3850'],
+    ],
+    kur(z) {
+      const y = yanSerit();
+      for (let l = 0; l < 3; l++) add(l == y ? 'green' : 'red', l, z);
+      return y;
+    },
+  },
+  {
+    b: 'Turbo paneli',
+    y: '5 saniye hızlanır, her şeyi kırarsın',
+    r: [['TURBO', '#ffb52e']],
+    kur(z) {
+      const l = yanSerit();
+      add('tax', l, z, { len: 12 });
+      for (let i = 0; i < 3; i++) for (let q = 0; q < 3; q++) add((i + q) % 2 ? 'low' : 'high', q, z + 20 + i * 15);
+      S.dz = z + 52;
+      return l;
+    },
+    bitti: () => S.d > S.dz,
+  },
+  {
+    b: 'Soru işareti',
+    y: 'Şansına: +25 ya da −20 saniye',
+    r: [['?', '#b260ff']],
+    kur(z) {
+      const l = yanSerit();
+      add('q', l, z);
+      return l;
+    },
+  },
+  {
+    b: 'Solucan Deliği',
+    y: 'Seni ileri ışınlar, bazen de ceza çıkar',
+    kur(z) {
+      const l = yanSerit();
+      add('worm', l, z);
+      return l;
+    },
+    bitti: () => S.solu && S.wt <= 0,
+  },
+  { b: 'Hazırsın!', y: 'Süren biterse Zaman Avcısı yakalar. Şimdi gerçek koşu!', son: 3 },
+];
+function ogrBitir(f) {
+  sv.tut = 0;
+  save();
+  hint('');
+  f();
 }
+/* öğretici biter bitmez gerçek koşu sıfırdan başlar, ilk koşu biraz ağırdan ısınır */
+function ogrKos() {
+  start();
+  S.ogr = 1;
+}
+function dersKur() {
+  const D = DERS[S.step];
+  S.o = [];
+  S.dz = S.d + 34;
+  S.dh = S.hits;
+  S.solu = 0;
+  S.sk = 0;
+  S.hedef = D.kur ? (D.kur(S.dz) ?? -1) : -1;
+  S.kuruldu = 1;
+  S.ds = 0;
+}
+function tutor(dt) {
+  const D = DERS[S.step];
+  S.slow = 1;
+  /* öğreticide süre akmaz, ceza birikmez */
+  S.t = Math.max(S.t, 40);
+  S.clean = 0;
+  if (S.ara > 0) {
+    S.ara -= dt;
+    if (S.ara > 0) return;
+    if (S.gecti) S.step++;
+    S.gecti = 0;
+    dersKur();
+    return;
+  }
+  if (!S.kuruldu) dersKur();
+  S.ds += dt;
+  if (D.son) {
+    hint('son', dersKart(D));
+    if (S.ds > D.son) ogrBitir(ogrKos);
+    return;
+  }
+  if (S.wt > 0) {
+    S.solu = 1;
+    return hint('');
+  }
+  const o = S.o.find((q) => !q.done && !q.dead && q.k != 'sh'),
+    m = o ? o.z - S.d : 99,
+    ys = S.hedef >= 0 && !S.fv && S.lane != S.hedef && S.d < S.dz,
+    ok = ys ? (S.hedef < S.lane ? 'l' : 'r') : S.hedef >= 0 ? '' : D.ok || '';
+  hint(S.step + ok, dersKart(D, ok));
+  /* doğru hareket gelene kadar engelin önünde neredeyse durur */
+  if (o && ((D.gerek && m < 5.2 && !D.gerek(o)) || (ys && m < 8))) S.slow = 0.03;
+  if (ys && D.once && S.d > S.dz - D.once) S.slow = 0.03;
+  const vur = S.hits > S.dh,
+    gec = D.bitti ? D.bitti() : !!D.kur && S.d > S.dz + 1.5;
+  if (gec && !vur) {
+    S.gecti = 1;
+    S.ara = 1;
+    S.fv = 0;
+    sfx('gate');
+    hint('ok', '<div class="dk iyi"><b>Harika!</b></div>');
+  } else if (vur || (D.kur && S.d > S.dz + 3 && !S.solu && S.o.length < 1)) {
+    S.ara = 1.2;
+    hint('yine', '<div class="dk"><b>Olsun, bir daha!</b></div>');
+  }
+}
+/* ders kartı: kaçıncı ders, el hareketi, renkli etiketler, başlık ve açıklama */
+const dersKart = (D, ok = '') =>
+  `<div class="dk"><small>${S.step + 1} / ${DERS.length}</small>` +
+  (ok ? `<svg class="ok ${ok}" width="64" height="40" viewBox="0 0 64 40"><g transform="rotate(${{ l: 180, r: 0, u: -90, d: 90 }[ok]} 32 20)"><path d="M14 14h20V4l18 16-18 16V26H14z" fill="#4dffa0"/></g></svg>` : '') +
+  (D.r ? `<p>${D.r.map((q) => `<i style="--k:${q[1]}">${q[0]}</i>`).join('')}</p>` : '') +
+  `<b>${D.b}</b><span>${D.y}</span></div>`;
 let hh = '';
-function hint(h) {
+function hint(h, ic = '') {
+  $('ogrG').hidden = !S.tut || !h;
   if (h == hh) return;
   hh = h;
   const e = $('hint');
   e.hidden = !h;
-  e.className = 'num ' + h;
-  if (!h) return;
-  const ar = {
-    lr: 'M8 40L34 14v16h72V14l26 26-26 26V50H34v16z',
-    up: 'M70 4l34 36H82v36H58V40H36z',
-    dn: 'M70 76l34-36H82V4H58v36H36z',
-    gt: '',
-  }[h];
-  e.innerHTML =
-    (ar ? `<svg width="140" height="80" viewBox="0 0 140 80"><path d="${ar}" fill="#4dffa0"/></svg>` : '') +
-    { lr: 'Kaydır, topla', up: 'Zıpla', dn: 'Eğil', gt: 'Yeşili seç' }[h];
+  e.innerHTML = ic;
 }
 function pow(k) {
   if (mode != 'run' || S.tut || S.wt > 0) return;

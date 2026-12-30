@@ -442,50 +442,116 @@ canvas#c {
 }
 #hint {
   position: absolute;
-  top: 30%;
+  top: 104px;
   left: 0;
   right: 0;
+  display: flex;
+  justify-content: center;
+}
+#hint[hidden] {
+  display: none;
+}
+.dk {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 210px;
+  max-width: min(340px, 88vw);
+  padding: 9px 20px 12px;
   text-align: center;
-  font-size: 44px;
-  line-height: 1;
-  text-shadow: 0 3px 0 #0009;
+  background: #081238e6;
+  border: 1.5px solid #4fd4ff;
+  border-radius: 4px 18px 4px 18px;
+  box-shadow: 0 0 24px #1467d880;
+  animation: dkg 0.22s ease-out;
 }
-#hint svg {
-  margin: 0 auto 4px;
-  filter: drop-shadow(0 3px 0 #0009);
+.dk.iyi {
+  border-color: #4dffa0;
 }
-#hint.lr svg {
+.dk.iyi b {
+  color: #4dffa0;
+}
+.dk small {
+  font: 700 12px/1 'Exo 2', sans-serif;
+  color: #9fc4ff;
+}
+.dk b {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.dk span {
+  font: 500 15px/1.3 'Exo 2', sans-serif;
+  color: #d5def2;
+}
+.dk p {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0;
+}
+.dk i {
+  padding: 3px 12px;
+  font-size: 19px;
+  font-style: normal;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--k);
+  border-radius: 5px;
+  text-shadow: 0 1px 3px #000a;
+}
+.dk .ok.l,
+.dk .ok.r {
   animation: lr 0.9s infinite ease-in-out;
 }
-#hint.up svg {
+.dk .ok.u {
   animation: up 0.7s infinite;
 }
-#hint.dn svg {
+.dk .ok.d {
   animation: dn 0.7s infinite;
+}
+@keyframes dkg {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+#ogrG {
+  position: absolute;
+  right: 14px;
+  bottom: 84px;
+  padding: 11px 22px;
+  font-weight: 700;
+  color: #fff;
+  background: #0c1a4ae0;
+  border: 1.5px solid #7f95cf;
+  border-radius: 4px 14px 4px 14px;
+  pointer-events: auto;
+}
+#ogrG[hidden] {
+  display: none;
 }
 @keyframes lr {
   0%,
   100% {
-    transform: translateX(-22px);
+    transform: translateX(-12px);
   }
   50% {
-    transform: translateX(22px);
+    transform: translateX(12px);
   }
 }
 @keyframes up {
   0% {
-    transform: translateY(18px);
+    transform: translateY(5px);
   }
   100% {
-    transform: translateY(-14px);
+    transform: translateY(-5px);
   }
 }
 @keyframes dn {
   0% {
-    transform: translateY(-14px);
+    transform: translateY(-5px);
   }
   100% {
-    transform: translateY(18px);
+    transform: translateY(5px);
   }
 }
 .panel {
@@ -1142,10 +1208,6 @@ b.n,
 }
 #logo text {
   font-family: 'Chakra Petch', 'Arial Narrow', sans-serif;
-}
-#hint {
-  font-size: 36px;
-  text-shadow: 0 0 18px #4dffa0;
 }
 
 /* açılışta modeller hazırlanırken görünen perde */
