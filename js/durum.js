@@ -15,6 +15,12 @@ let S,
   rain = [],
   trial = -1,
   trl = [];
+/* listede olmayan karakter numaraları ayıklanır */
+function karDuz() {
+  sv.own = [...new Set([0, ...sv.own.filter((i) => CH[i])])];
+  if (!CH[sv.who]) sv.who = 0;
+}
+karDuz();
 const who = () => (trial >= 0 ? trial : sv.who);
 function fresh(tut) {
   S = {

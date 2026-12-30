@@ -102,6 +102,8 @@ function ask(t, p, y, cb) {
   $('dN').onclick = () => ($('dlg').hidden = true);
   $('dlg').hidden = false;
   $('dY').onclick = () => {
+    /* hızlı çift basışta ikinci kez satın almasın */
+    if ($('dlg').hidden) return;
     $('dlg').hidden = true;
     cb();
   };

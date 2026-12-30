@@ -223,7 +223,7 @@ const SC = {
       b.innerHTML =
         `<div class="tk" style="--k:#4dffa0">${kasaHak() ? '<span class="rz">Bugün reklamla</span>' : ''}<div class="tb">${I('kasa', 84)}</div><div><b>Zaman Kasası</b><i>Kredi, çip, kalkan ya da yeni bir karakter</i><button class="go" data-s="kasa">${I('coin', 22)}${nf(KSF)}</button></div></div>` +
         PK.map((p, i) =>
-            i == 0 && (sv.pk.includes('hg') || sv.own.includes(p[2].ch[0])) ? '' : `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Bir kez alınır'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}">₺${p[1]}</button></div></div>`,
+            i == 0 && (sv.pk.includes('hg') || sv.own.includes(p[2].ch[0])) ? '' : `<div class="tk" style="--k:${['#ff5fb4', '#b98bff', '#3fb6ff', '#2f9dff', '#ffb52e'][i]}">${i == 0 || i == 4 ? `<span class="rz">${i ? 'En çok çip' : 'Bir kez alınır'}</span>` : ''}<div class="tb">${I(['kutu', 'film', 'shield', 'bolt', 'bolt'][i], i == 4 ? 84 : 68)}</div><div><b>${p[0]}</b><div class="cp">${(p[2].ch || []).map((c) => `<span>${I('man', 22)}${CH[c].n}</span>`).join('')}${cip(p[2])}</div><button class="go buy" id="p${i}" ${i == 1 && sv.noads ? 'disabled' : ''}>${i == 1 && sv.noads ? 'Sende var' : '₺' + p[1]}</button></div></div>`,
         ).join('') + `<h3>${I('atla', 24)}Zaman Atlatıcılar (${sv.at})</h3><p>Bir tane harca, reklam izlemeden ödülünü al.</p><div class="atg">${ATP.map((p, i) => `<div class="att"><b class="num">${p[0]}</b>${I('atla', 62)}<button class="go buy" id="at${i}">₺${p[1]}</button></div>`).join('')}</div>` +
         '<p>Fiyatlar deneme amaçlı. Bu sürümde gerçek ödeme yok.</p>';
       ATP.forEach((p, i) => on('at' + i, () => pay('Zaman Atlatıcı', p[1], { at: p[0] })));
@@ -304,6 +304,7 @@ const SC = {
           .join('');
       for (const q of BO) {
         on('b-' + q[0], () => {
+          if (sv.cr < q[3]) return;
           sv.cr -= q[3];
           give({ [q[0]]: 1 });
         });
@@ -311,6 +312,7 @@ const SC = {
       }
       for (const k of ['m', 'k'])
         on('u-' + k, () => {
+          if (sv.up[k] > 4 || sv.cr < UP[sv.up[k] - 1]) return;
           sv.cr -= UP[sv.up[k] - 1];
           sv.up[k]++;
           save();

@@ -60,7 +60,16 @@ const NEW = () => ({
 });
 /* kaydı açar: denge ayarları kalktı, herkes aynı değerlerle oynar; eski tek ses düğmesi iki düzeye taşınır */
 const kayitAc = (o) => {
-  const y = { ...NEW(), ...o, cfg: { ...DEF } };
+  const ilk = NEW(),
+    y = { ...ilk, ...o, cfg: { ...DEF } };
+  /* bozulmuş bir kayıt oyunu açılmaz hale getirmesin: türü tutmayan alan başlangıç değerine döner */
+  for (const k in ilk) {
+    const a = ilk[k],
+      b = y[k];
+    if (typeof a != typeof b || b === null || Array.isArray(a) != Array.isArray(b) || (typeof a == 'number' && !Number.isFinite(b))) y[k] = a;
+    else if (typeof a == 'number' && a >= 0 && b < 0 && k != 'off') y[k] = 0;
+  }
+  for (const k of ['ts', 'gn', 'dn', 'up']) for (const q in ilk[k]) if (typeof y[k][q] != typeof ilk[k][q] || y[k][q] === null) y[k] = ilk[k];
   if (o.snd === 0 && o.ms == null) y.ms = y.fx = 0;
   delete y.snd;
   return y;
@@ -85,6 +94,7 @@ const kayitAl = () => {
     if (!y || y == JSON.stringify(sv)) return;
     const o = JSON.parse(y);
     sv = kayitAc(o);
+    karDuz();
     if (mode == 'menu') $('sheet').hidden ? lab() : redraw();
   } catch (e) {}
 };
